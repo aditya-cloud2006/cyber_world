@@ -282,7 +282,8 @@ const CATEGORIES = [
   {id:'end', name:'End Devices', phase:'Phase 2'},
   {id:'connections', name:'Connections', phase:'Phase 3'},
   {id:'furniture', name:'Furniture & Setup', phase:'Phase 4'},
-  {id:'security', name:'Security & WAN', phase:'Phase 5'},
+  {id:'security', name:'Security', phase:'Phase 1'},
+  {id:'wan', name:'WAN', phase:'Phase 1'},
   {id:'iot', name:'IoT Home', phase:'Phase 6'},
   {id:'city', name:'Smart City & Industrial', phase:'Phase 7'},
   {id:'components', name:'Components & Modules', phase:'Phase 8'}
@@ -346,11 +347,25 @@ const WIRELESS_MODELS = [
   ['cellular_802','Cellular 802','Cellular gateway with SIM slot.'],
   ['cellular_803','Cellular 803','Rugged cellular gateway with SIM slot.']
 ];
+
+const SECURITY_MODELS = [
+  ['asa_5505','ASA 5505','Security appliance, 8 FastEthernet, 2 PoE ports.'],
+  ['asa_5506x','ASA 5506-X','Security appliance, 8 Gigabit, management port.']
+];
+const WAN_MODELS = [
+  ['cloud_pt','Cloud-PT','WAN cloud gateway, ethernet, DSL and coax.','cloud'],
+  ['dsl_modem_pt','DSL-Modem-PT','DSL line, 2 LAN ports, Wi-Fi antennas.'],
+  ['cable_modem_pt','Cable-Modem-PT','Coaxial input, 2 LAN ports.'],
+  ['central_office_server','Central-Office-Server','Rack server, drive bays, 8 GE and 2 SFP.'],
+  ['dlc100','DLC100','Digital loop carrier cabinet, line cards.']
+];
 for (const d of DEVICES) d.cat = 'network';
 for (const [id,name,desc] of ROUTER_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'routers'});
 for (const [id,name,desc] of SWITCH_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'switches'});
 for (const [id,name,desc] of HUB_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'hubs'});
 for (const [id,name,desc] of WIRELESS_MODELS) DEVICES.push({id,name,desc,icon:'ap',cat:'wireless'});
+for (const [id,name,desc] of SECURITY_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'security'});
+for (const [id,name,desc,icon] of WAN_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'wan'});
 
 const libraryEl = document.getElementById('library');
 const categoriesEl = document.getElementById('categories');
@@ -380,7 +395,7 @@ function renderLibrary(){
   }
   deviceGridEl.innerHTML = '';
   const q = librarySearchEl.value.trim().toLowerCase();
-  if (!['network','routers','switches','hubs','wireless'].includes(activeCategory)){
+  if (!['network','routers','switches','hubs','wireless','security','wan'].includes(activeCategory)){
     const cat = CATEGORIES.find(c=>c.id===activeCategory);
     const empty = document.createElement('div');
     empty.id = 'libraryEmpty';
