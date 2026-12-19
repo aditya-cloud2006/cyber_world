@@ -304,7 +304,8 @@ const CATEGORIES = [
   {id:'wan', name:'WAN', phase:'Phase 1'},
   {id:'iot', name:'IoT Home', phase:'Phase 6'},
   {id:'city', name:'Smart City & Industrial', phase:'Phase 7'},
-  {id:'components', name:'Components & Modules', phase:'Phase 8'},
+  {id:'modules', name:'Modules', phase:'Phase 8'},
+  {id:'components', name:'Components', phase:'Phase 8'},
   {id:'misc', name:'Miscellaneous', phase:'Phase 9'}
 ];
 const DEVICES = [
@@ -419,7 +420,11 @@ const FURNITURE_MODELS = [
 
 const SECURITY_MODELS = [
   ['asa_5505','ASA 5505','Security appliance, 8 FastEthernet, 2 PoE ports.'],
-  ['asa_5506x','ASA 5506-X','Security appliance, 8 Gigabit, management port.']
+  ['asa_5506x','ASA 5506-X','Security appliance, 8 Gigabit, management port.'],
+  ['cctv_camera','CCTV Camera','PoE bullet camera with IR night vision ring and mount.'],
+  ['motion_detector','Motion Detector','PIR motion detector, 12 m range, pet immune.'],
+  ['smoke_detector','Smoke Detector','Photoelectric smoke detector with test button and 85 dB sounder.'],
+  ['siren_alarm','Siren + Strobe','Alarm siren with red strobe, 110 dB horn grill.']
 ];
 const WAN_MODELS = [
   ['cloud_pt','Cloud-PT','WAN cloud gateway, ethernet, DSL and coax.','cloud'],
@@ -443,6 +448,19 @@ const MISC_MODELS = [
   ['network_controller','Network Controller','Rack controller with LCD, 6 Gigabit and 2 SFP ports.','screen'],
   ['power_distribution','Power Distribution Device','Rack PDU with 8 outlets, breaker and power meter LCD.','screen']
 ];
+const MODULE_MODELS = [
+  ['hwic_serial_module','HWIC Serial Module','2-port serial WAN card with DB60-style ports, CD/RX/TX LEDs and gold edge fingers.'],
+  ['wic_module','WIC Module','Single serial WAN interface card with status LEDs.'],
+  ['nim_module','NIM Module','Network interface module with 2 Gigabit ports and 1 SFP slot.'],
+  ['ethernet_switch_module','Ethernet Switch Module','4-port Ethernet switch card, ports 0 to 3 with link LEDs.'],
+  ['fiber_sfp_module','Fiber Module (SFP)','2 SFP cages, one 1G LX transceiver with LC duplex connectors.'],
+  ['dsl_module','DSL Module','DSL line and phone RJ11 ports with CD and activity LEDs.'],
+  ['wireless_module','Wireless Module','Dual-band radio card with two antennas and RF shield.'],
+  ['voice_module','Voice Module (FXS/FXO)','FXS and FXO RJ11 voice ports with call and ring LEDs.'],
+  ['cellular_module','Cellular Module','LTE module with SIM slot, MAIN/AUX antennas and signal LEDs.'],
+  ['power_supply_module','Power Supply Module','Hot-swap PSU with cooling fan grill, IEC input, switch and carry handle.'],
+  ['fan_module','Fan Module','Fan tray with 3 grilled fans, status LED and pull handle.']
+];
 for (const d of DEVICES) d.cat = 'network';
 for (const [id,name,desc] of ROUTER_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'routers'});
 for (const [id,name,desc] of SWITCH_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'switches'});
@@ -454,6 +472,7 @@ for (const [id,name,desc,icon] of END_MODELS) DEVICES.push({id,name,desc,icon:ic
 for (const [id,name,desc,icon] of CONNECTION_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'connections'});
 for (const [id,name,desc,icon] of FURNITURE_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'furniture'});
 for (const [id,name,desc,icon] of MISC_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'misc'});
+for (const [id,name,desc] of MODULE_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'modules'});
 
 const libraryEl = document.getElementById('library');
 const categoriesEl = document.getElementById('categories');
@@ -483,11 +502,11 @@ function renderLibrary(){
   }
   deviceGridEl.innerHTML = '';
   const q = librarySearchEl.value.trim().toLowerCase();
-  if (!['network','routers','switches','hubs','wireless','security','wan','end','connections','furniture','misc'].includes(activeCategory)){
+  if (!['network','routers','switches','hubs','wireless','security','wan','end','connections','furniture','misc','modules'].includes(activeCategory)){
     const cat = CATEGORIES.find(c=>c.id===activeCategory);
     const empty = document.createElement('div');
     empty.id = 'libraryEmpty';
-    empty.textContent = cat.name + ' devices are coming in ' + cat.phase + '. Network Devices, End Devices, Connections and Furniture & Setup are ready now.';
+    empty.textContent = cat.name + ' devices are coming in ' + cat.phase + '. Network Devices, End Devices, Connections, Furniture & Setup and Modules are ready now.';
     deviceGridEl.appendChild(empty);
     return;
   }
