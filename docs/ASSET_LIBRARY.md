@@ -96,3 +96,16 @@ hub, cloud, DSL/cable modem, all cable types, desk, rack, patch panel.
 Phase 2: WLC, LAP, cell tower, sniffer, bridge, repeater, modules, IoT home devices.
 Phase 3: Smart city, industrial, power grid, components (boards/sensors/actuators),
 multiuser, Meraki, network controller.
+
+## Phase plan (category-wise, approved direction 2026-12-19)
+Asset Library option inside Open World hall: press Tab/B to open, categories on left,
+device cards with preview, click/E to pick and place. Build category by category.
+
+- Phase 1 — Network Devices core: Router, Switch L2, Switch L3, Hub, Firewall, Access Point, Home Router, Cloud, DSL Modem, Cable Modem
+- Phase 2 — End Devices: PC, Laptop, Server, Printer, IP Phone, Analog Phone, TV, Tablet, Smartphone
+- Phase 3 — Connections: Straight, Cross-Over, Console, Fiber, Phone, Coaxial, Serial DCE/DTE, Octal, USB cables + cable pick/plug system
+- Phase 4 — Furniture & Setup: Desk, Chair, Server Rack, Shelf, Whiteboard, Patch Panel, Cable Spool, Crimping Tool, Cable Tester, RJ45 Connectors, UPS, Monitor, Keyboard, Mouse, Toolbox
+- Phase 5 — Wireless & Security extra: WLC, Lightweight AP, Cell Tower, ASA variants, Sniffer, Bridge, Repeater, Meraki, Network Controller
+- Phase 6 — IoT Home: Smart Light, Fan, Door, Thermostat, AC, Camera, Motion/Smoke Detector, Solar Panel, Battery, Home Gateway
+- Phase 7 — Smart City + Industrial + Power Grid: Street/Traffic Light, Parking Meter, City Camera, Motor, Conveyor, Robotic Arm, PLC, Smart Meter, Wind Turbine, Substation
+- Phase 8 — Components + Modules: MCU/SBC Boards, Sensors, Actuators, HWIC/WIC/NIM module cards, Multiuser connection
