@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lesson 1: What is a Network? | Cyber World</title>
+<meta name="description" content="First Cyber World Networking lesson: concept, 3D task, terminal practice and quiz." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#fff;--bg-soft:#f6f8fc;--bg-tint:#eef2ff;--ink:#0f1b2d;--ink-2:#43536b;--ink-3:#71809a;--line:#e3e9f4;--accent:#4f46e5;--accent-2:#0891b2;--accent-dark:#3730a3;--green:#059669;--amber:#d97706;--radius:18px;--shadow:0 10px 30px rgba(15,27,45,.08);--shadow-lg:0 24px 60px rgba(15,27,45,.13);--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}img,svg{display:block}.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid rgba(79,70,229,.45);outline-offset:2px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 24px;border-radius:12px;font-weight:700;font-size:15px;border:1px solid transparent;cursor:pointer;font-family:var(--font);transition:transform .15s ease,box-shadow .15s ease}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 10px 24px rgba(79,70,229,.28)}
+.btn-primary:hover{transform:translateY(-2px)}.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+.eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+h1,h2,h3{line-height:1.18;letter-spacing:-.01em}h2{font-size:clamp(26px,4vw,36px);font-weight:800}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:68px}.brand{display:flex;align-items:center;gap:11px;min-height:44px}
+.brand-mark{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.brand-name{font-weight:800;font-size:18px;line-height:1.1}.brand-tag{font-size:11px;color:var(--ink-3);font-weight:600}
+.nav-links{display:flex;gap:6px;margin-left:auto}.nav-links a{padding:10px 14px;border-radius:10px;font-weight:600;font-size:15px;color:var(--ink-2);min-height:44px;display:flex;align-items:center}
+.nav-links a:hover{background:var(--bg-soft);color:var(--ink)}.nav-cta{margin-left:8px}.nav-cta .btn{min-height:44px;padding:10px 18px}
+.hamburger{display:none;margin-left:auto;width:46px;height:46px;border:1px solid var(--line);background:#fff;border-radius:11px;cursor:pointer;align-items:center;justify-content:center;color:var(--ink)}
+.mobile-menu{display:none;border-top:1px solid var(--line);padding:10px 20px 18px;background:#fff}
+.mobile-menu a{display:flex;align-items:center;min-height:48px;padding:10px 8px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--bg-soft)}
+.mobile-menu .btn{width:100%;margin-top:14px}.mobile-menu.open{display:block}
+.page-hero{background:linear-gradient(180deg,#eef2ff 0%,#f6f9ff 60%,#fff 100%);padding:44px 0 56px}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;font-weight:600;color:var(--ink-3);margin-bottom:26px}
+.crumbs a{color:var(--accent);min-height:32px;display:inline-flex;align-items:center}.crumbs a:hover{text-decoration:underline}
+.page-hero h1{font-size:clamp(32px,5vw,50px);font-weight:800;margin-bottom:16px}
+.page-hero h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--ink-2);max-width:760px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px;max-width:880px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.stat b{font-size:24px;display:block;line-height:1.2}.stat span{font-size:13px;color:var(--ink-3);font-weight:700}
+.section{padding:64px 0}.section.soft{background:var(--bg-soft)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.card.featured{border:2px solid var(--accent);box-shadow:0 16px 40px rgba(79,70,229,.16)}
+.card-ico{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.card h3{font-size:21px;font-weight:800;margin-bottom:8px}.card p{color:var(--ink-2);font-size:15px;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.chip{font-size:12.5px;font-weight:700;background:var(--bg-soft);color:var(--ink-2);padding:6px 11px;border-radius:999px}
+.card .btn{margin-top:auto;width:100%}.note{font-size:13.5px;color:var(--ink-3);font-weight:600;margin-top:12px;text-align:center}
+.status{font-size:11.5px;font-weight:800;letter-spacing:.04em;padding:6px 11px;border-radius:999px;white-space:nowrap}
+.status.start{background:#dcfce7;color:#166534}.status.soon{background:var(--bg-soft);color:var(--ink-3)}
+.outcomes{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 34px;max-width:900px;margin-top:28px}
+.outcomes li{list-style:none;display:flex;gap:11px;color:var(--ink-2);font-weight:600}
+.outcomes svg{color:var(--green);flex:none;margin-top:4px}
+.back-link{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--accent);min-height:44px;margin-top:34px}
+.progress-wrap{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow);margin:30px 0 36px}
+.progress-head{display:flex;justify-content:space-between;gap:16px;font-weight:800;margin-bottom:10px}
+.bar{height:10px;border-radius:99px;background:var(--bg-soft);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px}
+.module-list{display:grid;gap:16px}
+.module{display:grid;grid-template-columns:64px 1fr auto;gap:20px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}
+.module.unlocked{border:2px solid var(--accent);box-shadow:0 14px 36px rgba(79,70,229,.14)}
+.module.locked{opacity:.78}.mod-num{width:56px;height:56px;border-radius:16px;background:var(--bg-tint);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.module.locked .mod-num{background:var(--bg-soft);color:var(--ink-3)}
+.module h3{font-size:18px;margin-bottom:4px}.module p{color:var(--ink-2);font-size:14.5px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.meta span{font-size:12.5px;font-weight:700;color:var(--ink-3);background:var(--bg-soft);padding:5px 10px;border-radius:999px}
+.banner{display:flex;gap:14px;align-items:flex-start;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:16px;padding:18px 20px;font-weight:600;margin:28px 0 34px}
+.lesson-list{display:grid;gap:16px}
+.lesson{display:grid;grid-template-columns:52px 1fr auto;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.lesson.unlocked{border:2px solid var(--accent)}.lesson.locked{opacity:.78}
+.lesson-num{width:46px;height:46px;border-radius:50%;background:var(--bg-tint);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800}
+.lesson.locked .lesson-num{background:var(--bg-soft);color:var(--ink-3)}
+.type-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.type-chips span{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--bg-tint);color:var(--accent-dark)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:30px 0 8px}
+.step-pill{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;font-weight:800;font-size:14px;color:var(--ink-2)}
+.step-pill b{display:flex;width:32px;height:32px;margin:0 auto 7px;border-radius:50%;background:var(--bg-tint);color:var(--accent);align-items:center;justify-content:center}
+.lesson-section{background:#fff;border:1px solid var(--line);border-radius:22px;padding:32px;margin-bottom:24px;box-shadow:var(--shadow)}
+.lesson-section h2{font-size:26px;margin-bottom:14px}.lesson-section p{color:var(--ink-2);margin-bottom:14px;max-width:820px}
+.diagram{background:var(--bg-soft);border:1px solid var(--line);border-radius:16px;padding:22px;margin:20px 0;overflow-x:auto}
+.diagram svg{min-width:620px;width:100%;height:auto}
+.terminal{background:#0f1b2d;border-radius:16px;padding:20px;color:#dbeafe;font-family:var(--mono);font-size:14px;line-height:1.8}
+.terminal .prompt{color:#67e8f9}.terminal .ok{color:#6ee7b7}
+.term-form{display:flex;gap:10px;margin-top:14px}.term-form input{flex:1;min-height:48px;border-radius:11px;border:1px solid #334155;background:#16263d;color:#fff;padding:11px 14px;font-family:var(--mono);font-size:14px;min-width:0}
+.quiz-q{border-top:1px solid var(--bg-soft);padding:20px 0}.quiz-q:first-of-type{border-top:none}
+.quiz-q legend,.quiz-q>p{font-weight:800;margin-bottom:12px;color:var(--ink)}
+.option{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:9px;cursor:pointer;font-weight:600;color:var(--ink-2)}
+.option:hover{border-color:#c7d2e8;background:var(--bg-soft)}.option input{margin-top:5px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.result{display:none;border-radius:14px;padding:16px 18px;font-weight:700;margin-top:18px}
+.result.show{display:block}.result.good{background:#dcfce7;color:#166534}.result.try{background:#fffbeb;color:#92400e}
+.mode-input{width:100%;min-height:50px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-family:var(--font);font-size:15px;margin:16px 0 12px}
+.msg{display:none;font-size:14px;font-weight:700;border-radius:11px;padding:11px 13px;margin-top:12px}
+.msg.show{display:block}.msg.error{background:#ffe4e6;color:#9f1239}.msg.info{background:var(--bg-tint);color:var(--accent-dark)}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--ink-3);font-weight:700;margin:16px 0}
+footer{border-top:1px solid var(--line);padding:44px 0 36px;background:#fff}
+.foot{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start;justify-content:space-between}
+.foot p{color:var(--ink-3);font-size:14px;max-width:340px;margin-top:10px}
+.foot-links{display:flex;gap:8px;flex-wrap:wrap}.foot-links a{padding:10px 12px;font-weight:600;color:var(--ink-2);min-height:44px;display:flex;align-items:center;border-radius:10px}
+.copy{margin-top:30px;padding-top:20px;border-top:1px solid var(--bg-soft);color:var(--ink-3);font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+@media(max-width:980px){.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.nav-links,.nav-cta{display:none}.hamburger{display:flex}.outcomes{grid-template-columns:1fr}}
+@media(max-width:680px){.section{padding:48px 0}.module,.lesson{grid-template-columns:52px 1fr}.module .btn,.lesson .btn,.module .status,.lesson .status{grid-column:2;justify-self:start}.steps{grid-template-columns:repeat(2,1fr)}.lesson-section{padding:24px 20px}.term-form{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="index.html" aria-label="Cyber World home"><span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.8v5.4c0 4.5 3 7.7 7 9.8 4-2.1 7-5.3 7-9.8V5.8Z"/><path d="m9 11.8 2.2 2.2L15.4 9.8"/></svg></span><span><span class="brand-name">Cyber World</span><br /><span class="brand-tag">The World of Cybersecurity</span></span></a>
+<nav class="nav-links" aria-label="Main navigation"><a href="index.html#domains">Domains</a><a href="index.html#how-it-works">How It Works</a><a href="index.html#who-its-for">Who It's For</a><a href="index.html#faq">FAQ</a></nav>
+<div class="nav-cta"><a class="btn btn-primary" href="networking.html">Start Learning</a></div>
+<button class="hamburger" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation"><a href="index.html#domains">Domains</a><a href="index.html#how-it-works">How It Works</a><a href="index.html#who-its-for">Who It's For</a><a href="index.html#faq">FAQ</a><a class="btn btn-primary" href="networking.html">Start Learning</a></nav>
+</header>
+<main>
+<section class="page-hero"><div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <a href="networking.html">Networking</a> <span aria-hidden="true">/</span> <a href="part-a.html">Part A</a> <span aria-hidden="true">/</span> <a href="module-a1.html">Module A1</a> <span aria-hidden="true">/</span> <span aria-current="page">Lesson 1</span></nav>
+<span class="eyebrow">Module A1 • Lesson 1</span>
+<h1>What is a <span class="grad">Network?</span></h1>
+<p class="lead">A network connects devices so they can share data and resources.
+In this first lesson, you will see the idea clearly, try it in 3D, use a terminal command, and finish with a quiz.</p>
+<div class="steps" aria-label="Lesson steps">
+<div class="step-pill"><b>1</b>Concept</div><div class="step-pill"><b>2</b>3D Task</div>
+<div class="step-pill"><b>3</b>Terminal Practice</div><div class="step-pill"><b>4</b>Quiz</div>
+</div>
+</div></section>
+<section class="section" style="padding-top:28px"><div class="wrap">
+<article class="lesson-section">
+<span class="eyebrow">Step 1 • Concept</span><h2>Devices that talk and share</h2>
+<p>A <strong>network</strong> is two or more devices connected together so they can exchange data and share resources.
+Devices can include computers, phones, printers, servers and cameras. The connection can be a cable or wireless.</p>
+<p>In a simple home or school network, computers connect to a <strong>switch</strong>, which forwards data to the correct
+device inside the local network. A <strong>router</strong> connects that local network to other networks, including the Internet,
+and chooses a path for data to travel.</p>
+<div class="diagram" role="img" aria-label="Diagram: PC connects to a switch, the switch connects to a router, and the router connects to the Internet">
+<svg viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4f46e5"/></marker></defs>
+<g font-family="Plus Jakarta Sans, Arial, sans-serif" text-anchor="middle">
+<rect x="25" y="55" width="130" height="82" rx="16" fill="#fff" stroke="#c7d2e8"/><rect x="58" y="72" width="64" height="40" rx="6" fill="#e0f2fe"/><path d="M90 112v12M68 130h44" stroke="#43536b" stroke-width="4" stroke-linecap="round"/><text x="90" y="162" font-size="16" font-weight="700" fill="#0f1b2d">PC</text>
+<path d="M158 96h92" stroke="#4f46e5" stroke-width="4" marker-end="url(#arr)"/><text x="204" y="82" font-size="13" fill="#43536b">cable</text>
+<rect x="255" y="55" width="150" height="82" rx="16" fill="#fff" stroke="#c7d2e8"/><rect x="282" y="82" width="96" height="30" rx="7" fill="#eef2ff"/><circle cx="300" cy="97" r="5" fill="#059669"/><circle cx="322" cy="97" r="5" fill="#059669"/><circle cx="344" cy="97" r="5" fill="#0891b2"/><text x="330" y="162" font-size="16" font-weight="700" fill="#0f1b2d">Switch</text>
+<path d="M408 96h92" stroke="#4f46e5" stroke-width="4" marker-end="url(#arr)"/><text x="454" y="82" font-size="13" fill="#43536b">cable</text>
+<rect x="505" y="55" width="130" height="82" rx="16" fill="#fff" stroke="#c7d2e8"/><path d="M548 105a32 32 0 0 1 44 0M558 116a18 18 0 0 1 24 0" fill="none" stroke="#0891b2" stroke-width="5" stroke-linecap="round"/><circle cx="570" cy="126" r="5" fill="#4f46e5"/><text x="570" y="162" font-size="16" font-weight="700" fill="#0f1b2d">Router</text>
+<path d="M638 96h48" stroke="#4f46e5" stroke-width="4" marker-end="url(#arr)"/>
+<circle cx="718" cy="96" r="34" fill="#e0f2fe" stroke="#7dd3fc"/><path d="M686 96h64M718 62c-14 20-14 48 0 68M718 62c14 20 14 48 0 68" fill="none" stroke="#0284c7" stroke-width="3"/><text x="718" y="162" font-size="16" font-weight="700" fill="#0f1b2d">Internet</text>
+</g></svg></div>
+<p>Data travels in small pieces called <strong>packets</strong>. When you open a website, send a message or print a file,
+packets move from your device, through the switch and router, to their destination and back.</p>
+<p><strong>Remember:</strong> a network is not one device. It is connected devices sharing data and resources.</p>
+</article>
+
+<article class="lesson-section">
+<span class="eyebrow">Step 2 • 3D Task</span><h2>Build your first small network</h2>
+<p>Open the Open World and complete this task: place two PCs, one switch and one router.
+Connect both PCs to the switch, then connect the switch to the router.
+Check that every link light turns green.</p>
+<a class="btn btn-primary" href="open-world.html">Open in Open World <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+<p class="note" style="text-align:left">The 3D Open World is under construction. This button opens the mode page for now.</p>
+</article>
+
+<article class="lesson-section">
+<span class="eyebrow">Step 3 • Terminal Practice</span><h2>Check if a device is reachable</h2>
+<p>The <strong>ping</strong> command sends a small message to another device and waits for a reply.
+Try it below. Type <strong>help</strong> if you need guidance.</p>
+<div class="terminal" aria-label="Practice terminal">
+<div id="termOut" aria-live="polite"><div><span class="prompt">student@cyberworld:~$</span> ping 192.168.1.1</div><div class="ok">Reply from 192.168.1.1: time=2ms</div><div class="ok">Ping complete: device is reachable.</div></div>
+<form class="term-form" id="termForm"><label class="sr-only" for="termInput" style="position:absolute;left:-9999px">Terminal command</label>
+<input id="termInput" type="text" placeholder="Type: ping 192.168.1.1" autocomplete="off" />
+<button class="btn btn-primary" type="submit">Run</button></form>
+</div>
+</article>
+
+<article class="lesson-section">
+<span class="eyebrow">Step 4 • Quiz</span><h2>Check your understanding</h2>
+<p>Answer all five questions. Score 4 or 5 to complete the lesson and earn XP.</p>
+<fieldset class="quiz-q" style="border-left:none;border-right:none;border-bottom:none"><legend>Question 1. What is a network?</legend><label class="option"><input type="radio" name="q1" value="0" /> <span>One computer working alone</span></label><label class="option"><input type="radio" name="q1" value="1" /> <span>Two or more devices connected to share data and resources</span></label><label class="option"><input type="radio" name="q1" value="2" /> <span>A type of cable</span></label><label class="option"><input type="radio" name="q1" value="3" /> <span>A software application</span></label></fieldset><fieldset class="quiz-q" style="border-left:none;border-right:none;border-bottom:none"><legend>Question 2. Which device connects devices inside one local network and forwards data to the right device?</legend><label class="option"><input type="radio" name="q2" value="0" /> <span>Switch</span></label><label class="option"><input type="radio" name="q2" value="1" /> <span>Printer</span></label><label class="option"><input type="radio" name="q2" value="2" /> <span>Monitor</span></label><label class="option"><input type="radio" name="q2" value="3" /> <span>Keyboard</span></label></fieldset><fieldset class="quiz-q" style="border-left:none;border-right:none;border-bottom:none"><legend>Question 3. What does a router mainly do?</legend><label class="option"><input type="radio" name="q3" value="0" /> <span>Prints documents</span></label><label class="option"><input type="radio" name="q3" value="1" /> <span>Connects different networks and chooses paths for data</span></label><label class="option"><input type="radio" name="q3" value="2" /> <span>Stores photos</span></label><label class="option"><input type="radio" name="q3" value="3" /> <span>Charges devices</span></label></fieldset><fieldset class="quiz-q" style="border-left:none;border-right:none;border-bottom:none"><legend>Question 4. Which of these is an example of a resource shared on a network?</legend><label class="option"><input type="radio" name="q4" value="0" /> <span>A chair</span></label><label class="option"><input type="radio" name="q4" value="1" /> <span>A shared printer</span></label><label class="option"><input type="radio" name="q4" value="2" /> <span>A window</span></label><label class="option"><input type="radio" name="q4" value="3" /> <span>A notebook</span></label></fieldset><fieldset class="quiz-q" style="border-left:none;border-right:none;border-bottom:none"><legend>Question 5. What does ping help you check?</legend><label class="option"><input type="radio" name="q5" value="0" /> <span>Screen brightness</span></label><label class="option"><input type="radio" name="q5" value="1" /> <span>Whether another device is reachable and how fast it replies</span></label><label class="option"><input type="radio" name="q5" value="2" /> <span>Battery level</span></label><label class="option"><input type="radio" name="q5" value="3" /> <span>Keyboard language</span></label></fieldset>
+<button class="btn btn-primary" id="checkQuiz" type="button">Check Answers</button>
+<div class="result" id="quizResult" role="status" aria-live="polite"></div>
+<div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+<button class="btn btn-ghost" type="button" disabled>Next Lesson: Types of Networks</button>
+<span class="note" style="margin:0">Locked for now — Lesson 2 opens after this lesson is marked complete.</span>
+</div>
+</article>
+<a class="back-link" href="module-a1.html">← Back to Module A1 lessons</a>
+</div></section>
+</main>
+<footer><div class="wrap"><div class="foot"><div>
+<a class="brand" href="index.html" aria-label="Cyber World home"><span class="brand-mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.8v5.4c0 4.5 3 7.7 7 9.8 4-2.1 7-5.3 7-9.8V5.8Z"/><path d="m9 11.8 2.2 2.2L15.4 9.8"/></svg></span><span><span class="brand-name">Cyber World</span><br /><span class="brand-tag">The World of Cybersecurity</span></span></a>
+<p>Cybersecurity for students in India, in simple English — with theory, labs and missions. Learn for defense, never for harm.</p></div>
+<nav class="foot-links" aria-label="Footer navigation"><a href="index.html#domains">Domains</a><a href="networking.html">Networking</a><a href="open-world.html">Open World</a><a href="index.html#faq">FAQ</a></nav></div>
+<div class="copy"><span>© 2026 Cyber World. All rights reserved.</span><span>Made in India, for students in India.</span></div>
+</div></footer>
+<script>
+var menuBtn=document.getElementById('menuBtn');var mobileMenu=document.getElementById('mobileMenu');
+menuBtn.addEventListener('click',function(){var open=mobileMenu.classList.toggle('open');menuBtn.setAttribute('aria-expanded',open?'true':'false');menuBtn.setAttribute('aria-label',open?'Close menu':'Open menu');});
+mobileMenu.querySelectorAll('a').forEach(function(link){link.addEventListener('click',function(){mobileMenu.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');});});
+</script>
+<script>
+var ANSWERS=[1, 0, 1, 1, 1];
+document.getElementById('checkQuiz').addEventListener('click',function(){
+ var score=0,answered=0;
+ ANSWERS.forEach(function(ans,i){var chosen=document.querySelector('input[name="q'+(i+1)+'"]:checked');if(chosen){answered++;if(Number(chosen.value)===ans)score++;}});
+ var box=document.getElementById('quizResult');box.className='result show '+(score>=4?'good':'try');
+ if(answered<ANSWERS.length){box.textContent='You answered '+answered+' of '+ANSWERS.length+' questions. Please answer all questions, then check again.';return;}
+ if(score===5){box.textContent='Excellent! You scored 5 of 5 and earned 50 XP. Lesson complete.';}
+ else if(score>=4){box.textContent='Well done! You scored '+score+' of 5 and earned 40 XP. Review the missed idea, then continue.';}
+ else{box.textContent='You scored '+score+' of 5. Read the Concept section once more and try again. You can do it.';}
+});
+var termOut=document.getElementById('termOut');
+function printLine(text,cls){var div=document.createElement('div');if(cls)div.className=cls;div.textContent=text;termOut.appendChild(div);}
+document.getElementById('termForm').addEventListener('submit',function(e){
+ e.preventDefault();var input=document.getElementById('termInput');var raw=input.value.trim();var cmd=raw.toLowerCase();
+ if(!raw)return;printLine('student@cyberworld:~$ '+raw);
+ if(cmd==='clear'){termOut.innerHTML='';}
+ else if(cmd==='help'){printLine('Available commands: help, ping <address>, clear');printLine('Example: ping 192.168.1.1');}
+ else if(cmd.indexOf('ping ')===0){var target=raw.slice(5).trim();if(target){printLine('Reply from '+target+': time=2ms','ok');printLine('Reply from '+target+': time=3ms','ok');printLine('Ping complete: device is reachable.','ok');}else{printLine('Usage: ping <address>');}}
+ else{printLine('Command not recognised. Type help to see available commands.');}
+ input.value='';input.focus();
+});
+</script>
+</body>
+</html>
