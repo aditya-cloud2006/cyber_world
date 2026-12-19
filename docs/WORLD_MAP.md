@@ -8,9 +8,13 @@
 5. Capture the flag / answer, earn XP, unlock next mission and next room.
 
 ## Build steps (live, one by one)
-- Step 1: Repo skeleton, README, world map. (this commit)
-- Step 2: 3D lobby room — floor, walls, lights, domain portals, walking character (WASD + mobile joystick).
-- Step 3: First computer station — walk to it, press E, terminal opens.
+- Step 1: Repo skeleton, README, world map. ✅ done
+- Step 2: Hero domain-selection page (all 10 cyber domains, Networking Nagar
+  recommended first) + 3D lobby room — floor, walls, lights, domain portals,
+  walking character (WASD + mobile joystick). ✅ done
+  (choose a domain on the hero page, spawn facing its portal; 6 neon portals
+  built, remaining 4 domain rooms coming; HUD/minimap in `index.html`)
+- Step 3: First computer station — walk to it, press E, terminal opens. ⬅ next
 - Step 4: First domain room: Networking Nagar (cables, router, switch, PC models; ping mission).
 - Step 5: Theory + mission system (JSON content, XP, flags, progress save).
 - Step 6: Recon/OSINT Chowk (Nmap + OSINT missions, scanme.nmap.org / demo targets).
