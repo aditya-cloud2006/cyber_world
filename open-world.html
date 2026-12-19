@@ -304,7 +304,8 @@ const CATEGORIES = [
   {id:'wan', name:'WAN', phase:'Phase 1'},
   {id:'iot', name:'IoT Home', phase:'Phase 6'},
   {id:'city', name:'Smart City & Industrial', phase:'Phase 7'},
-  {id:'components', name:'Components & Modules', phase:'Phase 8'}
+  {id:'components', name:'Components & Modules', phase:'Phase 8'},
+  {id:'misc', name:'Miscellaneous', phase:'Phase 9'}
 ];
 const DEVICES = [
   {id:'router', name:'Enterprise Router', desc:'WAN, 4 LAN ports, console, USB and status LEDs.', icon:''},
@@ -427,6 +428,21 @@ const WAN_MODELS = [
   ['central_office_server','Central-Office-Server','Rack server, drive bays, 8 GE and 2 SFP.'],
   ['dlc100','DLC100','Digital loop carrier cabinet, line cards.']
 ];
+
+const MISC_MODELS = [
+  ['sniffer','Sniffer','Packet capture appliance with waveform LCD, TAP A/B and management ports.','screen'],
+  ['bridge','Bridge','Two-segment bridge joining Segment A and Segment B.',''],
+  ['repeater','Repeater','Compact signal repeater with IN/OUT ports and signal LEDs.','ap'],
+  ['coaxial_splitter','Coaxial Splitter','Metal 1-in 2-out splitter with F-type connectors.',''],
+  ['copper_patch_panel','Copper Patch Panel','Cat6 rack patch panel, 24 ports, with patched cables.',''],
+  ['fiber_patch_panel','Fiber Patch Panel','LC duplex fiber patch panel, 12 duplex adapters (24 fibers).',''],
+  ['copper_wall_mount','Copper Wall Mount','Wall outlet plate with 2 Cat6 RJ45 jacks.',''],
+  ['fiber_wall_mount','Fiber Wall Mount','Wall outlet plate with 2 duplex LC fiber adapters.',''],
+  ['cloud_security_appliance','Cloud Security Appliance','MX65W-style cloud-managed security appliance, antennas, WAN + 4 LAN, LED ring.','ap'],
+  ['cloud_management_server','Cloud Management Server','Rack server for cloud management, drive bays and dashboard LCD.','screen'],
+  ['network_controller','Network Controller','Rack controller with LCD, 6 Gigabit and 2 SFP ports.','screen'],
+  ['power_distribution','Power Distribution Device','Rack PDU with 8 outlets, breaker and power meter LCD.','screen']
+];
 for (const d of DEVICES) d.cat = 'network';
 for (const [id,name,desc] of ROUTER_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'routers'});
 for (const [id,name,desc] of SWITCH_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'switches'});
@@ -437,6 +453,7 @@ for (const [id,name,desc,icon] of WAN_MODELS) DEVICES.push({id,name,desc,icon:ic
 for (const [id,name,desc,icon] of END_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'end'});
 for (const [id,name,desc,icon] of CONNECTION_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'connections'});
 for (const [id,name,desc,icon] of FURNITURE_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'furniture'});
+for (const [id,name,desc,icon] of MISC_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'misc'});
 
 const libraryEl = document.getElementById('library');
 const categoriesEl = document.getElementById('categories');
@@ -466,7 +483,7 @@ function renderLibrary(){
   }
   deviceGridEl.innerHTML = '';
   const q = librarySearchEl.value.trim().toLowerCase();
-  if (!['network','routers','switches','hubs','wireless','security','wan','end','connections','furniture'].includes(activeCategory)){
+  if (!['network','routers','switches','hubs','wireless','security','wan','end','connections','furniture','misc'].includes(activeCategory)){
     const cat = CATEGORIES.find(c=>c.id===activeCategory);
     const empty = document.createElement('div');
     empty.id = 'libraryEmpty';
