@@ -277,10 +277,12 @@ const CATEGORIES = [
   {id:'network', name:'Network Devices', phase:'Phase 1'},
   {id:'routers', name:'Routers', phase:'Phase 1'},
   {id:'switches', name:'Switches', phase:'Phase 1'},
+  {id:'hubs', name:'Hubs', phase:'Phase 1'},
+  {id:'wireless', name:'Wireless', phase:'Phase 1'},
   {id:'end', name:'End Devices', phase:'Phase 2'},
   {id:'connections', name:'Connections', phase:'Phase 3'},
   {id:'furniture', name:'Furniture & Setup', phase:'Phase 4'},
-  {id:'wireless', name:'Wireless & Security', phase:'Phase 5'},
+  {id:'security', name:'Security & WAN', phase:'Phase 5'},
   {id:'iot', name:'IoT Home', phase:'Phase 6'},
   {id:'city', name:'Smart City & Industrial', phase:'Phase 7'},
   {id:'components', name:'Components & Modules', phase:'Phase 8'}
@@ -325,9 +327,30 @@ const SWITCH_MODELS = [
   ['switch_pt','Switch-PT','Generic 8-port switch.'],
   ['switch_pt_empty','Switch-PT-Empty','Empty chassis, add modules yourself.']
 ];
+const HUB_MODELS = [
+  ['hub_pt','Hub-PT','8-port hub with collision LED.']
+];
+const WIRELESS_MODELS = [
+  ['ap_pt','AccessPoint-PT','Dual-band ceiling access point, LED ring.'],
+  ['ap_pt_a','AccessPoint-PT-A','802.11a ceiling access point.'],
+  ['ap_pt_n','AccessPoint-PT-N','802.11n ceiling access point.'],
+  ['ap_pt_ac','AccessPoint-PT-AC','802.11ac ceiling access point.'],
+  ['lap_pt','LAP-PT','Lightweight access point for WLC labs.'],
+  ['ap_3702i','3702i','Enterprise access point with antennas.'],
+  ['wlc_pt','WLC-PT','Wireless LAN controller, 8 GE and 2 SFP.'],
+  ['wlc_2504','WLC-2504','Compact wireless controller, 4 GE ports.'],
+  ['wlc_3504','WLC-3504','Wireless controller, 4 GE and 4 SFP.'],
+  ['wrt300n','Linksys-WRT300N','Wireless-N home router, twin antennas.'],
+  ['home_router_ac','HomeRouter-PT-AC','Dual-band AC home router, 4 antennas.'],
+  ['cell_tower','Cell Tower','Cellular base station, 4.8 m placement height.'],
+  ['cellular_802','Cellular 802','Cellular gateway with SIM slot.'],
+  ['cellular_803','Cellular 803','Rugged cellular gateway with SIM slot.']
+];
 for (const d of DEVICES) d.cat = 'network';
 for (const [id,name,desc] of ROUTER_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'routers'});
 for (const [id,name,desc] of SWITCH_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'switches'});
+for (const [id,name,desc] of HUB_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'hubs'});
+for (const [id,name,desc] of WIRELESS_MODELS) DEVICES.push({id,name,desc,icon:'ap',cat:'wireless'});
 
 const libraryEl = document.getElementById('library');
 const categoriesEl = document.getElementById('categories');
@@ -357,7 +380,7 @@ function renderLibrary(){
   }
   deviceGridEl.innerHTML = '';
   const q = librarySearchEl.value.trim().toLowerCase();
-  if (!['network','routers','switches'].includes(activeCategory)){
+  if (!['network','routers','switches','hubs','wireless'].includes(activeCategory)){
     const cat = CATEGORIES.find(c=>c.id===activeCategory);
     const empty = document.createElement('div');
     empty.id = 'libraryEmpty';
