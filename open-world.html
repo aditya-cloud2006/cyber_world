@@ -45,6 +45,43 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 #joystick{left:22px;bottom:92px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.35);border:1.5px solid rgba(255,255,255,.75);box-shadow:0 10px 30px rgba(15,27,45,.15);display:none;touch-action:none}
 #stick{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--line);transform:translate(-50%,-50%);box-shadow:0 6px 18px rgba(15,27,45,.2)}
 @media (pointer:coarse){#joystick{display:block}}
+#assetBtn{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
+#library{position:fixed;z-index:20;inset:4vh 4vw;display:none;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 70px rgba(15,27,45,.25);overflow:hidden}
+#library.open{display:flex;flex-direction:column}
+#libraryHead{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line)}
+#libraryHead h2{font-size:21px;font-weight:800}
+#libraryHead p{font-size:13px;color:var(--ink-2);font-weight:600}
+#librarySearch{margin-left:auto;width:min(320px,42vw);padding:11px 14px;border:1px solid var(--line);border-radius:999px;font:inherit;font-weight:600;outline:none}
+#librarySearch:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+#libraryClose{border:1px solid var(--line);background:#fff;border-radius:999px;width:42px;height:42px;font-size:19px;font-weight:800;cursor:pointer;color:var(--ink)}
+#libraryBody{display:flex;min-height:0;flex:1}
+#categories{width:228px;flex:0 0 228px;border-right:1px solid var(--line);padding:14px;overflow:auto;background:#f8faff}
+.catBtn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:1px solid transparent;background:transparent;border-radius:12px;padding:11px 12px;font:inherit;font-weight:800;font-size:13.5px;color:var(--ink-2);cursor:pointer;margin-bottom:6px}
+.catBtn small{font-size:10.5px;font-weight:800;color:#fff;background:#94a3b8;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.catBtn.active{background:#eef2ff;color:var(--accent);border-color:#c7d2fe}
+.catBtn.active small{background:var(--accent)}
+#deviceGrid{flex:1;padding:18px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;align-content:start}
+.deviceCard{text-align:left;border:1px solid var(--line);background:#fff;border-radius:16px;padding:16px;font:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(15,27,45,.06)}
+.deviceCard:hover,.deviceCard:focus{border-color:#a5b4fc;outline:none;box-shadow:0 10px 26px rgba(79,70,229,.16);transform:translateY(-1px)}
+.deviceIcon{height:72px;border-radius:12px;background:linear-gradient(145deg,#111827,#263449);position:relative;margin-bottom:12px;overflow:hidden}
+.deviceIcon:before{content:"";position:absolute;left:14px;right:14px;bottom:16px;height:22px;border-radius:5px;background:#05080d;border:1px solid #475569;box-shadow:inset 0 0 0 3px #111827}
+.deviceIcon:after{content:"";position:absolute;left:24px;bottom:24px;width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:16px 0 #22c55e,32px 0 #f59e0b,48px 0 #22c55e,72px 0 #38bdf8}
+.deviceIcon.ap{background:linear-gradient(145deg,#f8fafc,#dbeafe)}
+.deviceIcon.ap:before{left:50%;right:auto;bottom:14px;width:76px;height:44px;transform:translateX(-50%);border-radius:50%;background:#fff;border-color:#cbd5e1;box-shadow:inset 0 0 0 5px #e0f2fe}
+.deviceIcon.ap:after{left:50%;bottom:34px;transform:translateX(-50%);box-shadow:none;background:#38bdf8}
+.deviceIcon.cloud{background:linear-gradient(145deg,#dbeafe,#eef2ff)}
+.deviceIcon.cloud:before{left:50%;right:auto;bottom:18px;width:88px;height:42px;transform:translateX(-50%);border-radius:999px;background:rgba(56,189,248,.45);border-color:#7dd3fc;box-shadow:0 0 24px rgba(56,189,248,.55)}
+.deviceIcon.cloud:after{display:none}
+.deviceCard h3{font-size:15.5px;font-weight:800;margin-bottom:4px}
+.deviceCard p{font-size:12.5px;line-height:1.45;color:var(--ink-2);font-weight:600}
+.deviceCard .place{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;color:var(--accent)}
+#libraryEmpty{grid-column:1/-1;text-align:center;padding:54px 20px;color:var(--ink-2);font-weight:700}
+#placementBar{left:50%;transform:translateX(-50%);bottom:82px;display:none;align-items:center;gap:10px;padding:10px 12px 10px 16px;max-width:calc(100vw - 24px);font-size:13px;font-weight:800}
+#placementBar.show{display:flex}
+#placementBar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;color:var(--ink)}
+#placementBar #placeNow{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
+@media (max-width:760px){#library{inset:2vh 2vw}#categories{width:142px;flex-basis:142px;padding:10px}#deviceGrid{grid-template-columns:1fr 1fr;padding:12px;gap:10px}#libraryHead{flex-wrap:wrap}#librarySearch{order:3;width:100%;margin-left:0}.deviceIcon{height:56px}}
+
 </style>
 <script type="importmap">
 {"imports":{
@@ -62,13 +99,32 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 </div>
 <a class="hud panel" id="backBtn" href="networking.html">&#8592; Back to Networking</a>
 <div class="hud" id="crosshair"></div>
-<div class="hud panel" id="hint"><b>Controls:</b> Click to look around &middot; <b>W A S D</b> to walk &middot; <b>Shift</b> to run &middot; <b>E</b> to pick / interact &middot; <b>Esc</b> to release mouse</div>
+<div class="hud panel" id="hint"><b>Controls:</b> Click to look around &middot; <b>W A S D</b> to walk &middot; <b>Shift</b> to run &middot; <b>Tab / B</b> Asset Library &middot; <b>E</b> pick / place &middot; <b>Esc</b> to release mouse</div>
 <div class="hud panel" id="modes" role="group" aria-label="Open World modes">
+  <button class="chip" id="assetBtn" type="button">Asset Library</button>
   <button class="chip active" id="modeFree" type="button">Free Practice</button>
   <button class="chip" id="modeTeacher" type="button">Teacher Task</button>
   <button class="chip" id="modeSaved" type="button">My Saved Worlds</button>
 </div>
 <div class="hud panel" id="toast" role="status"></div>
+
+<div id="library" role="dialog" aria-modal="true" aria-label="Asset Library">
+  <div id="libraryHead">
+    <div><h2>Asset Library</h2><p>Choose a device, then place it in the hall.</p></div>
+    <input id="librarySearch" type="search" placeholder="Search devices..." aria-label="Search devices" />
+    <button id="libraryClose" type="button" aria-label="Close Asset Library">&times;</button>
+  </div>
+  <div id="libraryBody">
+    <nav id="categories" aria-label="Device categories"></nav>
+    <div id="deviceGrid"></div>
+  </div>
+</div>
+<div class="hud panel" id="placementBar" role="status">
+  <span id="placementText">Placing device</span>
+  <button id="rotateNow" type="button">Rotate (R)</button>
+  <button id="placeNow" type="button">Place (E)</button>
+  <button id="cancelPlace" type="button">Cancel</button>
+</div>
 <div class="hud" id="joystick" aria-hidden="true"><div id="stick"></div></div>
 
 <div id="loading">
@@ -100,7 +156,7 @@ function showToast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=>toast.classList.remove('show'), 3200);
 }
-document.getElementById('modeFree').addEventListener('click', ()=>showToast('Free Practice is active. The hall is yours — asset library is coming next.'));
+document.getElementById('modeFree').addEventListener('click', ()=>showToast('Free Practice is active. Press Tab or B to open the Asset Library.'));
 document.getElementById('modeTeacher').addEventListener('click', ()=>showToast('Teacher Task is coming soon. Free Practice is open right now.'));
 document.getElementById('modeSaved').addEventListener('click', ()=>showToast('My Saved Worlds is coming soon. No saved worlds yet.'));
 
@@ -214,14 +270,301 @@ fetch('assets/cyber_world_hall.glb.b64')
   .catch(onHallError);
 
 
-// ---- interact / pick equipment directly ----
-window.addEventListener('keydown', (e)=>{
-  if (e.code === 'KeyE' && !e.repeat){ showToast('Pick / interact — equipment picking is coming next.'); }
+
+
+// ---- Asset Library: Phase 1 Network Devices ----
+const CATEGORIES = [
+  {id:'network', name:'Network Devices', phase:'Phase 1'},
+  {id:'routers', name:'Routers', phase:'Phase 1'},
+  {id:'switches', name:'Switches', phase:'Phase 1'},
+  {id:'end', name:'End Devices', phase:'Phase 2'},
+  {id:'connections', name:'Connections', phase:'Phase 3'},
+  {id:'furniture', name:'Furniture & Setup', phase:'Phase 4'},
+  {id:'wireless', name:'Wireless & Security', phase:'Phase 5'},
+  {id:'iot', name:'IoT Home', phase:'Phase 6'},
+  {id:'city', name:'Smart City & Industrial', phase:'Phase 7'},
+  {id:'components', name:'Components & Modules', phase:'Phase 8'}
+];
+const DEVICES = [
+  {id:'router', name:'Enterprise Router', desc:'WAN, 4 LAN ports, console, USB and status LEDs.', icon:''},
+  {id:'switch_l2', name:'Switch — Layer 2', desc:'24 gigabit ports with 2 uplink ports.', icon:''},
+  {id:'switch_l3', name:'Switch — Layer 3', desc:'24 gigabit ports with 4 SFP slots.', icon:''},
+  {id:'hub', name:'Hub', desc:'Simple 8-port hub for basic labs.', icon:''},
+  {id:'firewall', name:'Firewall', desc:'WAN, LAN, DMZ and optional ports with console.', icon:''},
+  {id:'access_point', name:'Access Point', desc:'White ceiling access point with LED ring.', icon:'ap'},
+  {id:'home_router', name:'Home Router', desc:'Four antennas, WAN and 4 LAN ports.', icon:''},
+  {id:'cloud', name:'WAN Cloud', desc:'Cloud gateway with ethernet, DSL and coax.', icon:'cloud'},
+  {id:'dsl_modem', name:'DSL Modem', desc:'DSL line, LAN ports and Wi-Fi antenna.', icon:''},
+  {id:'cable_modem', name:'Cable Modem', desc:'Coaxial cable input with LAN port.', icon:''}
+];
+
+const ROUTER_MODELS = [
+  ['router_1841','Router 1841','2 FastEthernet ports, 2 WAN module slots.'],
+  ['router_1941','Router 1941','2 Gigabit ports, HWIC module slots.'],
+  ['router_2620xm','Router 2620XM','1 FastEthernet port, network module slot.'],
+  ['router_2621xm','Router 2621XM','2 FastEthernet ports, network module slot.'],
+  ['router_2811','Router 2811','2 FastEthernet ports, HWIC and voice slots.'],
+  ['router_2901','Router 2901','2 Gigabit ports, HWIC module slots.'],
+  ['router_2911','Router 2911','3 Gigabit ports, HWIC module slots.'],
+  ['router_isr4321','Router ISR4321','2 Gigabit ports, NIM module slots.'],
+  ['router_isr4331','Router ISR4331','3 Gigabit ports, NIM and SM slots.'],
+  ['router_819hg','Router 819HG-4G-IOX','Cellular 4G router with antennas and LAN ports.'],
+  ['router_819hgw','Router 819HGW','Cellular router with Wi-Fi antennas.'],
+  ['router_829','Router 829','Rugged cellular router with dual antennas.'],
+  ['router_cgr1240','Router CGR1240','Industrial rugged router, DIN-rail style.'],
+  ['router_pt','Router-PT','Generic router with modular slots.'],
+  ['router_pt_empty','Router-PT-Empty','Empty chassis, add modules yourself.']
+];
+const SWITCH_MODELS = [
+  ['switch_2950_24','Switch 2950-24','24 FastEthernet ports.'],
+  ['switch_2950t_24','Switch 2950T-24','24 FastEthernet, 2 Gigabit uplinks.'],
+  ['switch_2960_24tt','Switch 2960-24TT','24 FastEthernet, 2 Gigabit uplinks.'],
+  ['switch_3560_24ps','Switch 3560-24PS','Layer 3, 24 FastEthernet, 2 Gigabit.'],
+  ['switch_3650_24ps','Switch 3650-24PS','Layer 3, 24 Gigabit, 4 SFP slots.'],
+  ['switch_ie2000','Switch IE-2000','Industrial rugged switch, DIN-rail style.'],
+  ['switch_pt','Switch-PT','Generic 8-port switch.'],
+  ['switch_pt_empty','Switch-PT-Empty','Empty chassis, add modules yourself.']
+];
+for (const d of DEVICES) d.cat = 'network';
+for (const [id,name,desc] of ROUTER_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'routers'});
+for (const [id,name,desc] of SWITCH_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'switches'});
+
+const libraryEl = document.getElementById('library');
+const categoriesEl = document.getElementById('categories');
+const deviceGridEl = document.getElementById('deviceGrid');
+const librarySearchEl = document.getElementById('librarySearch');
+const placementBar = document.getElementById('placementBar');
+const placementText = document.getElementById('placementText');
+let activeCategory = 'network';
+let libraryOpen = false;
+const deviceCache = new Map();
+const placedDevices = [];
+let ghost = null, ghostDevice = null, ghostRotation = 0, ghostValid = false, ghostMats = [];
+const raycaster = new THREE.Raycaster();
+const floorPlane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
+
+function renderLibrary(){
+  categoriesEl.innerHTML = '';
+  for (const cat of CATEGORIES){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'catBtn' + (cat.id === activeCategory ? ' active' : '');
+    b.innerHTML = '<span></span><small></small>';
+    b.querySelector('span').textContent = cat.name;
+    b.querySelector('small').textContent = cat.phase;
+    b.addEventListener('click', ()=>{ activeCategory = cat.id; renderLibrary(); });
+    categoriesEl.appendChild(b);
+  }
+  deviceGridEl.innerHTML = '';
+  const q = librarySearchEl.value.trim().toLowerCase();
+  if (!['network','routers','switches'].includes(activeCategory)){
+    const cat = CATEGORIES.find(c=>c.id===activeCategory);
+    const empty = document.createElement('div');
+    empty.id = 'libraryEmpty';
+    empty.textContent = cat.name + ' devices are coming in ' + cat.phase + '. Phase 1 Network Devices are ready now.';
+    deviceGridEl.appendChild(empty);
+    return;
+  }
+  const list = DEVICES.filter(d=>d.cat===activeCategory && (!q || (d.name+' '+d.desc).toLowerCase().includes(q)));
+  if (!list.length){
+    const empty = document.createElement('div');
+    empty.id = 'libraryEmpty';
+    empty.textContent = 'No device matches your search.';
+    deviceGridEl.appendChild(empty);
+    return;
+  }
+  for (const dev of list){
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'deviceCard';
+    card.innerHTML = '<div class="deviceIcon '+dev.icon+'"></div><h3></h3><p></p><span class="place">Pick &amp; place</span>';
+    card.querySelector('h3').textContent = dev.name;
+    card.querySelector('p').textContent = dev.desc;
+    card.addEventListener('click', ()=>startPlacement(dev));
+    card.addEventListener('keydown', (e)=>{
+      if (e.code === 'KeyE' || e.code === 'Enter'){ e.preventDefault(); startPlacement(dev); }
+    });
+    deviceGridEl.appendChild(card);
+  }
+}
+function setLibrary(open){
+  libraryOpen = open;
+  libraryEl.classList.toggle('open', open);
+  if (open){
+    if (document.pointerLockElement) document.exitPointerLock();
+    for (const k in keys) keys[k] = false;
+    renderLibrary();
+    setTimeout(()=>librarySearchEl.focus(), 30);
+  } else {
+    librarySearchEl.blur();
+  }
+}
+document.getElementById('assetBtn').addEventListener('click', ()=>setLibrary(true));
+document.getElementById('libraryClose').addEventListener('click', ()=>setLibrary(false));
+librarySearchEl.addEventListener('input', renderLibrary);
+
+async function loadDeviceModel(dev){
+  if (deviceCache.has(dev.id)) return deviceCache.get(dev.id);
+  const res = await fetch('assets/devices/' + dev.id + '.glb.b64');
+  if (!res.ok) throw new Error('Device request failed: ' + res.status);
+  const b64 = (await res.text()).replace(/\s+/g,'');
+  const bin = atob(b64);
+  const buf = new ArrayBuffer(bin.length);
+  const view = new Uint8Array(buf);
+  for (let i=0;i<bin.length;i++) view[i] = bin.charCodeAt(i);
+  const gltf = await new Promise((resolve,reject)=>loader.parse(buf,'',resolve,reject));
+  const model = gltf.scene;
+  model.traverse((o)=>{
+    if (o.isMesh){
+      o.castShadow = true; o.receiveShadow = true;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of mats) if (m && 'envMapIntensity' in m) m.envMapIntensity = 0.45;
+    }
+  });
+  deviceCache.set(dev.id, model);
+  return model;
+}
+function makeGhost(model){
+  const g = model.clone(true);
+  ghostMats = [];
+  g.traverse((o)=>{
+    if (o.isMesh){
+      o.castShadow = false; o.receiveShadow = false;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      const cloned = mats.map((m)=>{
+        const c = m.clone();
+        c.transparent = true; c.opacity = 0.58; c.depthWrite = false;
+        if ('emissive' in c){ c.emissive = new THREE.Color(0x16a34a); c.emissiveIntensity = 0.35; }
+        ghostMats.push(c);
+        return c;
+      });
+      o.material = Array.isArray(o.material) ? cloned : cloned[0];
+    }
+  });
+  return g;
+}
+async function startPlacement(dev, rotation){
+  setLibrary(false);
+  cancelPlacement(true);
+  try{
+    showToast('Loading ' + dev.name + '...');
+    const model = await loadDeviceModel(dev);
+    ghostDevice = dev;
+    ghostRotation = rotation || 0;
+    ghost = makeGhost(model);
+    ghost.rotation.y = ghostRotation;
+    scene.add(ghost);
+    placementText.textContent = 'Placing: ' + dev.name + ' — move to aim, R rotates';
+    placementBar.classList.add('show');
+    updateGhost();
+  }catch(err){
+    console.error(err);
+    showToast(dev.name + ' could not load. Please run the local server and check your internet connection.');
+  }
+}
+function cancelPlacement(silent){
+  if (ghost){ scene.remove(ghost); ghost = null; }
+  ghostDevice = null; ghostValid = false;
+  placementBar.classList.remove('show');
+  if (!silent) showToast('Placement cancelled.');
+}
+function placementPoint(){
+  camera.getWorldDirection(raycaster.ray.direction);
+  raycaster.ray.origin.copy(camera.position);
+  const hit = new THREE.Vector3();
+  if (raycaster.ray.intersectPlane(floorPlane, hit)){
+    const dist = Math.hypot(hit.x-player.pos.x, hit.z-player.pos.z);
+    if (dist > 6){
+      hit.x = player.pos.x + (hit.x-player.pos.x)/dist*6;
+      hit.z = player.pos.z + (hit.z-player.pos.z)/dist*6;
+    }
+    if (dist >= 0.7) return hit;
+  }
+  const fwd = new THREE.Vector3();
+  camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+  return new THREE.Vector3(player.pos.x + fwd.x*2.2, 0, player.pos.z + fwd.z*2.2);
+}
+function updateGhost(){
+  if (!ghost) return;
+  const p = placementPoint();
+  ghost.position.set(p.x, 0, p.z);
+  ghost.rotation.y = ghostRotation;
+  ghostValid = Math.abs(p.x) <= BOUNDS.x && p.z >= BOUNDS.zMin && p.z <= BOUNDS.zMax &&
+    placedDevices.every((d)=>Math.hypot(d.position.x-p.x, d.position.z-p.z) > 0.22);
+  for (const m of ghostMats){
+    if ('emissive' in m) m.emissive.setHex(ghostValid ? 0x16a34a : 0xdc2626);
+  }
+}
+async function placeGhost(){
+  if (!ghost || !ghostDevice) return;
+  if (!ghostValid){ showToast('Cannot place here. Move to a clear spot inside the hall.'); return; }
+  const model = await loadDeviceModel(ghostDevice);
+  const placed = model.clone(true);
+  placed.position.copy(ghost.position);
+  placed.rotation.y = ghostRotation;
+  placed.userData.device = ghostDevice;
+  scene.add(placed);
+  placedDevices.push(placed);
+  const name = ghostDevice.name;
+  cancelPlacement(true);
+  showToast(name + ' placed. Press E near it to pick it up again.');
+}
+function nearestPlaced(maxDist){
+  let best = null, bestDist = maxDist;
+  for (const d of placedDevices){
+    const dist = Math.hypot(d.position.x-player.pos.x, d.position.z-player.pos.z);
+    if (dist < bestDist){ best = d; bestDist = dist; }
+  }
+  return best;
+}
+async function pickNearest(){
+  const d = nearestPlaced(2.6);
+  if (!d){ showToast('No device nearby. Press Tab or B to open the Asset Library.'); return; }
+  const dev = d.userData.device, rot = d.rotation.y;
+  scene.remove(d);
+  placedDevices.splice(placedDevices.indexOf(d),1);
+  await startPlacement(dev, rot);
+  showToast(dev.name + ' picked up. Place it anywhere with E.');
+}
+function deleteNearest(){
+  const d = nearestPlaced(2.6) || placedDevices[placedDevices.length-1];
+  if (!d){ showToast('No placed device to delete.'); return; }
+  scene.remove(d);
+  placedDevices.splice(placedDevices.indexOf(d),1);
+  showToast(d.userData.device.name + ' removed.');
+}
+document.getElementById('placeNow').addEventListener('click', placeGhost);
+document.getElementById('cancelPlace').addEventListener('click', ()=>cancelPlacement(false));
+document.getElementById('rotateNow').addEventListener('click', ()=>{
+  ghostRotation += Math.PI/4; updateGhost();
 });
+window.addEventListener('keydown', (e)=>{
+  if (e.code === 'Tab' || (e.code === 'KeyB' && !libraryOpen)){
+    e.preventDefault();
+    setLibrary(!libraryOpen);
+    return;
+  }
+  if (libraryOpen){
+    if (e.code === 'Escape') setLibrary(false);
+    return;
+  }
+  if (e.repeat) return;
+  if (e.code === 'KeyE'){
+    if (ghost) placeGhost(); else pickNearest();
+  } else if (e.code === 'KeyR' && ghost){
+    ghostRotation += Math.PI/4; updateGhost();
+  } else if (e.code === 'Escape' && ghost){
+    cancelPlacement(false);
+  } else if ((e.code === 'Delete' || e.code === 'Backspace') && !ghost){
+    deleteNearest();
+  }
+});
+renderLibrary();
 
 // ---- look controls: pointer lock on click + drag fallback + touch drag ----
 let locked = false, dragging = false, lastX = 0, lastY = 0;
 canvas.addEventListener('click', ()=>{
+  if (ghost){ placeGhost(); return; }
   if (!locked && window.matchMedia('(pointer:fine)').matches){
     canvas.requestPointerLock();
   }
@@ -303,12 +646,14 @@ function animate(){
   const dt = Math.min(clock.getDelta(), 0.05);
   const running = keys['ShiftLeft'] || keys['ShiftRight'];
   let fwd = 0, strafe = 0;
+  if (libraryOpen){ player.vel.set(0,0,0); }
   if (keys['KeyW'] || keys['ArrowUp']) fwd += 1;
   if (keys['KeyS'] || keys['ArrowDown']) fwd -= 1;
   if (keys['KeyA'] || keys['ArrowLeft']) strafe -= 1;
   if (keys['KeyD'] || keys['ArrowRight']) strafe += 1;
-  fwd += -joyVec.y;
-  strafe += joyVec.x;
+  if (libraryOpen){ fwd = 0; strafe = 0; }
+  fwd += libraryOpen ? 0 : -joyVec.y;
+  strafe += libraryOpen ? 0 : joyVec.x;
   const inputLen = Math.hypot(fwd, strafe);
   const desired = new THREE.Vector3();
   if (inputLen > 0.08){
@@ -333,6 +678,7 @@ function animate(){
   camera.rotation.y = player.yaw;
   camera.rotation.x = -(player.pitch - 0.32);
   bobPhase += dt * (2.2 + speed * 1.55);
+  updateGhost();
   renderer.render(scene, camera);
 }
 animate();
