@@ -90,12 +90,16 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 .deviceIcon.furniture{background:linear-gradient(145deg,#f5e6cf,#e0e7ff)}
 .deviceIcon.furniture:before{left:18px;right:18px;bottom:38px;height:10px;border-radius:4px;background:#c89b62;border:1px solid #a97c46;box-shadow:none}
 .deviceIcon.furniture:after{left:28px;bottom:14px;width:8px;height:24px;border-radius:2px;background:#f8fafc;box-shadow:64px 0 #f8fafc,32px -18px 0 -2px #4f46e5}
+.deviceThumb{width:100%;aspect-ratio:4/3;border-radius:12px;background-color:#eef2ff;background-image:var(--thumb-atlas,none);background-repeat:no-repeat;display:block;margin-bottom:10px;border:1px solid var(--line)}
+.deviceCat{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:#eef2ff;border-radius:999px;padding:3px 8px;margin-bottom:6px}
 .deviceCard h3{font-size:15.5px;font-weight:800;margin-bottom:4px}
 .deviceCard p{font-size:12.5px;line-height:1.45;color:var(--ink-2);font-weight:600}
 .deviceCard .place{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;color:var(--accent)}
 #libraryEmpty{grid-column:1/-1;text-align:center;padding:54px 20px;color:var(--ink-2);font-weight:700}
 #placementBar{left:50%;transform:translateX(-50%);bottom:82px;display:none;align-items:center;gap:10px;padding:10px 12px 10px 16px;max-width:calc(100vw - 24px);font-size:13px;font-weight:800}
 #placementBar.show{display:flex}
+#placeHelp{left:16px;bottom:118px;display:none;padding:12px 14px;font-size:12.5px;line-height:1.65;font-weight:700;color:var(--ink-2);max-width:300px}
+#placeHelp.show{display:block}#placeHelp b{color:var(--ink)}
 #placementBar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;color:var(--ink)}
 #placementBar #placeNow{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
 @media (max-width:760px){#library{inset:2vh 2vw}#categories{width:142px;flex-basis:142px;padding:10px}#deviceGrid{grid-template-columns:1fr 1fr;padding:12px;gap:10px}#libraryHead{flex-wrap:wrap}#librarySearch{order:3;width:100%;margin-left:0}.deviceIcon{height:56px}}
@@ -117,7 +121,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 </div>
 <a class="hud panel" id="backBtn" href="networking.html">&#8592; Back to Networking</a>
 <div class="hud" id="crosshair"></div>
-<div class="hud panel" id="hint"><b>Controls:</b> Click to look around &middot; <b>W A S D</b> to walk &middot; <b>Shift</b> to run &middot; <b>Tab / B</b> Asset Library &middot; <b>E</b> pick / place &middot; <b>Esc</b> to release mouse</div>
+<div class="hud panel" id="hint"><b>Controls:</b> Click to look &middot; <b>W A S D</b> walk &middot; <b>Shift</b> run &middot; <b>Tab / B</b> Asset Library &middot; <b>E</b> pick up / place on floor, table, rack or shelf &middot; <b>Esc</b> release mouse</div>
 <div class="hud panel" id="modes" role="group" aria-label="Open World modes">
   <button class="chip" id="assetBtn" type="button">Asset Library</button>
   <button class="chip active" id="modeFree" type="button">Free Practice</button>
@@ -128,7 +132,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 
 <div id="library" role="dialog" aria-modal="true" aria-label="Asset Library">
   <div id="libraryHead">
-    <div><h2>Asset Library</h2><p>Choose a device, then place it in the hall.</p></div>
+    <div><h2>Asset Library</h2><p>Gallery: every asset with its picture and name. Click a card, then place it on the floor, a table, a rack or a shelf.</p></div>
     <input id="librarySearch" type="search" placeholder="Search devices..." aria-label="Search devices" />
     <button id="libraryClose" type="button" aria-label="Close Asset Library">&times;</button>
   </div>
@@ -143,6 +147,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
   <button id="placeNow" type="button">Place (E)</button>
   <button id="cancelPlace" type="button">Cancel</button>
 </div>
+<div class="hud panel" id="placeHelp"><b>Placement controls</b><br>Aim at floor, table, desk, rack or shelf top<br><b>W A S D / Arrow keys</b> nudge &middot; <b>Mouse wheel</b> distance<br><b>R</b> rotate 45&deg; &middot; <b>Alt + R</b> rotate 15&deg; &middot; <b>Q</b> rotate back<br><b>Page Up / Page Down</b> height &middot; <b>E / Click</b> place &middot; <b>Esc</b> cancel</div>
 <div class="hud" id="joystick" aria-hidden="true"><div id="stick"></div></div>
 
 <div id="loading">
@@ -485,9 +490,26 @@ let libraryOpen = false;
 const deviceCache = new Map();
 const placedDevices = [];
 let ghost = null, ghostDevice = null, ghostRotation = 0, ghostValid = false, ghostMats = [];
+let ghostSupport = null, ghostNudge = new THREE.Vector3(), ghostHeight = 0, ghostReach = 1;
+let pickedUp = null; // {obj, children:[{obj,rel,relRot}], pos, rot, support}
+const placeHelpEl = document.getElementById('placeHelp');
+const SURFACE_IDS = new Set(['desk','meeting_table','server_rack','shelf','patch_panel','copper_patch_panel','fiber_patch_panel','ups','toolbox','cable_spool','office_chair','whiteboard']);
+function isSurface(obj){ return obj && obj.userData.device && (obj.userData.device.cat === 'furniture' || SURFACE_IDS.has(obj.userData.device.id)); }
+function objBox(obj){ obj.updateWorldMatrix(true,true); return new THREE.Box3().setFromObject(obj); }
+function rootPlaced(o){ while(o && !placedDevices.includes(o)) o = o.parent; return o; }
 const raycaster = new THREE.Raycaster();
 const floorPlane = new THREE.Plane(new THREE.Vector3(0,1,0), 0);
 
+// ---- Asset thumbnails: one sprite atlas (assets/thumbs-atlas.webp.b64) ----
+const THUMB_COLS = 12, THUMB_ROWS = 11;
+const THUMB_CELLS = /*THUMB_CELLS*/{"access_point":[0,0],"analog_phone":[1,0],"ap_3702i":[2,0],"ap_pt":[3,0],"ap_pt_a":[4,0],"ap_pt_ac":[5,0],"ap_pt_n":[6,0],"asa_5505":[7,0],"asa_5506x":[8,0],"bridge":[9,0],"cable_modem":[10,0],"cable_modem_pt":[11,0],"cable_spool":[0,1],"cable_tester":[1,1],"cctv_camera":[2,1],"cell_tower":[3,1],"cellular_802":[4,1],"cellular_803":[5,1],"cellular_module":[6,1],"central_office_server":[7,1],"cloud":[8,1],"cloud_management_server":[9,1],"cloud_pt":[10,1],"cloud_security_appliance":[11,1],"coaxial_cable":[0,2],"coaxial_splitter":[1,2],"console_cable":[2,2],"copper_crossover":[3,2],"copper_patch_panel":[4,2],"copper_straight":[5,2],"copper_wall_mount":[6,2],"crimping_tool":[7,2],"desk":[8,2],"dlc100":[9,2],"dsl_modem":[10,2],"dsl_modem_pt":[11,2],"dsl_module":[0,3],"embedded_server":[1,3],"ethernet_switch_module":[2,3],"fan_module":[3,3],"fiber_cable":[4,3],"fiber_patch_panel":[5,3],"fiber_sfp_module":[6,3],"fiber_wall_mount":[7,3],"firewall":[8,3],"home_gateway":[9,3],"home_router":[10,3],"home_router_ac":[11,3],"home_voip":[0,4],"hub":[1,4],"hub_pt":[2,4],"hwic_serial_module":[3,4],"ip_phone_7960":[4,4],"keyboard":[5,4],"lap_pt":[6,4],"laptop_pt":[7,4],"meeting_table":[8,4],"monitor":[9,4],"motion_detector":[10,4],"mouse":[11,4],"network_controller":[0,5],"nim_module":[1,5],"octal_cable":[2,5],"office_chair":[3,5],"patch_panel":[4,5],"pc_pt":[5,5],"phone_cable":[6,5],"power_distribution":[7,5],"power_supply_module":[8,5],"printer_pt":[9,5],"registration_server":[10,5],"repeater":[11,5],"rj45_connectors_box":[0,6],"router":[1,6],"router_1841":[2,6],"router_1941":[3,6],"router_2620xm":[4,6],"router_2621xm":[5,6],"router_2811":[6,6],"router_2901":[7,6],"router_2911":[8,6],"router_819hg":[9,6],"router_819hgw":[10,6],"router_829":[11,6],"router_cgr1240":[0,7],"router_isr4321":[1,7],"router_isr4331":[2,7],"router_pt":[3,7],"router_pt_empty":[4,7],"serial_dce":[5,7],"serial_dte":[6,7],"server_pt":[7,7],"server_rack":[8,7],"shelf":[9,7],"siren_alarm":[10,7],"smartphone_pt":[11,7],"smoke_detector":[0,8],"sniffer":[1,8],"switch_2950_24":[2,8],"switch_2950t_24":[3,8],"switch_2960_24tt":[4,8],"switch_3560_24ps":[5,8],"switch_3650_24ps":[6,8],"switch_ie2000":[7,8],"switch_l2":[8,8],"switch_l3":[9,8],"switch_pt":[10,8],"switch_pt_empty":[11,8],"tablet_pt":[0,9],"toolbox":[1,9],"tv_pt":[2,9],"ups":[3,9],"usb_cable":[4,9],"voice_module":[5,9],"whiteboard":[6,9],"wic_module":[7,9],"wired_end_device":[8,9],"wireless_end_device":[9,9],"wireless_module":[10,9],"wlc_2504":[11,9],"wlc_3504":[0,10],"wlc_pt":[1,10],"wrt300n":[2,10]};
+fetch('assets/thumbs-atlas.webp.b64').then(r=>r.ok?r.text():Promise.reject(new Error(r.status))).then(t=>{
+  const bin = atob(t.replace(/\s+/g,''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], {type:'image/webp'}));
+  document.documentElement.style.setProperty('--thumb-atlas', 'url(' + url + ')');
+}).catch(err=>console.warn('Thumbnail atlas could not load', err));
 function renderLibrary(){
   categoriesEl.innerHTML = '';
   for (const cat of CATEGORIES){
@@ -522,7 +544,17 @@ function renderLibrary(){
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'deviceCard';
-    card.innerHTML = '<div class="deviceIcon '+dev.icon+'"></div><h3></h3><p></p><span class="place">Pick &amp; place</span>';
+    card.innerHTML = '<div class="deviceThumb" role="img"></div><span class="deviceCat"></span><h3></h3><p></p><span class="place">Pick &amp; place</span>';
+    const thumb = card.querySelector('.deviceThumb');
+    thumb.setAttribute('aria-label', dev.name);
+    const cell = THUMB_CELLS[dev.id];
+    if (cell){
+      thumb.style.backgroundSize = (THUMB_COLS*100) + '% ' + (THUMB_ROWS*100) + '%';
+      thumb.style.backgroundPosition = (THUMB_COLS>1 ? cell[0]/(THUMB_COLS-1)*100 : 0) + '% ' + (THUMB_ROWS>1 ? cell[1]/(THUMB_ROWS-1)*100 : 0) + '%';
+    } else {
+      thumb.outerHTML = '<div class="deviceIcon '+dev.icon+'"></div>';
+    }
+    card.querySelector('.deviceCat').textContent = (CATEGORIES.find(c=>c.id===dev.cat)||{}).name || dev.cat;
     card.querySelector('h3').textContent = dev.name;
     card.querySelector('p').textContent = dev.desc;
     card.addEventListener('click', ()=>startPlacement(dev));
@@ -588,9 +620,11 @@ function makeGhost(model){
   });
   return g;
 }
-async function startPlacement(dev, rotation){
+async function startPlacement(dev, rotation, picked){
   setLibrary(false);
   cancelPlacement(true);
+  pickedUp = picked || null;
+  ghostNudge.set(0,0,0); ghostHeight = 0; ghostReach = 1; ghostSupport = null;
   try{
     showToast('Loading ' + dev.name + '...');
     const model = await loadDeviceModel(dev);
@@ -599,8 +633,9 @@ async function startPlacement(dev, rotation){
     ghost = makeGhost(model);
     ghost.rotation.y = ghostRotation;
     scene.add(ghost);
-    placementText.textContent = 'Placing: ' + dev.name + ' — move to aim, R rotates';
+    placementText.textContent = 'Placing: ' + dev.name + ' — aim at floor or a table top';
     placementBar.classList.add('show');
+    placeHelpEl.classList.add('show');
     updateGhost();
   }catch(err){
     console.error(err);
@@ -609,50 +644,167 @@ async function startPlacement(dev, rotation){
 }
 function cancelPlacement(silent){
   if (ghost){ scene.remove(ghost); ghost = null; }
-  ghostDevice = null; ghostValid = false;
+  if (pickedUp && !silent){
+    // restore picked-up object and anything that was sitting on it
+    const pk = pickedUp; pickedUp = null;
+    pk.obj.position.copy(pk.pos); pk.obj.rotation.y = pk.rot; pk.obj.userData.support = pk.support || null;
+    scene.add(pk.obj); placedDevices.push(pk.obj);
+    for (const c of pk.children){ scene.add(c.obj); placedDevices.push(c.obj); }
+    layoutCarried(pk.obj, pk.children);
+  }
+  ghostDevice = null; ghostValid = false; ghostSupport = null;
   placementBar.classList.remove('show');
+  placeHelpEl.classList.remove('show');
   if (!silent) showToast('Placement cancelled.');
+}
+function layoutCarried(base, children){
+  const cos = Math.cos(base.rotation.y), sin = Math.sin(base.rotation.y);
+  for (const c of children){
+    c.obj.position.set(
+      base.position.x + c.rel.x*cos + c.rel.z*sin,
+      base.position.y + c.rel.y,
+      base.position.z - c.rel.x*sin + c.rel.z*cos);
+    c.obj.rotation.y = base.rotation.y + c.relRot;
+    c.obj.userData.support = base;
+  }
+}
+function collectChildren(base){
+  const out = [];
+  const queue = [base];
+  while (queue.length){
+    const cur = queue.shift();
+    for (const d of placedDevices){
+      if (d !== base && d.userData.support === cur && !out.some(c=>c.obj===d)){
+        const dx = d.position.x - base.position.x, dz = d.position.z - base.position.z;
+        const cos = Math.cos(-base.rotation.y), sin = Math.sin(-base.rotation.y);
+        out.push({obj:d, rel:new THREE.Vector3(dx*cos - dz*sin, d.position.y - base.position.y, dx*sin + dz*cos), relRot:d.rotation.y - base.rotation.y});
+        queue.push(d);
+      }
+    }
+  }
+  return out;
+}
+function surfaceHeightAt(x, z, exclude){
+  // downward ray: highest placed surface under this xz (desk/rack/shelf tops, stacked devices)
+  const down = new THREE.Raycaster(new THREE.Vector3(x, 4.9, z), new THREE.Vector3(0,-1,0), 0, 5.2);
+  const targets = placedDevices.filter(d=>d !== exclude);
+  const hits = down.intersectObjects(targets, true);
+  for (const h of hits){
+    const root = rootPlaced(h.object);
+    if (!root) continue;
+    const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0,1,0);
+    if (n.y > 0.55) return {y:h.point.y, support:root};
+  }
+  return {y:0, support:null};
 }
 function placementPoint(){
   camera.getWorldDirection(raycaster.ray.direction);
   raycaster.ray.origin.copy(camera.position);
-  const hit = new THREE.Vector3();
-  if (raycaster.ray.intersectPlane(floorPlane, hit)){
-    const dist = Math.hypot(hit.x-player.pos.x, hit.z-player.pos.z);
-    if (dist > 6){
-      hit.x = player.pos.x + (hit.x-player.pos.x)/dist*6;
-      hit.z = player.pos.z + (hit.z-player.pos.z)/dist*6;
-    }
-    if (dist >= 0.7) return hit;
+  raycaster.far = 9;
+  let best = null;
+  // 1) aim ray against placed objects: table/desk/rack/shelf tops and stacked devices
+  const hits = raycaster.intersectObjects(placedDevices, true);
+  for (const h of hits){
+    const root = rootPlaced(h.object);
+    if (!root) continue;
+    const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0,1,0);
+    if (n.y > 0.45){ best = {point:h.point.clone(), support:root, dist:h.distance}; break; }
   }
-  const fwd = new THREE.Vector3();
-  camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
-  return new THREE.Vector3(player.pos.x + fwd.x*2.2, 0, player.pos.z + fwd.z*2.2);
+  // 2) floor plane
+  const floorHit = new THREE.Vector3();
+  if (raycaster.ray.intersectPlane(floorPlane, floorHit)){
+    const d = camera.position.distanceTo(floorHit);
+    if (!best || d < best.dist) best = {point:floorHit, support:null, dist:d};
+  }
+  if (!best){
+    const fwd = new THREE.Vector3();
+    camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+    best = {point:new THREE.Vector3(player.pos.x + fwd.x*2.2, 0, player.pos.z + fwd.z*2.2), support:null, dist:2.2};
+  }
+  // clamp reach from player (mouse wheel adjusts ghostReach)
+  const p = best.point;
+  let dx = p.x - player.pos.x, dz = p.z - player.pos.z;
+  const horiz = Math.hypot(dx, dz), maxReach = 6.5 * ghostReach, minReach = 0.55;
+  if (horiz > maxReach){ dx *= maxReach/horiz; dz *= maxReach/horiz; p.x = player.pos.x + dx; p.z = player.pos.z + dz; }
+  else if (horiz < minReach && horiz > 0.001){ dx *= minReach/horiz; dz *= minReach/horiz; p.x = player.pos.x + dx; p.z = player.pos.z + dz; }
+  // fine nudge (WASD / arrows while placing)
+  p.x += ghostNudge.x; p.z += ghostNudge.z;
+  // settle on the highest surface under the final xz so devices sit ON tables/racks
+  const surf = surfaceHeightAt(p.x, p.z, null);
+  p.y = surf.y + ghostHeight;
+  return {point:p, support:surf.support};
 }
-function updateGhost(){
+function updateGhost(dt){
   if (!ghost) return;
-  const p = placementPoint();
-  ghost.position.set(p.x, 0, p.z);
+  if (dt && !libraryOpen){
+    const step = (keys['ShiftLeft'] || keys['ShiftRight'] ? 1.6 : 0.85) * dt;
+    const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+    let nf = 0, ns = 0;
+    if (keys['KeyW'] || keys['ArrowUp']) nf += 1;
+    if (keys['KeyS'] || keys['ArrowDown']) nf -= 1;
+    if (keys['KeyA'] || keys['ArrowLeft']) ns -= 1;
+    if (keys['KeyD'] || keys['ArrowRight']) ns += 1;
+    if (nf || ns){
+      ghostNudge.x += (-sin*nf + cos*ns) * step;
+      ghostNudge.z += (-cos*nf - sin*ns) * step;
+      ghostNudge.x = Math.max(-3, Math.min(3, ghostNudge.x));
+      ghostNudge.z = Math.max(-3, Math.min(3, ghostNudge.z));
+    }
+  }
+  const {point:p, support} = placementPoint();
+  ghostSupport = support;
+  ghost.position.copy(p);
   ghost.rotation.y = ghostRotation;
-  ghostValid = Math.abs(p.x) <= BOUNDS.x && p.z >= BOUNDS.zMin && p.z <= BOUNDS.zMax &&
-    placedDevices.every((d)=>Math.hypot(d.position.x-p.x, d.position.z-p.z) > 0.22);
+  if (pickedUp && pickedUp.children.length){
+    // preview carried items riding on the ghost (table + things on it)
+    const fakeBase = {position:p, rotation:{y:ghostRotation}};
+    for (const c of pickedUp.children){
+      if (!c.obj.parent) scene.add(c.obj);
+      const cos = Math.cos(ghostRotation), sin = Math.sin(ghostRotation);
+      c.obj.position.set(p.x + c.rel.x*cos + c.rel.z*sin, p.y + c.rel.y, p.z - c.rel.x*sin + c.rel.z*cos);
+      c.obj.rotation.y = ghostRotation + c.relRot;
+    }
+  }
+  const gb = objBox(ghost);
+  const inBounds = gb.min.x >= -BOUNDS.x-0.4 && gb.max.x <= BOUNDS.x+0.4 && gb.min.z >= BOUNDS.zMin-0.4 && gb.max.z <= BOUNDS.zMax+0.4 && gb.max.y <= 4.95;
+  const carried = pickedUp ? pickedUp.children.map(c=>c.obj) : [];
+  let collides = false;
+  for (const d of placedDevices){
+    if (carried.includes(d)) continue;
+    const db = objBox(d);
+    const overlap = gb.min.x < db.max.x-0.02 && gb.max.x > db.min.x+0.02 &&
+      gb.min.z < db.max.z-0.02 && gb.max.z > db.min.z+0.02 &&
+      gb.min.y < db.max.y-0.03 && gb.max.y > db.min.y+0.03;
+    if (overlap){ collides = true; break; }
+  }
+  ghostValid = inBounds && !collides;
   for (const m of ghostMats){
     if ('emissive' in m) m.emissive.setHex(ghostValid ? 0x16a34a : 0xdc2626);
   }
+  const where = support ? 'on ' + support.userData.device.name : 'on the floor';
+  const label = 'Placing: ' + ghostDevice.name + ' — ' + where + (ghostValid ? '' : ' (blocked)');
+  if (placementText.textContent !== label) placementText.textContent = label;
 }
 async function placeGhost(){
   if (!ghost || !ghostDevice) return;
-  if (!ghostValid){ showToast('Cannot place here. Move to a clear spot inside the hall.'); return; }
+  if (!ghostValid){ showToast('Cannot place here. Aim at a clear floor, table, rack or shelf top.'); return; }
   const model = await loadDeviceModel(ghostDevice);
   const placed = model.clone(true);
   placed.position.copy(ghost.position);
   placed.rotation.y = ghostRotation;
   placed.userData.device = ghostDevice;
+  placed.userData.support = ghostSupport || null;
   scene.add(placed);
   placedDevices.push(placed);
+  if (pickedUp && pickedUp.children.length){
+    for (const c of pickedUp.children){ if (!c.obj.parent) scene.add(c.obj); placedDevices.push(c.obj); }
+    layoutCarried(placed, pickedUp.children);
+  }
   const name = ghostDevice.name;
+  const where = ghostSupport ? ' on ' + ghostSupport.userData.device.name : '';
+  pickedUp = null;
   cancelPlacement(true);
-  showToast(name + ' placed. Press E near it to pick it up again.');
+  showToast(name + ' placed' + where + '. Look at it and press E to pick it up again.');
 }
 function nearestPlaced(maxDist){
   let best = null, bestDist = maxDist;
@@ -662,18 +814,34 @@ function nearestPlaced(maxDist){
   }
   return best;
 }
+function lookedAtPlaced(){
+  camera.getWorldDirection(raycaster.ray.direction);
+  raycaster.ray.origin.copy(camera.position);
+  raycaster.far = 5;
+  const hits = raycaster.intersectObjects(placedDevices, true);
+  for (const h of hits){ const r = rootPlaced(h.object); if (r) return r; }
+  return null;
+}
 async function pickNearest(){
-  const d = nearestPlaced(2.6);
+  const d = lookedAtPlaced() || nearestPlaced(2.6);
   if (!d){ showToast('No device nearby. Press Tab or B to open the Asset Library.'); return; }
   const dev = d.userData.device, rot = d.rotation.y;
+  const children = collectChildren(d);
+  const picked = {obj:d, children, pos:d.position.clone(), rot, support:d.userData.support || null};
   scene.remove(d);
   placedDevices.splice(placedDevices.indexOf(d),1);
-  await startPlacement(dev, rot);
-  showToast(dev.name + ' picked up. Place it anywhere with E.');
+  for (const c of children){
+    const i = placedDevices.indexOf(c.obj);
+    if (i >= 0) placedDevices.splice(i,1);
+    // children stay visible riding on the ghost during the move
+  }
+  await startPlacement(dev, rot, picked);
+  showToast(dev.name + ' picked up' + (children.length ? ' with ' + children.length + ' item(s) on it' : '') + '. Aim anywhere and place with E. Esc puts it back.');
 }
 function deleteNearest(){
   const d = nearestPlaced(2.6) || placedDevices[placedDevices.length-1];
   if (!d){ showToast('No placed device to delete.'); return; }
+  for (const c of collectChildren(d)){ c.obj.position.y = 0; c.obj.userData.support = null; }
   scene.remove(d);
   placedDevices.splice(placedDevices.indexOf(d),1);
   showToast(d.userData.device.name + ' removed.');
@@ -681,8 +849,15 @@ function deleteNearest(){
 document.getElementById('placeNow').addEventListener('click', placeGhost);
 document.getElementById('cancelPlace').addEventListener('click', ()=>cancelPlacement(false));
 document.getElementById('rotateNow').addEventListener('click', ()=>{
-  ghostRotation += Math.PI/4; updateGhost();
+  rotateGhost(Math.PI/4);
 });
+function rotateGhost(step){ ghostRotation += step; updateGhost(); }
+window.addEventListener('wheel', (e)=>{
+  if (!ghost || libraryOpen) return;
+  e.preventDefault();
+  ghostReach = Math.max(0.35, Math.min(1.8, ghostReach - Math.sign(e.deltaY)*0.12));
+  updateGhost();
+}, {passive:false});
 window.addEventListener('keydown', (e)=>{
   if (e.code === 'Tab' || (e.code === 'KeyB' && !libraryOpen)){
     e.preventDefault();
@@ -697,7 +872,14 @@ window.addEventListener('keydown', (e)=>{
   if (e.code === 'KeyE'){
     if (ghost) placeGhost(); else pickNearest();
   } else if (e.code === 'KeyR' && ghost){
-    ghostRotation += Math.PI/4; updateGhost();
+    e.preventDefault();
+    rotateGhost(e.altKey ? Math.PI/12 : Math.PI/4);
+  } else if (e.code === 'KeyQ' && ghost){
+    rotateGhost(e.altKey ? -Math.PI/12 : -Math.PI/4);
+  } else if (e.code === 'PageUp' && ghost){
+    e.preventDefault(); ghostHeight = Math.min(2.5, ghostHeight + 0.1); updateGhost();
+  } else if (e.code === 'PageDown' && ghost){
+    e.preventDefault(); ghostHeight = Math.max(0, ghostHeight - 0.1); updateGhost();
   } else if (e.code === 'Escape' && ghost){
     cancelPlacement(false);
   } else if ((e.code === 'Delete' || e.code === 'Backspace') && !ghost){
@@ -792,10 +974,10 @@ function animate(){
   const running = keys['ShiftLeft'] || keys['ShiftRight'];
   let fwd = 0, strafe = 0;
   if (libraryOpen){ player.vel.set(0,0,0); }
-  if (keys['KeyW'] || keys['ArrowUp']) fwd += 1;
-  if (keys['KeyS'] || keys['ArrowDown']) fwd -= 1;
-  if (keys['KeyA'] || keys['ArrowLeft']) strafe -= 1;
-  if (keys['KeyD'] || keys['ArrowRight']) strafe += 1;
+  if (!ghost && (keys['KeyW'] || keys['ArrowUp'])) fwd += 1;
+  if (!ghost && (keys['KeyS'] || keys['ArrowDown'])) fwd -= 1;
+  if (!ghost && (keys['KeyA'] || keys['ArrowLeft'])) strafe -= 1;
+  if (!ghost && (keys['KeyD'] || keys['ArrowRight'])) strafe += 1;
   if (libraryOpen){ fwd = 0; strafe = 0; }
   fwd += libraryOpen ? 0 : -joyVec.y;
   strafe += libraryOpen ? 0 : joyVec.x;
@@ -823,7 +1005,7 @@ function animate(){
   camera.rotation.y = player.yaw;
   camera.rotation.x = -(player.pitch - 0.32);
   bobPhase += dt * (2.2 + speed * 1.55);
-  updateGhost();
+  updateGhost(dt);
   renderer.render(scene, camera);
 }
 animate();
