@@ -87,6 +87,9 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 .deviceIcon.cable-grey{--cable:#94a3b8}
 .deviceIcon.cable-black{--cable:#1f2937}
 .deviceIcon.cable-purple{--cable:#7c3aed}
+.deviceIcon.furniture{background:linear-gradient(145deg,#f5e6cf,#e0e7ff)}
+.deviceIcon.furniture:before{left:18px;right:18px;bottom:38px;height:10px;border-radius:4px;background:#c89b62;border:1px solid #a97c46;box-shadow:none}
+.deviceIcon.furniture:after{left:28px;bottom:14px;width:8px;height:24px;border-radius:2px;background:#f8fafc;box-shadow:64px 0 #f8fafc,32px -18px 0 -2px #4f46e5}
 .deviceCard h3{font-size:15.5px;font-weight:800;margin-bottom:4px}
 .deviceCard p{font-size:12.5px;line-height:1.45;color:var(--ink-2);font-weight:600}
 .deviceCard .place{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;color:var(--accent)}
@@ -394,6 +397,25 @@ const CONNECTION_MODELS = [
   ['usb_cable','USB Cable','Black USB cable, type A to type B connectors.','cable cable-black']
 ];
 
+const FURNITURE_MODELS = [
+  ['desk','Desk','Light oak desk, white legs, drawers and cable grommet. 1.6 m wide.','furniture'],
+  ['meeting_table','Meeting Table','Large oak meeting table with power flaps and cable channel.','furniture'],
+  ['office_chair','Office Chair','Indigo office chair with armrests, gas lift and caster wheels.','furniture'],
+  ['server_rack','Server Rack 42U','Glass-door 42U rack with rails, units, blank panels and cable manager.',''],
+  ['shelf','Asset Shelf','Library shelf with labelled storage bins for devices and cables.','furniture'],
+  ['whiteboard','Whiteboard','Mobile whiteboard with network topology diagram and marker tray.','screen'],
+  ['patch_panel','Patch Panel 24 Port','Cat6 patch panel on a desktop frame with patched cables.',''],
+  ['cable_spool','Cable Spool','Blue Cat6 cable spool, 305 m, with loose end and RJ45 plug.','cable'],
+  ['crimping_tool','Crimping Tool','RJ45 crimping tool with ratchet, dies and grip handles.','furniture'],
+  ['cable_tester','Cable Tester','Cable tester with LCD, pin LEDs and remote unit.','screen'],
+  ['rj45_connectors_box','RJ45 Connectors Box','Clear storage box of Cat6 RJ45 connectors.','furniture'],
+  ['ups','UPS','Tower UPS with LCD, outlets, vents and power cord.',''],
+  ['monitor','Monitor','27 inch monitor with dashboard screen, stand and ports.','screen'],
+  ['keyboard','Keyboard','Full keyboard with indigo and teal accent keys and cable.','furniture'],
+  ['mouse','Mouse','Ergonomic mouse with scroll wheel, side buttons and light strip.','furniture'],
+  ['toolbox','Toolbox','Network toolkit box with handle, latches and tools.','furniture']
+];
+
 const SECURITY_MODELS = [
   ['asa_5505','ASA 5505','Security appliance, 8 FastEthernet, 2 PoE ports.'],
   ['asa_5506x','ASA 5506-X','Security appliance, 8 Gigabit, management port.']
@@ -414,6 +436,7 @@ for (const [id,name,desc] of SECURITY_MODELS) DEVICES.push({id,name,desc,icon:''
 for (const [id,name,desc,icon] of WAN_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'wan'});
 for (const [id,name,desc,icon] of END_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'end'});
 for (const [id,name,desc,icon] of CONNECTION_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'connections'});
+for (const [id,name,desc,icon] of FURNITURE_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'furniture'});
 
 const libraryEl = document.getElementById('library');
 const categoriesEl = document.getElementById('categories');
@@ -443,11 +466,11 @@ function renderLibrary(){
   }
   deviceGridEl.innerHTML = '';
   const q = librarySearchEl.value.trim().toLowerCase();
-  if (!['network','routers','switches','hubs','wireless','security','wan','end','connections'].includes(activeCategory)){
+  if (!['network','routers','switches','hubs','wireless','security','wan','end','connections','furniture'].includes(activeCategory)){
     const cat = CATEGORIES.find(c=>c.id===activeCategory);
     const empty = document.createElement('div');
     empty.id = 'libraryEmpty';
-    empty.textContent = cat.name + ' devices are coming in ' + cat.phase + '. Network Devices, End Devices and Connections are ready now.';
+    empty.textContent = cat.name + ' devices are coming in ' + cat.phase + '. Network Devices, End Devices, Connections and Furniture & Setup are ready now.';
     deviceGridEl.appendChild(empty);
     return;
   }
