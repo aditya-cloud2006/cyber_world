@@ -113,10 +113,11 @@
   }
   .domainCard .dIcon svg { width: 25px; height: 25px; }
   .domainCard .dName {
-    font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 16.5px;
-    letter-spacing: .04em; line-height: 1.2; margin-top: 4px;
+    font-family: 'Orbitron', sans-serif; font-weight: 800; font-size: 17.5px;
+    letter-spacing: .03em; line-height: 1.2; margin-top: 4px; color: var(--accent);
   }
-  .domainCard .dPlace { font-size: 15.5px; font-weight: 700; color: var(--accent); line-height: 1.15; }
+  .domainCard .dPlace { font-size: 12.5px; font-weight: 700; letter-spacing: .14em;
+    text-transform: uppercase; color: #8fb8d8; line-height: 1.15; }
   .domainCard .dDesc { font-size: 14.5px; line-height: 1.32; color: #c4def4; flex: 1; }
   .domainCard .dBadge {
     align-self: flex-start; margin-top: 6px;
@@ -135,7 +136,9 @@
   #domainDetail { --accent: #00e5ff; flex: 1; min-width: 0;
     border-left: 3px solid var(--accent); padding-left: 14px; }
   #detailName { font-family: 'Orbitron', sans-serif; font-weight: 800;
-    font-size: clamp(16px, 3.4vw, 21px); letter-spacing: .05em; }
+    font-size: clamp(17px, 3.6vw, 22px); letter-spacing: .04em; color: var(--accent); }
+  #detailEn { font-size: 12.5px; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; color: #8fb8d8; }
   #detailDesc { font-size: 15.5px; color: #cfeaff; line-height: 1.3; }
   #detailMissions { font-size: 14.5px; color: #9fc6e8; line-height: 1.3; }
   #detailMissions b { color: var(--accent); }
@@ -225,7 +228,7 @@
   @media (max-width: 700px) {
     #domainGrid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .domainCard { min-height: 150px; padding: 13px 13px 11px; }
-    .domainCard .dName { font-size: 14.5px; }
+    .domainCard .dName { font-size: 16px; }
     .domainCard .dDesc { font-size: 13.5px; }
     .heroActions { flex-direction: column; align-items: stretch; gap: 10px; }
     #enterBtn { width: 100%; }
@@ -261,19 +264,19 @@
      even before the 3D world finishes loading. -->
 <div id="hero">
   <div class="heroInner">
-    <div class="kicker">WELCOME TO</div>
+    <div class="kicker">SWAGAT HAI</div>
     <h1>CYBER WORLD</h1>
     <div class="tagline">Cybersecurity Ki Duniya</div>
-    <p class="sub">Har cyber field ek 3D duniya hai. Apna domain choose karo,
+    <p class="sub">Har cyber field ek 3D duniya hai. Apna domain chuno,
        andar jao, computer par baitho, aur khel-khel me seekho —
-       theory + labs + missions, simple Hinglish me.</p>
+       padhai + practice + mission, bilkul aasan Hinglish me.</p>
 
-    <div class="chooseHeading">APNA DOMAIN CHOOSE KARO</div>
-    <p class="chooseSub">Cyber ke saare 10 domain — jahan se shuru karna hai, us card par tap karo.</p>
-    <div id="domainGrid" role="group" aria-label="Cyber domain choose karo"></div>
+    <div class="chooseHeading">APNA DOMAIN CHUNO</div>
+    <p class="chooseSub">Cyber ke saare 10 domain yaha hai — jaha se shuru karna hai, us card ko dabao.</p>
+    <div id="domainGrid" role="group" aria-label="Cyber domain chuno"></div>
 
     <div id="loadError">
-      World load nahi ho paya. Internet connection check karo (Three.js CDN se aata hai),
+      Duniya load nahi ho payi. Internet check karo (3D engine online se aata hai),
       phir page refresh karo. Agar file seedha kholi hai to ek local server se chalao —
       jaise VS Code Live Server ya <b>npx serve .</b>
     </div>
@@ -281,10 +284,11 @@
     <div class="heroActions">
       <div id="domainDetail" aria-live="polite">
         <div id="detailName">Networking Nagar</div>
+        <div id="detailEn">Networking</div>
         <div id="detailDesc"></div>
         <div id="detailMissions"></div>
       </div>
-      <button id="enterBtn" disabled>Loading World...</button>
+      <button id="enterBtn" disabled>Duniya Load Ho Rahi Hai...</button>
     </div>
   </div>
 </div>
@@ -297,19 +301,19 @@
     <div id="xpBar"><div id="xpFill"></div></div>
   </div>
   <div id="hudRight" class="panel">
-    <div class="missionLabel">MISSION</div>
-    <div class="mission" id="missionText">Explore the Lobby</div>
+    <div class="missionLabel">AAJ KA MISSION</div>
+    <div class="mission" id="missionText">Lobby Me Ghumo</div>
     <canvas id="minimap" width="132" height="92"></canvas>
   </div>
   <button id="menuBtn" class="panel" type="button">&#9776; Domain Badlo</button>
   <div id="toast" class="panel"></div>
   <div id="portalPrompt" class="panel">
-    <div class="pName" id="promptName">NETWORKING</div>
+    <div class="pName" id="promptName">Networking Nagar</div>
     <div class="pText" id="promptText">Jald aa raha hai</div>
     <span class="pKey" id="promptKey">E dabao</span>
   </div>
   <div id="hint" class="panel">
-    <span class="keysHint"><b>WASD</b> chalo &nbsp;•&nbsp; <b>Shift</b> bhaago &nbsp;•&nbsp; <b>Mouse drag</b> camera &nbsp;•&nbsp; <b>E</b> interact</span>
+    <span class="keysHint"><b>WASD</b> chalo &nbsp;•&nbsp; <b>Shift</b> bhaago &nbsp;•&nbsp; <b>Mouse drag</b> camera ghumao &nbsp;•&nbsp; <b>E</b> dabao</span>
     <span class="touchHint"><b>Joystick</b> chalo (poora dabao = bhaago) &nbsp;•&nbsp; <b>Drag</b> camera ghumao</span>
   </div>
 </div>
@@ -331,62 +335,62 @@
     }
     var DOMAINS_ALL = [
       { id: 'networking', en: 'Networking', place: 'Networking Nagar',
-        desc: 'IP, ports, router-switch lab aur ping missions — internet kaise kaam karta hai.',
-        missions: 'Cable jodo, PC ko IP do, ping karke network zinda karo',
+        desc: 'Internet kaise chalta hai? IP, port, router-switch aur ping — sab khel-khel me seekho.',
+        missions: 'Cable jodo, computer ko IP do, ping karke dekho network chal raha hai ya nahi',
         color: '#00e5ff', badge: 'Pehla Domain • Step 4 me khulega',
         portal: 'NETWORKING', recommended: true,
         icon: icon('<circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M12 7.4v4.1M12 11.5 6.2 16.8M12 11.5l5.8 5.3"/>') },
       { id: 'linux', en: 'Linux', place: 'Linux Gali',
-        desc: 'Terminal basics, files, permissions aur bash — hacker ka asli hathiyaar.',
-        missions: 'Terminal commands, file hunt aur permission missions',
+        desc: 'Terminal chalana seekho — file dhundho, permission samjho. Ye hacker ka asli hathiyaar hai.',
+        missions: 'Terminal command chalao, chhupi file dhundho, permission badlo',
         color: '#39ff6a', badge: 'Jald Aa Raha Hai • Step 7',
         portal: 'LINUX',
         icon: icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3.5 3L7 15M13 15.5h4"/>') },
       { id: 'osint', en: 'Recon / OSINT', place: 'OSINT Chowk',
-        desc: 'Google dorks, WHOIS, Sherlock, ExifTool — jaankari khojna seekho.',
-        missions: 'Username hunt, photo metadata aur domain recon missions',
+        desc: 'Internet par jaankari khojna seekho — Google dorks, WHOIS, Sherlock aur photo ki jaankari.',
+        missions: 'Username khojo, photo me chhupi jaankari nikalo, website ki jaankari nikalo',
         color: '#ff2ea6', badge: 'Jald Aa Raha Hai • Step 6',
         portal: 'OSINT',
         icon: icon('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M10.5 7.5v3l2 2"/>') },
       { id: 'web', en: 'Web Security', place: 'Web Security Bazaar',
-        desc: 'Website kaise kaam karti hai, XSS/SQLi concepts — safe demo targets par.',
-        missions: 'Login bypass samjho, safe demo site par bug hunt karo',
+        desc: 'Website kaise banti aur toot-ti hai — XSS aur SQLi, sirf safe demo site par.',
+        missions: 'Login kaise bypass hota hai samjho, demo site me bug dhundho',
         color: '#ff8a00', badge: 'Jald Aa Raha Hai • Step 8',
         portal: 'WEB SECURITY',
         icon: icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.9 5.7 3.9 9S14.6 18.4 12 21c-2.6-2.6-3.9-5.7-3.9-9S9.4 5.6 12 3Z"/>') },
       { id: 'crypto', en: 'Cryptography', place: 'Cryptography Mahal',
-        desc: 'Ciphers, hashing aur password cracking ke concepts — safe labs me.',
-        missions: 'Secret code todo, hash pehchano, mazboot password banao',
+        desc: 'Secret code banana aur todna seekho — cipher, hash aur mazboot password.',
+        missions: 'Secret code todo, hash pehchano, aisa password banao jo koi tod na paye',
         color: '#a855f7', badge: 'Jald Aa Raha Hai',
         portal: null,
         icon: icon('<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.2" r="1.6"/>') },
       { id: 'forensics', en: 'Forensics', place: 'Forensics Lab',
-        desc: 'Logs, files aur metadata se saboot khojo — digital jasoosi.',
-        missions: 'Deleted file ke nishan, log analysis aur evidence missions',
+        desc: 'Computer ke saboot khojna seekho — log, file aur photo ki jaankari se jasoosi karo.',
+        missions: 'Miti hui file ke nishan dhundho, log padho, saboot ikattha karo',
         color: '#14e0c8', badge: 'Jald Aa Raha Hai',
         portal: null,
         icon: icon('<path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9.5 12h5M9.5 15.5h5"/>') },
       { id: 'soc', en: 'SOC / Blue Team', place: 'SOC Tower',
-        desc: 'Attack pehchano, alerts samjho, incident response — raksha ki team.',
-        missions: 'Alert triage, phishing pehchan aur attack rokne ke missions',
+        desc: 'Attack ko pehchanna aur rokna seekho — ye raksha karne wali team hai.',
+        missions: 'Alert dekho, phishing wala message pehchano, attack roko',
         color: '#3d7bff', badge: 'Jald Aa Raha Hai • Step 8',
         portal: 'SOC',
         icon: icon('<path d="M12 3 5 5.8v5.4c0 4.5 3 7.7 7 9.8 4-2.1 7-5.3 7-9.8V5.8Z"/><path d="m9 11.8 2.2 2.2L15.4 9.8"/>') },
       { id: 'redteam', en: 'Red Team', place: 'Red Team Arena',
-        desc: 'Ethical hacking missions — sirf simulated targets par, suraksha ke liye.',
-        missions: 'Simulated machine me ghuso, flag capture karo, report banao',
+        desc: 'Ethical hacking seekho — sirf practice wali machine par, logo ki raksha ke liye.',
+        missions: 'Practice machine me ghuso, flag jeeto, report likho',
         color: '#ff3355', badge: 'Jald Aa Raha Hai • Step 8',
         portal: 'RED TEAM',
         icon: icon('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>') },
       { id: 'cloud', en: 'Cloud & Mobile', place: 'Cloud & Mobile Zone',
-        desc: 'Cloud basics, app permissions aur mobile safety — phone ko surakshit rakho.',
-        missions: 'Dangerous permission pehchano, cloud setting theek karo',
+        desc: 'Apna phone aur cloud surakshit rakho — app ki permission samjho, galat setting theek karo.',
+        missions: 'Khatarnak permission pehchano, cloud ki galat setting sudharo',
         color: '#38bdf8', badge: 'Jald Aa Raha Hai',
         portal: null,
         icon: icon('<path d="M7 18a4.5 4.5 0 1 1 .9-8.9A5.5 5.5 0 0 1 18.6 11 3.8 3.8 0 0 1 17.5 18Z"/>') },
       { id: 'ai', en: 'AI Security', place: 'AI Security Quarter',
-        desc: 'Prompt injection, deepfake pehchan aur AI scams se bachaav.',
-        missions: 'Deepfake pakdo, AI ko bewakoof banane wale tricks samjho',
+        desc: 'AI ke dhokhe se bacho — deepfake pehchano, AI scam samjho.',
+        missions: 'Deepfake pakdo, AI ko bewakoof banane wali chaal samjho',
         color: '#ffd60a', badge: 'Jald Aa Raha Hai',
         portal: null,
         icon: icon('<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M12 2.5V7M12 17v4.5M2.5 12H7M17 12h4.5M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>') }
@@ -412,11 +416,11 @@
         el.setAttribute('aria-pressed', isSel ? 'true' : 'false');
       });
       detail.style.setProperty('--accent', domain.color);
-      document.getElementById('detailName').textContent =
-        domain.place + ' — ' + domain.en;
+      document.getElementById('detailName').textContent = domain.place;
+      document.getElementById('detailEn').textContent = domain.en;
       document.getElementById('detailDesc').textContent = domain.desc;
       document.getElementById('detailMissions').innerHTML =
-        '<b>Missions:</b> ' + domain.missions + ' &nbsp;•&nbsp; ' + domain.badge;
+        '<b>Mission me kya hoga:</b> ' + domain.missions + ' &nbsp;•&nbsp; ' + domain.badge;
       refreshEnterButton();
     }
 
@@ -426,11 +430,11 @@
       card.className = 'domainCard' + (domain.recommended ? ' recommended' : '');
       card.style.setProperty('--accent', domain.color);
       card.setAttribute('aria-pressed', 'false');
-      card.setAttribute('aria-label', domain.en + ' — ' + domain.place + ' choose karo');
+      card.setAttribute('aria-label', domain.place + ' (' + domain.en + ') chuno');
       card.innerHTML =
         '<span class="dIcon">' + domain.icon + '</span>' +
-        '<span class="dName">' + domain.en + '</span>' +
-        '<span class="dPlace">' + domain.place + '</span>' +
+        '<span class="dName">' + domain.place + '</span>' +
+        '<span class="dPlace">' + domain.en + '</span>' +
         '<span class="dDesc">' + domain.desc + '</span>' +
         '<span class="dBadge">' + domain.badge + '</span>';
       card.addEventListener('click', function () { select(domain); });
@@ -451,7 +455,7 @@
   setTimeout(function () {
     if (!window.__cyberWorldReady) {
       document.getElementById('loadError').style.display = 'block';
-      document.getElementById('enterBtn').textContent = 'Load Failed — Refresh Karo';
+      document.getElementById('enterBtn').textContent = 'Load Nahi Hua — Refresh Karo';
     }
   }, 12000);
 </script>
@@ -632,12 +636,12 @@ function makeSignTexture(main, sub, colorCss) {
   g.textAlign = 'center';
   g.shadowColor = colorCss; g.shadowBlur = 34;
   g.fillStyle = '#ffffff';
-  g.font = '900 96px Orbitron, Arial, sans-serif';
-  g.fillText(main, 512, 108);
+  g.font = '900 92px Orbitron, Arial, sans-serif';
+  g.fillText(main, 512, 102);
   g.shadowBlur = 18;
   g.fillStyle = colorCss;
-  g.font = '700 44px Rajdhani, Arial, sans-serif';
-  g.fillText(sub, 512, 182);
+  g.font = '700 57px Rajdhani, Arial, sans-serif';
+  g.fillText(sub, 512, 188);
   g.shadowBlur = 0;
   g.fillStyle = colorCss;
   g.fillRect(212, 200, 600, 5);
@@ -682,11 +686,11 @@ scene.add(particles);
 
 // ---------- Domain portals (approved order + colours) ----------
 const DOMAINS = [
-  { name: 'NETWORKING',   color: 0x00e5ff, css: '#00e5ff', step: 4, hindi: 'Network Nagar' },
+  { name: 'NETWORKING',   color: 0x00e5ff, css: '#00e5ff', step: 4, hindi: 'Networking Nagar' },
   { name: 'LINUX',        color: 0x39ff6a, css: '#39ff6a', step: 7, hindi: 'Linux Gali' },
-  { name: 'OSINT',        color: 0xff2ea6, css: '#ff2ea6', step: 6, hindi: 'Recon Chowk' },
-  { name: 'WEB SECURITY', color: 0xff8a00, css: '#ff8a00', step: 8, hindi: 'Web Bazaar' },
-  { name: 'SOC',          color: 0x3d7bff, css: '#3d7bff', step: 8, hindi: 'Blue Team Tower' },
+  { name: 'OSINT',        color: 0xff2ea6, css: '#ff2ea6', step: 6, hindi: 'OSINT Chowk' },
+  { name: 'WEB SECURITY', color: 0xff8a00, css: '#ff8a00', step: 8, hindi: 'Web Security Bazaar' },
+  { name: 'SOC',          color: 0x3d7bff, css: '#3d7bff', step: 8, hindi: 'SOC Tower' },
   { name: 'RED TEAM',     color: 0xff3355, css: '#ff3355', step: 8, hindi: 'Red Team Arena' }
 ];
 
@@ -948,7 +952,7 @@ function showToast(text, ms = 2800) {
   toastTimer = setTimeout(() => toast.classList.remove('show'), ms);
 }
 function showLockedToast(portal) {
-  showToast(`${portal.name} (${portal.hindi}) abhi locked hai — Step ${portal.step} me khulega. Thoda sabr karo, hacker!`);
+  showToast(`${portal.hindi} abhi band hai — Step ${portal.step} me khulega. Thoda sabr karo, hacker!`);
 }
 const promptEl = document.getElementById('portalPrompt');
 const promptName = document.getElementById('promptName');
@@ -992,7 +996,7 @@ const enterBtn = document.getElementById('enterBtn');
 const missionText = document.getElementById('missionText');
 enterBtn.disabled = false;
 if (window.CyberWorldHero) window.CyberWorldHero.refreshEnterButton();
-else enterBtn.textContent = '▶  ENTER CYBER WORLD';
+else enterBtn.textContent = '▶  Cyber World Me Enter Karo';
 
 enterBtn.addEventListener('click', () => {
   const chosen = window.CyberWorldHero
@@ -1008,7 +1012,7 @@ enterBtn.addEventListener('click', () => {
     heading = Math.PI; // face -Z, towards the portal wall
     missionText.textContent = chosen.place + ' portal tak jao';
     setTimeout(() => showToast(
-      'Welcome to ' + chosen.place + '! Saamne tumhara portal hai — paas jaake dekho.'), 650);
+      'Swagat hai ' + chosen.place + ' me! Saamne tumhara portal hai — paas jaake dekho.'), 650);
   } else {
     // Domain room not built yet: normal lobby spawn, honest Hinglish note.
     player.position.set(0, 0, 10.5);
@@ -1016,7 +1020,7 @@ enterBtn.addEventListener('click', () => {
     missionText.textContent = chosen.place + ' — portal jald banega';
     setTimeout(() => showToast(
       chosen.place + ' ka room abhi ban raha hai, portal jald aayega. ' +
-      'Tab tak lobby explore karo aur baaki portals dekho!', 4200), 650);
+      'Tab tak lobby me ghumo aur baaki portal dekho!', 4200), 650);
   }
   player.rotation.y = heading;
   nearPortal = null;
@@ -1114,10 +1118,10 @@ function updatePortalPrompt() {
   if (best !== nearPortal) {
     nearPortal = best;
     if (nearPortal && playing) {
-      promptName.textContent = nearPortal.name;
+      promptName.textContent = nearPortal.hindi;
       promptName.style.color = nearPortal.css;
       promptName.style.textShadow = `0 0 16px ${nearPortal.css}`;
-      promptText.textContent = `${nearPortal.hindi} — jald aa raha hai, Step ${nearPortal.step} me khulega`;
+      promptText.textContent = `${nearPortal.name} domain jald aa raha hai — Step ${nearPortal.step} me khulega`;
       promptEl.style.borderColor = nearPortal.css;
       promptEl.classList.add('show');
     } else {

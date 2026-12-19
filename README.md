@@ -55,7 +55,8 @@ cyber_world/
   Red Team portals are built; Cryptography, Forensics, Cloud & Mobile and
   AI Security rooms are coming soon), walking character, third-person
   camera, mobile joystick, game HUD + minimap, "Domain Badlo" menu to
-  change domain anytime. ✅
+  change domain anytime. UI is Hinglish-first (English only for brand
+  and cyber terms). ✅
 - Next (Step 3): first computer station — walk to it, press E, terminal opens.
 
 ## How to run
