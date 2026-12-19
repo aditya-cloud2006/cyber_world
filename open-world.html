@@ -72,6 +72,12 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 .deviceIcon.cloud{background:linear-gradient(145deg,#dbeafe,#eef2ff)}
 .deviceIcon.cloud:before{left:50%;right:auto;bottom:18px;width:88px;height:42px;transform:translateX(-50%);border-radius:999px;background:rgba(56,189,248,.45);border-color:#7dd3fc;box-shadow:0 0 24px rgba(56,189,248,.55)}
 .deviceIcon.cloud:after{display:none}
+.deviceIcon.screen{background:linear-gradient(145deg,#1e1b4b,#155e75)}
+.deviceIcon.screen:before{left:22px;right:22px;bottom:20px;height:38px;border-radius:6px;background:linear-gradient(145deg,#312e81,#0891b2);border-color:#67e8f9;box-shadow:inset 0 0 0 3px #0f172a}
+.deviceIcon.screen:after{left:50%;bottom:12px;width:26px;height:4px;border-radius:2px;transform:translateX(-50%);background:#94a3b8;box-shadow:none}
+.deviceIcon.phone{background:linear-gradient(145deg,#111827,#334155)}
+.deviceIcon.phone:before{left:50%;right:auto;bottom:12px;width:34px;height:50px;transform:translateX(-50%) rotate(-8deg);border-radius:8px;background:linear-gradient(145deg,#4f46e5,#06b6d4);border-color:#cbd5e1;box-shadow:inset 0 0 0 3px #0f172a}
+.deviceIcon.phone:after{display:none}
 .deviceCard h3{font-size:15.5px;font-weight:800;margin-bottom:4px}
 .deviceCard p{font-size:12.5px;line-height:1.45;color:var(--ink-2);font-weight:600}
 .deviceCard .place{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;color:var(--accent)}
@@ -348,6 +354,24 @@ const WIRELESS_MODELS = [
   ['cellular_803','Cellular 803','Rugged cellular gateway with SIM slot.']
 ];
 
+const END_MODELS = [
+  ['pc_pt','PC-PT','Desktop tower, monitor, keyboard and mouse. Gigabit Ethernet.','screen'],
+  ['laptop_pt','Laptop-PT','Wi-Fi laptop with keyboard, trackpad and side ports.','screen'],
+  ['server_pt','Server-PT','Tower server with drive bays, LCD and dual Gigabit.',''],
+  ['printer_pt','Printer-PT','Wi-Fi printer with paper tray, scanner lid and LCD.',''],
+  ['ip_phone_7960','IP Phone 7960','VoIP desk phone with LCD, line keys and PoE Ethernet.','phone'],
+  ['analog_phone','Analog Phone','Classic desk phone with handset, keypad and coiled cord.','phone'],
+  ['home_voip','Home VoIP','Cordless home phone on a charging base.','phone'],
+  ['tv_pt','TV-PT','Smart TV with streaming screen, HDMI and Ethernet.','screen'],
+  ['tablet_pt','TabletPC-PT','Wi-Fi tablet on a stand with stylus and USB-C.','screen'],
+  ['smartphone_pt','Smartphone-PT','5G smartphone on a charging dock.','phone'],
+  ['wired_end_device','Wired End Device','Compact wired terminal with Gigabit Ethernet and USB.',''],
+  ['wireless_end_device','Wireless End Device','Wi-Fi end device with dual antennas and status LEDs.','ap'],
+  ['embedded_server','Embedded Server','Industrial embedded server, dual Ethernet and serial.',''],
+  ['registration_server','Registration Server','1U rack registration server with LCD and drive bays.',''],
+  ['home_gateway','Home Gateway','Home gateway with Wi-Fi, 4 LAN ports and WAN port.','']
+];
+
 const SECURITY_MODELS = [
   ['asa_5505','ASA 5505','Security appliance, 8 FastEthernet, 2 PoE ports.'],
   ['asa_5506x','ASA 5506-X','Security appliance, 8 Gigabit, management port.']
@@ -366,6 +390,7 @@ for (const [id,name,desc] of HUB_MODELS) DEVICES.push({id,name,desc,icon:'',cat:
 for (const [id,name,desc] of WIRELESS_MODELS) DEVICES.push({id,name,desc,icon:'ap',cat:'wireless'});
 for (const [id,name,desc] of SECURITY_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'security'});
 for (const [id,name,desc,icon] of WAN_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'wan'});
+for (const [id,name,desc,icon] of END_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'end'});
 
 const libraryEl = document.getElementById('library');
 const categoriesEl = document.getElementById('categories');
@@ -395,11 +420,11 @@ function renderLibrary(){
   }
   deviceGridEl.innerHTML = '';
   const q = librarySearchEl.value.trim().toLowerCase();
-  if (!['network','routers','switches','hubs','wireless','security','wan'].includes(activeCategory)){
+  if (!['network','routers','switches','hubs','wireless','security','wan','end'].includes(activeCategory)){
     const cat = CATEGORIES.find(c=>c.id===activeCategory);
     const empty = document.createElement('div');
     empty.id = 'libraryEmpty';
-    empty.textContent = cat.name + ' devices are coming in ' + cat.phase + '. Phase 1 Network Devices are ready now.';
+    empty.textContent = cat.name + ' devices are coming in ' + cat.phase + '. Network Devices and End Devices are ready now.';
     deviceGridEl.appendChild(empty);
     return;
   }
