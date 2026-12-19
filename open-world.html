@@ -110,14 +110,14 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 0.9;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xcfe4f5);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.55;
+scene.environmentIntensity = 0.25;
 
 const camera = new THREE.PerspectiveCamera(68, window.innerWidth/window.innerHeight, 0.1, 200);
 // Respawn inside the hall near the entrance, facing the CYBER WORLD accent wall.
@@ -125,9 +125,9 @@ const camera = new THREE.PerspectiveCamera(68, window.innerWidth/window.innerHei
 const player = { pos:new THREE.Vector3(0, 1.7, 6.4), yaw:0, pitch:-0.03 };
 const BOUNDS = { x:11.25, zMin:-7.25, zMax:7.25 };
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c9ae, 1.15));
-scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-const sun = new THREE.DirectionalLight(0xfff1da, 2.4);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c9ae, 0.55));
+scene.add(new THREE.AmbientLight(0xffffff, 0.12));
+const sun = new THREE.DirectionalLight(0xfff1da, 1.35);
 sun.position.set(-18, 10, 2);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -137,7 +137,7 @@ sun.shadow.camera.far = 60;
 sun.shadow.bias = -0.0004;
 scene.add(sun);
 for (const z of [-4, 0, 4]){
-  const p = new THREE.PointLight(0xffe9c4, 55, 22, 1.8);
+  const p = new THREE.PointLight(0xffe9c4, 12, 18, 1.8);
   p.position.set(0, 4.5, z);
   scene.add(p);
 }
@@ -163,7 +163,7 @@ function onHallLoaded(gltf){
       for (const m of mats){
         if (!m) continue;
         if (m.transparent) m.depthWrite = false;
-        if ('envMapIntensity' in m) m.envMapIntensity = 0.7;
+        if ('envMapIntensity' in m) m.envMapIntensity = 0.35;
         for (const key of ['map','roughnessMap','normalMap','emissiveMap']){
           if (m[key]) m[key].anisotropy = maxAniso;
         }
