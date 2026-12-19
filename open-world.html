@@ -78,6 +78,15 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 .deviceIcon.phone{background:linear-gradient(145deg,#111827,#334155)}
 .deviceIcon.phone:before{left:50%;right:auto;bottom:12px;width:34px;height:50px;transform:translateX(-50%) rotate(-8deg);border-radius:8px;background:linear-gradient(145deg,#4f46e5,#06b6d4);border-color:#cbd5e1;box-shadow:inset 0 0 0 3px #0f172a}
 .deviceIcon.phone:after{display:none}
+.deviceIcon.cable{background:linear-gradient(145deg,#f8fafc,#e2e8f0);--cable:#2563eb}
+.deviceIcon.cable:before{left:50%;right:auto;bottom:12px;width:46px;height:46px;transform:translateX(-50%);border-radius:50%;background:transparent;border:7px solid var(--cable);box-shadow:inset 0 0 0 5px #f1f5f9,inset 0 0 0 10px var(--cable)}
+.deviceIcon.cable:after{left:calc(50% + 34px);bottom:14px;width:16px;height:11px;border-radius:2px;background:rgba(226,232,240,.95);border:1px solid #94a3b8;box-shadow:-84px 0 0 -1px rgba(226,232,240,.95)}
+.deviceIcon.cable-yellow{--cable:#eab308}
+.deviceIcon.cable-sky{--cable:#38bdf8}
+.deviceIcon.cable-orange{--cable:#f97316}
+.deviceIcon.cable-grey{--cable:#94a3b8}
+.deviceIcon.cable-black{--cable:#1f2937}
+.deviceIcon.cable-purple{--cable:#7c3aed}
 .deviceCard h3{font-size:15.5px;font-weight:800;margin-bottom:4px}
 .deviceCard p{font-size:12.5px;line-height:1.45;color:var(--ink-2);font-weight:600}
 .deviceCard .place{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;color:var(--accent)}
@@ -372,6 +381,19 @@ const END_MODELS = [
   ['home_gateway','Home Gateway','Home gateway with Wi-Fi, 4 LAN ports and WAN port.','']
 ];
 
+const CONNECTION_MODELS = [
+  ['copper_straight','Copper Straight-Through','Blue coiled cable, RJ45 plugs both ends. PC to switch, switch to router.','cable'],
+  ['copper_crossover','Copper Cross-Over','Yellow coiled cable with red label, RJ45 both ends. Like devices together.','cable cable-yellow'],
+  ['console_cable','Console Cable','Flat light-blue cable, RJ45 to DB9. For router and switch console ports.','cable cable-sky'],
+  ['fiber_cable','Fiber Cable','Orange duplex fiber with LC connectors both ends.','cable cable-orange'],
+  ['phone_cable','Phone Cable','Grey coiled cable with RJ11 plugs for analog phones.','cable cable-grey'],
+  ['coaxial_cable','Coaxial Cable','Black coax with silver F-type connectors. Cable modem and TV.','cable cable-black'],
+  ['serial_dce','Serial DCE Cable','Thick serial cable, orange band. DCE side provides the clock.','cable cable-black'],
+  ['serial_dte','Serial DTE Cable','Thick serial cable, teal band. DTE side connects to the router.','cable cable-black'],
+  ['octal_cable','Octal Cable','One serial connector fans out to 8 console RJ45 ends.','cable cable-purple'],
+  ['usb_cable','USB Cable','Black USB cable, type A to type B connectors.','cable cable-black']
+];
+
 const SECURITY_MODELS = [
   ['asa_5505','ASA 5505','Security appliance, 8 FastEthernet, 2 PoE ports.'],
   ['asa_5506x','ASA 5506-X','Security appliance, 8 Gigabit, management port.']
@@ -391,6 +413,7 @@ for (const [id,name,desc] of WIRELESS_MODELS) DEVICES.push({id,name,desc,icon:'a
 for (const [id,name,desc] of SECURITY_MODELS) DEVICES.push({id,name,desc,icon:'',cat:'security'});
 for (const [id,name,desc,icon] of WAN_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'wan'});
 for (const [id,name,desc,icon] of END_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'end'});
+for (const [id,name,desc,icon] of CONNECTION_MODELS) DEVICES.push({id,name,desc,icon:icon||'',cat:'connections'});
 
 const libraryEl = document.getElementById('library');
 const categoriesEl = document.getElementById('categories');
@@ -420,11 +443,11 @@ function renderLibrary(){
   }
   deviceGridEl.innerHTML = '';
   const q = librarySearchEl.value.trim().toLowerCase();
-  if (!['network','routers','switches','hubs','wireless','security','wan','end'].includes(activeCategory)){
+  if (!['network','routers','switches','hubs','wireless','security','wan','end','connections'].includes(activeCategory)){
     const cat = CATEGORIES.find(c=>c.id===activeCategory);
     const empty = document.createElement('div');
     empty.id = 'libraryEmpty';
-    empty.textContent = cat.name + ' devices are coming in ' + cat.phase + '. Network Devices and End Devices are ready now.';
+    empty.textContent = cat.name + ' devices are coming in ' + cat.phase + '. Network Devices, End Devices and Connections are ready now.';
     deviceGridEl.appendChild(empty);
     return;
   }
