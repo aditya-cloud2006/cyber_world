@@ -58,11 +58,11 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 
 <div class="hud panel" id="titleCard">
   <h1>Open World — Respawn Hall</h1>
-  <p>You have respawned inside the hall. Walk around and explore.</p>
+  <p>You have respawned inside the hall. Walk or run around and explore.</p>
 </div>
 <a class="hud panel" id="backBtn" href="networking.html">&#8592; Back to Networking</a>
 <div class="hud" id="crosshair"></div>
-<div class="hud panel" id="hint"><b>Controls:</b> Click to look around &middot; <b>W A S D</b> to walk &middot; <b>Shift</b> to run &middot; <b>Esc</b> to release mouse</div>
+<div class="hud panel" id="hint"><b>Controls:</b> Mouse to orbit camera &middot; <b>W A S D</b> to walk &middot; <b>Shift</b> to run &middot; <b>Esc</b> to release mouse</div>
 <div class="hud panel" id="modes" role="group" aria-label="Open World modes">
   <button class="chip active" id="modeFree" type="button">Free Practice</button>
   <button class="chip" id="modeTeacher" type="button">Teacher Task</button>
@@ -122,7 +122,8 @@ scene.environmentIntensity = 0.25;
 const camera = new THREE.PerspectiveCamera(68, window.innerWidth/window.innerHeight, 0.1, 200);
 // Respawn inside the hall near the entrance, facing the CYBER WORLD accent wall.
 // Blender hall: accent wall at glTF z = -8, windows at x = -12, entrance at z = +8.
-const player = { pos:new THREE.Vector3(0, 1.7, 6.4), yaw:0, pitch:-0.03 };
+const player = { pos:new THREE.Vector3(0, 0, 6.4), yaw:0, pitch:0.32, heading:Math.PI, vel:new THREE.Vector3(), lean:0 };
+let character=null, mixer=null, actions={}, currentAction=null, characterReady=false;
 const BOUNDS = { x:11.25, zMin:-7.25, zMax:7.25 };
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c9ae, 0.55));
@@ -174,7 +175,7 @@ function onHallLoaded(gltf){
   loadBar.style.width = '100%';
   loadPct.textContent = '100%';
   setTimeout(()=>{ loading.style.display = 'none'; }, 250);
-  showToast('Welcome to the Respawn Hall. Click to look around, WASD to walk.');
+  showToast('Welcome to the Respawn Hall. WASD to walk, Shift to run.');
 }
 function onHallError(err){
   console.error(err);
@@ -212,6 +213,50 @@ fetch('assets/cyber_world_hall.glb.b64')
   .then((buf)=> loader.parse(buf, '', onHallLoaded, onHallError))
   .catch(onHallError);
 
+
+// ---- player character (third person, GTA-style) ----
+function decodeB64(buf){
+  const b64 = new TextDecoder().decode(buf).replace(/\s+/g, '');
+  const bin = atob(b64);
+  const out = new ArrayBuffer(bin.length);
+  const view = new Uint8Array(out);
+  for (let i = 0; i < bin.length; i++) view[i] = bin.charCodeAt(i);
+  return out;
+}
+function setAction(name, fade=0.25){
+  const next = actions[name];
+  if (!next || currentAction === next) return;
+  next.reset().setEffectiveWeight(1).fadeIn(fade).play();
+  if (currentAction) currentAction.fadeOut(fade);
+  currentAction = next;
+}
+fetch('assets/cyber_world_character.glb.b64')
+  .then((res)=>{ if (!res.ok) throw new Error('Character request failed: ' + res.status); return res.arrayBuffer(); })
+  .then((buf)=> loader.parse(decodeB64(buf), '', (gltf)=>{
+    character = gltf.scene;
+    character.traverse((o)=>{
+      if (o.isMesh){
+        o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of mats) if (m && 'envMapIntensity' in m) m.envMapIntensity = 0.35;
+      }
+    });
+    character.position.copy(player.pos);
+    character.rotation.order = 'YZX';
+    character.rotation.y = player.heading;
+    scene.add(character);
+    mixer = new THREE.AnimationMixer(character);
+    for (const clip of gltf.animations){
+      const a = mixer.clipAction(clip);
+      a.enabled = true;
+      actions[clip.name] = a;
+    }
+    characterReady = true;
+    setAction('Idle', 0.01);
+    showToast('Character loaded. WASD to walk, Shift to run.');
+  }, (err)=>{ console.error(err); showToast('Character could not load. First-person mode is active.'); }))
+  .catch((err)=>{ console.error(err); showToast('Character could not load. First-person mode is active.'); });
+
 // ---- look controls: pointer lock on click + drag fallback + touch drag ----
 let locked = false, dragging = false, lastX = 0, lastY = 0;
 canvas.addEventListener('click', ()=>{
@@ -226,13 +271,13 @@ document.addEventListener('pointerlockchange', ()=>{
 document.addEventListener('mousemove', (e)=>{
   if (locked){
     player.yaw -= e.movementX * 0.0022;
-    player.pitch -= e.movementY * 0.0022;
+    player.pitch += e.movementY * 0.0022;
   } else if (dragging){
     player.yaw -= (e.clientX - lastX) * 0.004;
-    player.pitch -= (e.clientY - lastY) * 0.004;
+    player.pitch += (e.clientY - lastY) * 0.004;
     lastX = e.clientX; lastY = e.clientY;
   }
-  player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch));
+  player.pitch = Math.max(-0.12, Math.min(1.05, player.pitch));
 });
 canvas.addEventListener('mousedown', (e)=>{ dragging = true; lastX = e.clientX; lastY = e.clientY; });
 window.addEventListener('mouseup', ()=>{ dragging = false; });
@@ -265,8 +310,8 @@ window.addEventListener('touchmove', (e)=>{
       joyVec = {x: dx/max, y: dy/max};
     } else if (t.identifier === lookId){
       player.yaw -= (t.clientX - lookLast.x) * 0.005;
-      player.pitch -= (t.clientY - lookLast.y) * 0.005;
-      player.pitch = Math.max(-1.35, Math.min(1.35, player.pitch));
+      player.pitch += (t.clientY - lookLast.y) * 0.005;
+      player.pitch = Math.max(-0.12, Math.min(1.05, player.pitch));
       lookLast = {x:t.clientX, y:t.clientY};
     }
   }
@@ -288,11 +333,13 @@ window.addEventListener('resize', ()=>{
 });
 
 const clock = new THREE.Clock();
+const WALK_SPEED = 1.6;   // matches Walk stride (no foot sliding)
+const RUN_SPEED = 4.5;    // matches Run stride
+function shortestAngle(a){ return Math.atan2(Math.sin(a), Math.cos(a)); }
 function animate(){
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
-  const run = (keys['ShiftLeft'] || keys['ShiftRight']) ? 2.1 : 1.0;
-  const speed = 4.2 * run;
+  const running = keys['ShiftLeft'] || keys['ShiftRight'];
   let fwd = 0, strafe = 0;
   if (keys['KeyW'] || keys['ArrowUp']) fwd += 1;
   if (keys['KeyS'] || keys['ArrowDown']) fwd -= 1;
@@ -300,19 +347,64 @@ function animate(){
   if (keys['KeyD'] || keys['ArrowRight']) strafe += 1;
   fwd += -joyVec.y;
   strafe += joyVec.x;
-  const len = Math.hypot(fwd, strafe);
-  if (len > 0.001){
-    const nf = fwd/Math.max(len,1), ns = strafe/Math.max(len,1);
+  const inputLen = Math.hypot(fwd, strafe);
+  const desired = new THREE.Vector3();
+  if (inputLen > 0.08){
+    const nf = fwd/Math.max(inputLen,1), ns = strafe/Math.max(inputLen,1);
     const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
-    player.pos.x += (-sin*nf + cos*ns) * speed * dt;
-    player.pos.z += (-cos*nf - sin*ns) * speed * dt;
-    player.pos.x = Math.max(-BOUNDS.x, Math.min(BOUNDS.x, player.pos.x));
-    player.pos.z = Math.max(BOUNDS.zMin, Math.min(BOUNDS.zMax, player.pos.z));
+    const mag = Math.min(inputLen,1);
+    const targetSpeed = (running ? RUN_SPEED : WALK_SPEED) * mag;
+    desired.set((-sin*nf + cos*ns) * targetSpeed, 0, (-cos*nf - sin*ns) * targetSpeed);
   }
-  camera.position.copy(player.pos);
-  camera.rotation.order = 'YXZ';
-  camera.rotation.y = player.yaw;
-  camera.rotation.x = player.pitch;
+  // smooth start / stop (acceleration blending)
+  const accel = desired.lengthSq() > 0.001 ? 7.5 : 10.5;
+  player.vel.lerp(desired, 1 - Math.exp(-accel * dt));
+  if (player.vel.lengthSq() < 0.0004 && desired.lengthSq() === 0) player.vel.set(0,0,0);
+  player.pos.addScaledVector(player.vel, dt);
+  player.pos.x = Math.max(-BOUNDS.x, Math.min(BOUNDS.x, player.pos.x));
+  player.pos.z = Math.max(BOUNDS.zMin, Math.min(BOUNDS.zMax, player.pos.z));
+  const speed = Math.hypot(player.vel.x, player.vel.z);
+  let turnRate = 0;
+  if (speed > 0.12){
+    const targetHeading = Math.atan2(player.vel.x, player.vel.z);
+    const diff = shortestAngle(targetHeading - player.heading);
+    const step = diff * (1 - Math.exp(-10 * dt));
+    player.heading += step;
+    turnRate = dt > 0 ? step / dt : 0;
+  }
+  // turning lean, smoothed
+  const targetLean = THREE.MathUtils.clamp(-turnRate * 0.055 * Math.min(speed/2.2,1), -0.22, 0.22);
+  player.lean += (targetLean - player.lean) * (1 - Math.exp(-8 * dt));
+  if (characterReady && character){
+    character.position.copy(player.pos);
+    character.rotation.y = player.heading;
+    character.rotation.z = player.lean;
+    if (speed < 0.15) setAction('Idle');
+    else if (speed < 2.7) setAction('Walk');
+    else setAction('Run');
+    if (actions.Walk) actions.Walk.timeScale = THREE.MathUtils.clamp(speed / WALK_SPEED, 0.65, 1.35);
+    if (actions.Run) actions.Run.timeScale = THREE.MathUtils.clamp(speed / RUN_SPEED, 0.7, 1.2);
+    if (mixer) mixer.update(dt);
+    // third-person orbit camera behind / above the character
+    const dist = 4.6;
+    const target = new THREE.Vector3(player.pos.x, player.pos.y + 1.55, player.pos.z);
+    const cp = Math.cos(player.pitch), sp = Math.sin(player.pitch);
+    camera.position.set(
+      target.x + Math.sin(player.yaw) * dist * cp,
+      target.y + sp * dist,
+      target.z + Math.cos(player.yaw) * dist * cp
+    );
+    camera.position.x = Math.max(-11.7, Math.min(11.7, camera.position.x));
+    camera.position.z = Math.max(-7.7, Math.min(7.7, camera.position.z));
+    camera.position.y = Math.max(0.35, Math.min(4.7, camera.position.y));
+    camera.lookAt(target);
+  } else {
+    // first-person fallback
+    camera.position.set(player.pos.x, player.pos.y + 1.7, player.pos.z);
+    camera.rotation.order = 'YXZ';
+    camera.rotation.y = player.yaw;
+    camera.rotation.x = -(player.pitch - 0.32);
+  }
   renderer.render(scene, camera);
 }
 animate();
