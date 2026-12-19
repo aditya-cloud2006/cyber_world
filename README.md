@@ -1,28 +1,28 @@
-# Cyber World — Cybersecurity Ki Duniya
+# Cyber World — The World of Cybersecurity
 
 A 3D cybersecurity learning world for kids and beginners, built like a game and taught like TryHackMe.
 
 Walk into a domain's 3D room, go to a computer, sit down, and start learning by doing:
-theory in simple Hindi/Hinglish + hands-on labs + missions + flags.
+theory in simple English + hands-on labs + missions + flags.
 
 ## Vision
 - Every cybersecurity field is a place you can walk into, not just a chapter you read.
 - Each domain has its own 3D environment (Blender-made models), theory, labs and missions.
 - Learn by doing: terminal, tools and safe simulated targets inside the world.
-- Made for Bharat: simple language, runs on any phone/laptop browser, no heavy PC needed.
+- Made for India: simple English, runs on any phone/laptop browser, no heavy PC needed.
 
 ## Domains (world map)
 1. **Lobby / Cyber City** — character spawn, domain portals, leaderboard, profile
-2. **Networking Nagar** — IP, ports, cables, router/switch lab, ping missions
-3. **Linux Gali** — terminal basics, files, permissions, bash missions
-4. **Recon / OSINT Chowk** — Google dorks, WHOIS, Sherlock, ExifTool missions
-5. **Web Security Bazaar** — how websites work, XSS/SQLi concepts on safe demo targets
-6. **Cryptography Mahal** — ciphers, hashing, password cracking concepts (safe labs)
-7. **Forensics Lab** — logs, files, metadata, evidence missions
-8. **SOC / Blue Team Tower** — detect attacks, alerts, incident response simulation
-9. **Red Team Arena** — ethical hacking missions on simulated targets only
-10. **Cloud & Mobile Zone** — cloud basics, app permissions, mobile safety
-11. **AI Security Quarter** — prompt injection, deepfake detection, AI scams
+2. **Networking** — IP, ports, cables, router/switch lab, ping missions
+3. **Linux** — terminal basics, files, permissions, bash missions
+4. **Recon & OSINT** — Google dorks, WHOIS, Sherlock, ExifTool missions
+5. **Web Security** — how websites work, XSS/SQLi concepts on safe demo targets
+6. **Cryptography** — ciphers, hashing, password cracking concepts (safe labs)
+7. **Forensics** — logs, files, metadata, evidence missions
+8. **SOC / Blue Team** — detect attacks, alerts, incident response simulation
+9. **Red Team** — ethical hacking missions on simulated targets only
+10. **Cloud & Mobile** — cloud basics, app permissions, mobile safety
+11. **AI Security** — prompt injection, deepfake detection, AI scams
 
 ## Rules of the world
 - Only simulated/safe targets inside Cyber World, or targets with clear permission (e.g. scanme.nmap.org).
@@ -53,9 +53,9 @@ cyber_world/
   pivoted the frontend on 2026-12-19.
 - Current frontend: a simple, professional, **light-theme marketing page**
   (no 3D for now) — hero, all 10 cyber domains, how learning works, who it
-  is for, roadmap and FAQ. Hinglish-first UI (English only for brand and
-  cyber terms), message: "koi bhi, kuch bhi seekh sakta hai."
-- Next: first domain lessons (Networking Nagar theory + labs). The 3D
+  is for, roadmap and FAQ. Pure English UI everywhere,
+  message: "anyone can learn anything."
+- Next: first domain lessons (Networking theory + labs). The 3D
   world (Blender rooms, walking character) is a later phase.
 
 ## How to run
