@@ -62,7 +62,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 </div>
 <a class="hud panel" id="backBtn" href="networking.html">&#8592; Back to Networking</a>
 <div class="hud" id="crosshair"></div>
-<div class="hud panel" id="hint"><b>Controls:</b> Mouse to orbit camera &middot; <b>W A S D</b> to walk &middot; <b>Shift</b> to run &middot; <b>Esc</b> to release mouse</div>
+<div class="hud panel" id="hint"><b>Controls:</b> Click to look around &middot; <b>W A S D</b> to walk &middot; <b>Shift</b> to run &middot; <b>E</b> to interact &middot; <b>Esc</b> to release mouse</div>
 <div class="hud panel" id="modes" role="group" aria-label="Open World modes">
   <button class="chip active" id="modeFree" type="button">Free Practice</button>
   <button class="chip" id="modeTeacher" type="button">Teacher Task</button>
@@ -123,7 +123,7 @@ const camera = new THREE.PerspectiveCamera(68, window.innerWidth/window.innerHei
 // Respawn inside the hall near the entrance, facing the CYBER WORLD accent wall.
 // Blender hall: accent wall at glTF z = -8, windows at x = -12, entrance at z = +8.
 const player = { pos:new THREE.Vector3(0, 0, 6.4), yaw:0, pitch:0.32, heading:Math.PI, vel:new THREE.Vector3(), lean:0 };
-let character=null, mixer=null, actions={}, currentAction=null, characterReady=false;
+let hand=null, handReady=false, reachT=1, bobPhase=0, swayX=0, swayY=0, lastYaw=0, lastPitch=0.32;
 const BOUNDS = { x:11.25, zMin:-7.25, zMax:7.25 };
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0xd8c9ae, 0.55));
@@ -214,7 +214,7 @@ fetch('assets/cyber_world_hall.glb.b64')
   .catch(onHallError);
 
 
-// ---- player character (third person, GTA-style) ----
+// ---- first-person realistic hand (black blazer sleeve + gold watch) ----
 function decodeB64(buf){
   const b64 = new TextDecoder().decode(buf).replace(/\s+/g, '');
   const bin = atob(b64);
@@ -223,39 +223,39 @@ function decodeB64(buf){
   for (let i = 0; i < bin.length; i++) view[i] = bin.charCodeAt(i);
   return out;
 }
-function setAction(name, fade=0.25){
-  const next = actions[name];
-  if (!next || currentAction === next) return;
-  next.reset().setEffectiveWeight(1).fadeIn(fade).play();
-  if (currentAction) currentAction.fadeOut(fade);
-  currentAction = next;
-}
-fetch('assets/cyber_world_character.glb.b64')
-  .then((res)=>{ if (!res.ok) throw new Error('Character request failed: ' + res.status); return res.arrayBuffer(); })
+const handScene = new THREE.Scene();
+const handCamera = new THREE.PerspectiveCamera(58, window.innerWidth/window.innerHeight, 0.01, 10);
+handScene.add(new THREE.HemisphereLight(0xffffff, 0xd8c9ae, 0.85));
+const handSun = new THREE.DirectionalLight(0xfff1da, 1.6);
+handSun.position.set(-1.5, 2, 1);
+handScene.add(handSun);
+const handFill = new THREE.PointLight(0xffe9c4, 2.2, 4, 1.6);
+handFill.position.set(0.4, 0.6, 0.4);
+handScene.add(handFill);
+const handGroup = new THREE.Group();
+handScene.add(handGroup);
+fetch('assets/cyber_world_hand.glb.b64')
+  .then((res)=>{ if (!res.ok) throw new Error('Hand request failed: ' + res.status); return res.arrayBuffer(); })
   .then((buf)=> loader.parse(decodeB64(buf), '', (gltf)=>{
-    character = gltf.scene;
-    character.traverse((o)=>{
+    hand = gltf.scene;
+    hand.traverse((o)=>{
       if (o.isMesh){
-        o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
+        o.frustumCulled = false;
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of mats) if (m && 'envMapIntensity' in m) m.envMapIntensity = 0.35;
       }
     });
-    character.position.copy(player.pos);
-    character.rotation.order = 'YZX';
-    character.rotation.y = player.heading;
-    scene.add(character);
-    mixer = new THREE.AnimationMixer(character);
-    for (const clip of gltf.animations){
-      const a = mixer.clipAction(clip);
-      a.enabled = true;
-      actions[clip.name] = a;
-    }
-    characterReady = true;
-    setAction('Idle', 0.01);
-    showToast('Character loaded. WASD to walk, Shift to run.');
-  }, (err)=>{ console.error(err); showToast('Character could not load. First-person mode is active.'); }))
-  .catch((err)=>{ console.error(err); showToast('Character could not load. First-person mode is active.'); });
+    // Model: fingers point down (-Y), forearm/sleeve up (+Y), back of hand toward +Z.
+    // Rotate so fingers reach forward and slightly down, sleeve exits bottom-right.
+    hand.rotation.set(-1.15, 0.12, -0.28);
+    hand.position.set(0, 0.02, 0);
+    handGroup.add(hand);
+    handReady = true;
+  }, (err)=>{ console.error(err); showToast('Hand could not load. First-person mode is active.'); }))
+  .catch((err)=>{ console.error(err); showToast('Hand could not load. First-person mode is active.'); });
+window.addEventListener('keydown', (e)=>{
+  if (e.code === 'KeyE' && reachT >= 1){ reachT = 0; showToast('Reach — asset interaction is coming next.'); }
+});
 
 // ---- look controls: pointer lock on click + drag fallback + touch drag ----
 let locked = false, dragging = false, lastX = 0, lastY = 0;
@@ -277,7 +277,7 @@ document.addEventListener('mousemove', (e)=>{
     player.pitch += (e.clientY - lastY) * 0.004;
     lastX = e.clientX; lastY = e.clientY;
   }
-  player.pitch = Math.max(-0.12, Math.min(1.05, player.pitch));
+  player.pitch = Math.max(-0.85, Math.min(1.25, player.pitch));
 });
 canvas.addEventListener('mousedown', (e)=>{ dragging = true; lastX = e.clientX; lastY = e.clientY; });
 window.addEventListener('mouseup', ()=>{ dragging = false; });
@@ -311,7 +311,7 @@ window.addEventListener('touchmove', (e)=>{
     } else if (t.identifier === lookId){
       player.yaw -= (t.clientX - lookLast.x) * 0.005;
       player.pitch += (t.clientY - lookLast.y) * 0.005;
-      player.pitch = Math.max(-0.12, Math.min(1.05, player.pitch));
+      player.pitch = Math.max(-0.85, Math.min(1.25, player.pitch));
       lookLast = {x:t.clientX, y:t.clientY};
     }
   }
@@ -329,6 +329,8 @@ window.addEventListener('touchend', (e)=>{
 window.addEventListener('resize', ()=>{
   camera.aspect = window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
+  handCamera.aspect = camera.aspect;
+  handCamera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
@@ -364,48 +366,37 @@ function animate(){
   player.pos.x = Math.max(-BOUNDS.x, Math.min(BOUNDS.x, player.pos.x));
   player.pos.z = Math.max(BOUNDS.zMin, Math.min(BOUNDS.zMax, player.pos.z));
   const speed = Math.hypot(player.vel.x, player.vel.z);
-  let turnRate = 0;
-  if (speed > 0.12){
-    const targetHeading = Math.atan2(player.vel.x, player.vel.z);
-    const diff = shortestAngle(targetHeading - player.heading);
-    const step = diff * (1 - Math.exp(-10 * dt));
-    player.heading += step;
-    turnRate = dt > 0 ? step / dt : 0;
-  }
-  // turning lean, smoothed
-  const targetLean = THREE.MathUtils.clamp(-turnRate * 0.055 * Math.min(speed/2.2,1), -0.22, 0.22);
-  player.lean += (targetLean - player.lean) * (1 - Math.exp(-8 * dt));
-  if (characterReady && character){
-    character.position.copy(player.pos);
-    character.rotation.y = player.heading;
-    character.rotation.z = player.lean;
-    if (speed < 0.15) setAction('Idle');
-    else if (speed < 2.7) setAction('Walk');
-    else setAction('Run');
-    if (actions.Walk) actions.Walk.timeScale = THREE.MathUtils.clamp(speed / WALK_SPEED, 0.65, 1.35);
-    if (actions.Run) actions.Run.timeScale = THREE.MathUtils.clamp(speed / RUN_SPEED, 0.7, 1.2);
-    if (mixer) mixer.update(dt);
-    // third-person orbit camera behind / above the character
-    const dist = 4.6;
-    const target = new THREE.Vector3(player.pos.x, player.pos.y + 1.55, player.pos.z);
-    const cp = Math.cos(player.pitch), sp = Math.sin(player.pitch);
-    camera.position.set(
-      target.x + Math.sin(player.yaw) * dist * cp,
-      target.y + sp * dist,
-      target.z + Math.cos(player.yaw) * dist * cp
-    );
-    camera.position.x = Math.max(-11.7, Math.min(11.7, camera.position.x));
-    camera.position.z = Math.max(-7.7, Math.min(7.7, camera.position.z));
-    camera.position.y = Math.max(0.35, Math.min(4.7, camera.position.y));
-    camera.lookAt(target);
-  } else {
-    // first-person fallback
-    camera.position.set(player.pos.x, player.pos.y + 1.7, player.pos.z);
-    camera.rotation.order = 'YXZ';
-    camera.rotation.y = player.yaw;
-    camera.rotation.x = -(player.pitch - 0.32);
-  }
+  // first-person camera
+  const headBob = speed > 0.15 ? Math.sin(bobPhase * 2) * 0.018 * Math.min(speed/2.5,1) : 0;
+  camera.position.set(player.pos.x, player.pos.y + 1.7 + headBob, player.pos.z);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.y = player.yaw;
+  camera.rotation.x = -(player.pitch - 0.32);
+  // hand sway / bob / reach
+  bobPhase += dt * (2.2 + speed * 1.55);
+  const yawVel = (player.yaw - lastYaw) / Math.max(dt, 0.001);
+  const pitchVel = (player.pitch - lastPitch) / Math.max(dt, 0.001);
+  lastYaw = player.yaw; lastPitch = player.pitch;
+  swayX += (THREE.MathUtils.clamp(yawVel * 0.012, -0.05, 0.05) - swayX) * (1 - Math.exp(-7*dt));
+  swayY += (THREE.MathUtils.clamp(pitchVel * 0.010, -0.04, 0.04) - swayY) * (1 - Math.exp(-7*dt));
+  if (reachT < 1) reachT = Math.min(1, reachT + dt / 0.65);
+  const reach = Math.sin(reachT * Math.PI); // 0 -> 1 -> 0
+  const bobAmp = speed < 0.15 ? 0.004 : (speed < 2.7 ? 0.016 : 0.03);
+  const idleSway = Math.sin(performance.now() * 0.0011) * 0.004;
+  handGroup.position.set(
+    0.27 + swayX + Math.sin(bobPhase) * bobAmp * 0.7,
+    -0.30 + idleSway + Math.abs(Math.cos(bobPhase)) * bobAmp + swayY + reach * 0.05,
+    -0.52 - reach * 0.20
+  );
+  handGroup.rotation.set(reach * -0.35, swayX * 1.6, swayY * 1.2 + Math.sin(bobPhase) * bobAmp * 0.8);
+  renderer.autoClear = true;
   renderer.render(scene, camera);
+  if (handReady){
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    renderer.render(handScene, handCamera);
+    renderer.autoClear = true;
+  }
 }
 animate();
 </script>
