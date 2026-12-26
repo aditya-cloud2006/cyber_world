@@ -894,7 +894,7 @@
 
   function updateTitleCard() {
     if (typeof document === 'undefined') return;
-    try { document.title = 'Mission 1 — Connect Your First PC | Cyber World'; } catch (e) { /* ignore */ }
+    try { document.title = 'Mission Room — Mission 1 | Cyber World'; } catch (e) { /* ignore */ }
     var card = document.getElementById && document.getElementById('titleCard');
     if (!card) return;
     var heading = null;
@@ -905,7 +905,7 @@
     }
     if (!heading && card.children && card.children[0]) heading = card.children[0];
     if (!text && card.children && card.children[1]) text = card.children[1];
-    if (heading) heading.textContent = MISSIONS.mission1.title;
+    if (heading) heading.textContent = 'Mission Room — Mission 1';
     if (text) text.textContent = 'Your desk, PC and Switch are ready. Follow the mission checklist on the right.';
   }
 
@@ -1015,12 +1015,52 @@
     return state;
   }
 
-  function startPreset() {
+  function setLoadingOverlay(mode, message) {
+    if (typeof document === 'undefined') return;
+    var loading = document.getElementById && document.getElementById('loading');
+    if (!loading) return;
+    if (mode === 'hide') { loading.style.display = 'none'; return; }
+    loading.style.display = 'flex';
+    loading.classList.toggle('error', mode === 'error');
+    var h = loading.querySelector && loading.querySelector('h2');
+    var t = loading.querySelector && loading.querySelector('p');
+    var err = document.getElementById('loadErr');
+    if (h) h.textContent = 'Mission Room';
+    if (t) t.textContent = message || 'Preparing your mission room... placing your desk, PC and Switch.';
+    if (err) err.textContent = mode === 'error' ? (message || 'The mission room could not be prepared.') : '';
+    var retry = document.getElementById('loadRetry');
+    if (retry && !retry.__cwMissionRetry) {
+      retry.__cwMissionRetry = true;
+      retry.addEventListener('click', function () { startPreset(); });
+    }
+  }
+
+  function presetVerified() {
+    var api = cw();
+    if (!api || !Array.isArray(api.placedDevices)) return false;
+    return ['desk', 'pc', 'switch'].every(function (role) {
+      var obj = presetObjects[role];
+      return !!obj && api.placedDevices.indexOf(obj) >= 0;
+    });
+  }
+
+  function startPreset(attempt) {
+    attempt = attempt || 1;
     state.error = '';
     state.preparing = true;
     render();
-    toast('Mission 1: preparing your lab...');
+    setLoadingOverlay('show', 'Preparing your mission room... placing your desk, PC and Switch.');
+    toast('Preparing your mission room...');
     return placePreset().then(function () {
+      if (!presetVerified()) throw new Error('Mission preset was not verified in the room');
+      root.__cwMissionReady = true;
+      setLoadingOverlay('hide');
+      var api0 = cw();
+      if (api0 && api0.player && api0.player.pos && state.step === 0) {
+        api0.player.pos.set(0, 0, 5.4);
+        api0.player.yaw = 0;
+        api0.player.pitch = 0.32;
+      }
       state.presetReady = true;
       state.preparing = false;
       if (!state.startedAt) state.startedAt = Date.now();
@@ -1046,10 +1086,12 @@
       pollOnce();
       return presetObjects;
     }).catch(function (err) {
+      if (attempt < 2) return startPreset(attempt + 1); /* one automatic retry */
       state.preparing = false;
       state.error = 'Mission 1 could not place your lab' +
         (err && err.message ? ' (' + err.message + ')' : '') + '.';
       render();
+      setLoadingOverlay('error', state.error + ' Press Retry to prepare the room again.');
       toast(state.error);
       return null;
     });
@@ -1099,6 +1141,8 @@
     MISSIONS: MISSIONS,
     totalXp: TOTAL_XP,
     skipStep: skipStep,
+    startPreset: startPreset,
+    presetVerified: presetVerified,
     restart: restart,
     checkNow: pollOnce,
     stop: stop,

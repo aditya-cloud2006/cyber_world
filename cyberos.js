@@ -3431,7 +3431,7 @@
   function playerPos() {
     var c = cw();
     if (!c || !c.player) return null;
-    return c.player.position || c.player;
+    return c.player.pos || c.player.position || c.player;
   }
   function distTo(obj) {
     var p = playerPos();
@@ -3456,14 +3456,21 @@
     if (state.open || ui.zooming) return;
     var c = cw();
     if (!c || typeof c.lookedAtPlaced !== 'function') return;
-    if (c.ghost || c.connectMode || c.libraryOpen) return;
+    if (c.ghost || c.libraryOpen) return;
+    if (c.connectMode && typeof c.exitConnect === 'function') {
+      /* Clicking a PC while holding a wire puts the wire down and opens it. */
+      var aimed = null;
+      try { aimed = c.lookedAtPlaced(); } catch (err) { aimed = null; }
+      if (!aimed || !isEnd(aimed)) return;
+      c.exitConnect();
+    }
     if (e.target && e.target.tagName && e.target.tagName !== 'CANVAS') return;
     var obj = null;
     try { obj = c.lookedAtPlaced(); } catch (err) { return; }
     if (!obj) return;
     var id = devId(obj);
     if (id === 'monitor') {
-      if (distTo(obj) > 4) return;
+      if (distTo(obj) > 6.5) return;
       var pc = nearestPc(obj);
       e.preventDefault(); e.stopPropagation();
       if (pc) openFor(pc);
@@ -3471,7 +3478,7 @@
       return;
     }
     if (!isEnd(obj)) return;
-    if (distTo(obj) > 4) return;
+    if (distTo(obj) > 6.5) return;
     e.preventDefault(); e.stopPropagation();
     openFor(obj);
   }
