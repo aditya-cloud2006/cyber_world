@@ -128,6 +128,9 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 .wireRow .num{background:#eef2ff;color:var(--accent);border-radius:7px;min-width:26px;text-align:center;padding:3px 0;font-size:12.5px}
 .wireRow .dot{width:15px;height:15px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);flex:0 0 auto}
 .wireRow .meta{margin-left:auto;font-size:11.5px;color:var(--ink-2);font-weight:800}
+#portLabel{left:50%;top:56%;transform:translateX(-50%);padding:8px 14px;font-size:13px;font-weight:800;display:none;z-index:16;pointer-events:none;text-align:center;white-space:nowrap}
+#portLabel.show{display:block}
+#portLabel.bad{border-color:#fecdd3;color:#be123c}
 #connPanel{right:16px;top:84px;width:min(380px,calc(100vw - 32px));padding:16px;display:none;z-index:24;max-height:76vh;overflow:auto}
 #connPanel.show{display:block}
 #connPanel h3{font-size:17px;font-weight:800;margin-bottom:4px}
@@ -156,7 +159,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 </div>
 <a class="hud panel" id="backBtn" href="networking.html">&#8592; Back to Networking</a>
 <div class="hud" id="crosshair"></div>
-<div class="hud panel" id="hint"><b>Controls:</b> Click to look &middot; <b>W A S D</b> walk &middot; <b>Shift</b> run &middot; <b>Tab / B</b> Asset Library &middot; <b>E</b> pick up / place &middot; <b>C</b> select wire &amp; connect &middot; <b>L</b> connections &middot; <b>V</b> wire view &middot; <b>X</b> remove wire &middot; <b>Esc</b> cancel</div>
+<div class="hud panel" id="hint"><b>Controls:</b> Click to look &middot; <b>W A S D</b> walk &middot; <b>Shift</b> run &middot; <b>Tab / B</b> Asset Library &middot; <b>E</b> pick up / place &middot; <b>C</b> select wire &amp; connect &middot; <b>L</b> connections &middot; <b>V</b> wire visible / invisible &middot; <b>X</b> remove wire &middot; <b>Esc</b> cancel</div>
 <div class="hud panel" id="modes" role="group" aria-label="Open World modes">
   <button class="chip" id="assetBtn" type="button">Asset Library</button>
   <button class="chip active" id="modeFree" type="button">Free Practice</button>
@@ -164,7 +167,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
   <button class="chip" id="modeSaved" type="button">My Saved Worlds</button>
   <button class="chip" id="wireBtn" type="button">Connect Wire (C)</button>
   <button class="chip" id="connBtn" type="button">Connections (L)</button>
-  <button class="chip" id="wireViewBtn" type="button">Wire view: Light (V)</button>
+  <button class="chip" id="wireViewBtn" type="button">Wire: Visible (V)</button>
 </div>
 <div class="hud panel" id="toast" role="status"></div>
 
@@ -189,6 +192,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 <div class="hud panel" id="wireBar" role="status"><span id="wireChip"></span><span id="wireBarText">Wire</span><button id="wireChangeBtn" type="button">Change wire (C)</button><button id="wireExitBtn" type="button">Done (Esc)</button></div>
 <div class="hud panel" id="portPicker" role="dialog" aria-label="Choose a port"></div>
 <div class="hud panel" id="wirePicker" role="dialog" aria-label="Select a wire"></div>
+<div class="hud panel" id="portLabel" role="status"></div>
 <div class="hud panel" id="connPanel" role="dialog" aria-label="Connections list"></div>
 <div class="hud" id="joystick" aria-hidden="true"><div id="stick"></div></div>
 
@@ -599,7 +603,7 @@ function renderLibrary(){
     card.querySelector('.deviceCat').textContent = (CATEGORIES.find(c=>c.id===dev.cat)||{}).name || dev.cat;
     card.querySelector('h3').textContent = dev.name;
     card.querySelector('p').textContent = dev.desc;
-    if (dev.cat === 'connections') card.querySelector('.place').textContent = 'Connect with this wire \u00b7 Shift+click: place for display';
+    if (dev.cat === 'connections') card.querySelector('.place').textContent = 'Pick up this wire head \u00b7 Shift+click: place for display';
     card.addEventListener('click', (e)=>{
       if (dev.cat === 'connections' && !e.shiftKey) startConnect(dev);
       else startPlacement(dev);
@@ -671,6 +675,7 @@ function makeGhost(model){
   return g;
 }
 async function startPlacement(dev, rotation, picked){
+  if (typeof connectMode !== 'undefined' && connectMode) exitConnect();
   setLibrary(false);
   cancelPlacement(true);
   pickedUp = picked || null;
@@ -905,6 +910,7 @@ document.getElementById('rotateNow').addEventListener('click', ()=>{
 });
 function rotateGhost(step){ ghostRotation += step; updateGhost(); }
 window.addEventListener('wheel', (e)=>{
+  if (connectMode && !libraryOpen){ e.preventDefault(); cyclePort(e.deltaY > 0 ? 1 : -1); return; }
   if (!ghost || libraryOpen) return;
   e.preventDefault();
   ghostReach = Math.max(0.35, Math.min(1.8, ghostReach - Math.sign(e.deltaY)*0.12));
@@ -941,56 +947,152 @@ window.addEventListener('keydown', (e)=>{
 });
 
 // ================= Wire / cable connection system =================
-// Select a wire (C, or Connections in the Asset Library), aim at a device,
-// choose a port (number key, click, or E for first free compatible port),
-// then aim at the second device and choose its port.
-// Connected wires show plugs at both ports with a light sagging middle;
-// press V to switch between Light and Full wire view.
+// Pick up a wire: its HEAD (plug) is held in first person (no hand).
+// Aim at a device: glowing port markers show, Q / mouse wheel changes port,
+// E / Click animates the head into the port. A short wire stub stays out of
+// the plug. Then the second head is held; plug it into the second device.
+// V toggles the middle of the wire: Visible (full cable) / Invisible
+// (only the two heads and their short stubs). Default: Visible.
 const WIRE_TYPES = {
-  copper_straight:{type:'ethernet', color:0x2563eb, css:'#2563eb'},
-  copper_crossover:{type:'ethernet', color:0xeab308, css:'#eab308'},
-  console_cable:{type:'console', color:0x38bdf8, css:'#38bdf8'},
-  fiber_cable:{type:'fiber', color:0xf97316, css:'#f97316'},
-  phone_cable:{type:'phone', color:0x94a3b8, css:'#94a3b8'},
-  coaxial_cable:{type:'coaxial', color:0x1f2937, css:'#1f2937'},
-  serial_dce:{type:'serial', color:0xea580c, css:'#ea580c'},
-  serial_dte:{type:'serial', color:0x0d9488, css:'#0d9488'},
-  octal_cable:{type:'console', color:0x7c3aed, css:'#7c3aed'},
-  usb_cable:{type:'usb', color:0x111827, css:'#111827'}
+  copper_straight:{type:'ethernet', color:0x2563eb, css:'#2563eb', head:'rj45'},
+  copper_crossover:{type:'ethernet', color:0xeab308, css:'#eab308', head:'rj45'},
+  console_cable:{type:'console', color:0x38bdf8, css:'#38bdf8', head:'rj45'},
+  fiber_cable:{type:'fiber', color:0xf97316, css:'#f97316', head:'fiber'},
+  phone_cable:{type:'phone', color:0x94a3b8, css:'#94a3b8', head:'rj11'},
+  coaxial_cable:{type:'coaxial', color:0x1f2937, css:'#1f2937', head:'coax'},
+  serial_dce:{type:'serial', color:0xea580c, css:'#ea580c', head:'serial'},
+  serial_dte:{type:'serial', color:0x0d9488, css:'#0d9488', head:'serial'},
+  octal_cable:{type:'console', color:0x7c3aed, css:'#7c3aed', head:'rj45'},
+  usb_cable:{type:'usb', color:0x111827, css:'#111827', head:'usb'}
 };
 const WIRE_ORDER = Object.keys(WIRE_TYPES);
 const wireBarEl = document.getElementById('wireBar');
 const wireBarText = document.getElementById('wireBarText');
 const wireChipEl = document.getElementById('wireChip');
 const portPickerEl = document.getElementById('portPicker');
+const portLabelEl = document.getElementById('portLabel');
 const wirePickerEl = document.getElementById('wirePicker');
 const connPanelEl = document.getElementById('connPanel');
 let connectMode = false, selectedWire = null, firstPick = null, hoverObj = null;
-let wireView = 'light', highlightedWire = null, wireSeq = 0;
+let hoverPort = null, plugAnim = null, heldShake = 0, wireTime = 0;
+let wireView = 'visible', highlightedWire = null, wireSeq = 0;
 const connections = [];
-const plugGeo = new THREE.BoxGeometry(0.038, 0.03, 0.075);
-const linkGeo = new THREE.SphereGeometry(0.013, 10, 8);
-const linkMatUp = new THREE.MeshStandardMaterial({color:0x22c55e, emissive:0x16a34a, emissiveIntensity:1.6});
-const linkMatCheck = new THREE.MeshStandardMaterial({color:0xf59e0b, emissive:0xd97706, emissiveIntensity:1.6});
-const plugMats = {};
-function plugMat(color){
-  if (!plugMats[color]) plugMats[color] = new THREE.MeshStandardMaterial({color, roughness:0.45, metalness:0.1});
-  return plugMats[color];
+scene.add(camera); // held wire head rides on the camera
+const linkGeo = new THREE.SphereGeometry(0.014, 10, 8);
+const linkMatUp = new THREE.MeshStandardMaterial({color:0x22c55e, emissive:0x16a34a, emissiveIntensity:1.8});
+const linkMatCheck = new THREE.MeshStandardMaterial({color:0xf59e0b, emissive:0xd97706, emissiveIntensity:1.8});
+const matCache = {};
+function mat(color, rough, metal, extra){
+  const k = color+'/'+(rough||0.45)+'/'+(metal||0.1)+'/'+(extra||'');
+  if (!matCache[k]) matCache[k] = new THREE.MeshStandardMaterial(
+    Object.assign({color, roughness:rough||0.45, metalness:metal||0.1}, extra ? JSON.parse(extra) : {}));
+  return matCache[k];
 }
+const goldMat = mat(0xd4af37, 0.3, 0.9), silverMat = mat(0xc0c7d1, 0.3, 0.9);
+const clearMat = mat(0xdbeafe, 0.25, 0.05, '{"transparent":true,"opacity":0.75}');
 // hover outline
 const hoverBox = new THREE.LineSegments(
   new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),
   new THREE.LineBasicMaterial({color:0x4f46e5}));
 hoverBox.visible = false;
 scene.add(hoverBox);
-// live preview wire
-const preview = {group:new THREE.Group(), tube:null, plug:null, mat:null};
-preview.mat = new THREE.MeshStandardMaterial({color:0x2563eb, transparent:true, opacity:0.55, roughness:0.4});
-preview.tube = new THREE.Mesh(new THREE.BufferGeometry(), preview.mat);
-preview.plug = new THREE.Mesh(plugGeo, plugMat(0x2563eb));
-preview.group.add(preview.tube, preview.plug);
-preview.group.visible = false;
-scene.add(preview.group);
+// port markers (only for the aimed device, only in connect mode)
+const markerGroup = new THREE.Group(); scene.add(markerGroup);
+const markerRingGeo = new THREE.TorusGeometry(0.032, 0.006, 8, 24);
+const markerDotGeo = new THREE.SphereGeometry(0.011, 10, 8);
+const markerMats = {
+  selected:new THREE.MeshBasicMaterial({color:0x22c55e}),
+  free:new THREE.MeshBasicMaterial({color:0x4f46e5}),
+  occupied:new THREE.MeshBasicMaterial({color:0xf59e0b}),
+  wrong:new THREE.MeshBasicMaterial({color:0x94a3b8})
+};
+// plug flash ring shown when a head clicks into a port
+const flash = {mesh:new THREE.Mesh(new THREE.TorusGeometry(0.05,0.008,8,28),
+  new THREE.MeshBasicMaterial({color:0x22c55e, transparent:true, opacity:0})), t:1};
+flash.mesh.visible = false; scene.add(flash.mesh);
+function showFlash(pos, outward, ok){
+  flash.mesh.position.copy(pos).addScaledVector(outward, 0.03);
+  flash.mesh.lookAt(flash.mesh.position.clone().add(outward));
+  flash.mesh.material.color.setHex(ok ? 0x22c55e : 0xdc2626);
+  flash.t = 0; flash.mesh.visible = true;
+}
+// ---- plug head builder. Local origin = connector tip, +Z = into the port,
+// body / boot / short wire stub extend towards -Z. ----
+function box(w,h,d,m,x,y,z){ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x||0,y||0,z||0); return o; }
+function cyl(r1,r2,len,m,x,y,z){ const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,14),m);
+  o.rotation.x = Math.PI/2; o.position.set(x||0,y||0,z||0); return o; }
+function stubCurvePoints(){
+  return [new THREE.Vector3(0,0,-0.115), new THREE.Vector3(0,-0.012,-0.19),
+          new THREE.Vector3(0,-0.055,-0.27), new THREE.Vector3(0,-0.115,-0.335)];
+}
+function buildHead(wireId){
+  const info = WIRE_TYPES[wireId], c = mat(info.color, 0.5, 0.08), g = new THREE.Group();
+  if (info.head === 'rj45' || info.head === 'rj11'){
+    const w = info.head === 'rj45' ? 0.04 : 0.03, h = info.head === 'rj45' ? 0.034 : 0.028;
+    g.add(box(w,h,0.052,clearMat,0,0,-0.026));                 // clear connector body
+    const pins = info.head === 'rj45' ? 8 : 4;
+    for (let i=0;i<pins;i++) g.add(box(0.0028,0.004,0.02,goldMat,(i-(pins-1)/2)*(w*0.82/pins),h/2-0.003,-0.012));
+    const clip = box(w*0.55,0.004,0.05,clearMat,0,h/2+0.006,-0.045); clip.rotation.x = -0.18; g.add(clip);
+    g.add(box(w*0.92,h*0.92,0.03,c,0,0,-0.066));               // coloured collar
+    g.add(cyl(0.016,0.011,0.045,c,0,0,-0.1));                  // strain-relief boot
+  } else if (info.head === 'fiber'){
+    g.add(box(0.026,0.02,0.045,mat(0xf8fafc,0.4,0.05),0,0,-0.024)); // LC body
+    g.add(cyl(0.0035,0.0035,0.018,silverMat,-0.006,0,-0.004));
+    g.add(cyl(0.0035,0.0035,0.018,silverMat, 0.006,0,-0.004));
+    g.add(box(0.02,0.006,0.04,c,0,0.014,-0.04));               // latch
+    g.add(cyl(0.013,0.009,0.05,c,0,0,-0.088));
+  } else if (info.head === 'coax'){
+    g.add(cyl(0.004,0.004,0.03,goldMat,0,0,-0.006));           // centre pin
+    g.add(cyl(0.021,0.021,0.045,silverMat,0,0,-0.038));        // F-type nut
+    g.add(cyl(0.016,0.013,0.04,c,0,0,-0.08));
+  } else if (info.head === 'serial'){
+    g.add(box(0.075,0.032,0.03,silverMat,0,0,-0.02));          // DB shell
+    for (let i=0;i<5;i++) g.add(cyl(0.0022,0.0022,0.012,goldMat,(i-2)*0.012,0.006,-0.004));
+    for (let i=0;i<4;i++) g.add(cyl(0.0022,0.0022,0.012,goldMat,(i-1.5)*0.012,-0.007,-0.004));
+    g.add(cyl(0.006,0.006,0.02,silverMat,-0.045,0,-0.02));
+    g.add(cyl(0.006,0.006,0.02,silverMat, 0.045,0,-0.02));
+    g.add(box(0.085,0.042,0.045,c,0,0,-0.058));                // hood with colour band
+    g.add(cyl(0.015,0.011,0.04,c,0,0,-0.098));
+  } else { // usb
+    g.add(box(0.036,0.016,0.032,silverMat,0,0,-0.016));        // USB-A shell
+    g.add(box(0.03,0.008,0.026,mat(0x2563eb,0.5,0.1),0,-0.002,-0.018));
+    g.add(box(0.042,0.024,0.045,c,0,0,-0.055));
+    g.add(cyl(0.013,0.01,0.045,c,0,0,-0.095));
+  }
+  // short wire stub behind the boot — always visible in both wire views
+  const stub = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(stubCurvePoints()), 14, 0.0105, 7, false), c);
+  stub.name = 'stub';
+  g.add(stub);
+  g.traverse(o=>{ if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+const STUB_END_LOCAL = new THREE.Vector3(0,-0.115,-0.335);
+function stubEndWorld(head){
+  head.updateWorldMatrix(true,false);
+  return head.localToWorld(STUB_END_LOCAL.clone());
+}
+// held head (first person, lower right, gentle bob, no hand)
+let heldHead = null;
+const HELD_POS = new THREE.Vector3(0.3,-0.27,-0.62);
+function spawnHeldHead(){
+  clearHeldHead();
+  if (!selectedWire) return;
+  heldHead = buildHead(selectedWire.id);
+  heldHead.scale.setScalar(1.55);
+  heldHead.position.copy(HELD_POS);
+  heldHead.rotation.set(0.12, Math.PI - 0.18, 0.05); // tip points forward
+  camera.add(heldHead);
+}
+function clearHeldHead(){
+  if (heldHead){ camera.remove(heldHead); heldHead = null; }
+}
+// live middle wire while carrying the second head (Visible view only)
+const liveTube = new THREE.Mesh(new THREE.BufferGeometry(),
+  new THREE.MeshStandardMaterial({color:0x2563eb, roughness:0.45}));
+liveTube.visible = false; liveTube.frustumCulled = false;
+scene.add(liveTube);
+let liveLastA = null, liveLastB = null;
 
 function ethPorts(names){ return names.map(name=>({name, type:'ethernet'})); }
 function faRange(n, prefix){ const out=[]; for (let i=1;i<=n;i++) out.push({name:(prefix||'FastEthernet0/')+i, type:'ethernet'}); return out; }
@@ -1137,32 +1239,38 @@ function linkStatus(wireId, aObj, bObj){
 function wireCurve(a, b){
   const mid = a.clone().add(b).multiplyScalar(0.5);
   const dist = a.distanceTo(b);
-  mid.y = Math.max(0.06, Math.min(a.y, b.y) - Math.min(0.38, dist*0.14));
+  mid.y = Math.max(0.05, Math.min(a.y, b.y) - Math.min(0.42, dist*0.16));
   return new THREE.QuadraticBezierCurve3(a.clone(), mid, b.clone());
+}
+function portOutward(obj){
+  let rot = obj.rotation.y;
+  if (pickedUp && obj === pickedUp.obj && ghost) rot = ghostRotation;
+  return new THREE.Vector3(Math.sin(rot), 0, Math.cos(rot));
+}
+function orientHeadAtPort(head, obj, port){
+  const pos = portWorldPos(obj, port, new THREE.Vector3());
+  const out = portOutward(obj);
+  head.position.copy(pos).addScaledVector(out, 0.004);
+  head.lookAt(head.position.clone().sub(out)); // +Z (tip) into the device
+  head.scale.setScalar(1);
+  return pos;
 }
 function buildWireVisual(wire){
   const info = WIRE_TYPES[wire.wireId];
   wire.group = new THREE.Group();
-  wire.mat = new THREE.MeshStandardMaterial({color:info.color, transparent:true, opacity:0.35, roughness:0.4});
+  wire.mat = new THREE.MeshStandardMaterial({color:info.color, roughness:0.45});
   wire.tube = new THREE.Mesh(new THREE.BufferGeometry(), wire.mat);
-  wire.tube.userData.wire = wire;
-  wire.plugA = new THREE.Mesh(plugGeo, plugMat(info.color));
-  wire.plugB = new THREE.Mesh(plugGeo, plugMat(info.color));
+  wire.tube.frustumCulled = false;
+  // heads may already exist (the ones the student plugged in by hand)
+  if (!wire.plugA) wire.plugA = buildHead(wire.wireId);
+  if (!wire.plugB) wire.plugB = buildHead(wire.wireId);
   const lm = wire.status.up ? linkMatUp : linkMatCheck;
   wire.lightA = new THREE.Mesh(linkGeo, lm);
   wire.lightB = new THREE.Mesh(linkGeo, lm);
   wire.group.add(wire.tube, wire.plugA, wire.plugB, wire.lightA, wire.lightB);
+  wire.group.traverse(o=>{ o.userData.wire = wire; });
   wire.lastA = new THREE.Vector3(1e9,0,0); wire.lastB = new THREE.Vector3(1e9,0,0);
   scene.add(wire.group);
-}
-function placePlug(plug, light, obj, port, pos){
-  let rot = obj.rotation.y;
-  if (pickedUp && obj === pickedUp.obj && ghost) rot = ghostRotation;
-  const out = new THREE.Vector3(Math.sin(rot), 0, Math.cos(rot));
-  plug.position.copy(pos).addScaledVector(out, 0.035);
-  plug.lookAt(plug.position.clone().add(out));
-  light.position.copy(pos).addScaledVector(out, 0.02);
-  light.position.y += 0.035;
 }
 function updateWire(wire, force){
   const a = portWorldPos(wire.aObj, wire.aPort, new THREE.Vector3());
@@ -1170,132 +1278,253 @@ function updateWire(wire, force){
   const moved = a.distanceToSquared(wire.lastA) > 1e-6 || b.distanceToSquared(wire.lastB) > 1e-6;
   if (!moved && !force) return;
   wire.lastA.copy(a); wire.lastB.copy(b);
-  const full = wireView === 'full';
+  orientHeadAtPort(wire.plugA, wire.aObj, wire.aPort);
+  orientHeadAtPort(wire.plugB, wire.bObj, wire.bPort);
+  const outA = portOutward(wire.aObj), outB = portOutward(wire.bObj);
+  wire.lightA.position.copy(a).addScaledVector(outA, 0.03); wire.lightA.position.y += 0.04;
+  wire.lightB.position.copy(b).addScaledVector(outB, 0.03); wire.lightB.position.y += 0.04;
   const hi = highlightedWire === wire;
-  wire.mat.opacity = hi ? 1 : (full ? 0.95 : 0.38);
-  if ('emissive' in wire.mat){ wire.mat.emissive = new THREE.Color(WIRE_TYPES[wire.wireId].color); wire.mat.emissiveIntensity = hi ? 0.55 : 0; }
-  const radius = (full ? 0.02 : 0.0085) * (hi ? 1.8 : 1);
-  const old = wire.tube.geometry;
-  wire.tube.geometry = new THREE.TubeGeometry(wireCurve(a, b), 22, radius, 6, false);
-  old.dispose();
-  placePlug(wire.plugA, wire.lightA, wire.aObj, wire.aPort, a);
-  placePlug(wire.plugB, wire.lightB, wire.bObj, wire.bPort, b);
+  // Visible: full cable between the two stubs. Invisible: middle hidden,
+  // only heads + short stubs remain (highlight still shows the middle).
+  wire.tube.visible = wireView === 'visible' || hi;
+  if (wire.tube.visible){
+    const sa = stubEndWorld(wire.plugA), sb = stubEndWorld(wire.plugB);
+    const old = wire.tube.geometry;
+    wire.tube.geometry = new THREE.TubeGeometry(wireCurve(sa, sb), 24, hi ? 0.024 : 0.0145, 7, false);
+    old.dispose();
+    wire.mat.emissive = new THREE.Color(WIRE_TYPES[wire.wireId].color);
+    wire.mat.emissiveIntensity = hi ? 0.6 : 0;
+  }
 }
 function updateWires(){ for (const w of connections) updateWire(w, false); }
-function refreshWireView(){ for (const w of connections) updateWire(w, true); }
+function refreshWireView(){ for (const w of connections) updateWire(w, true); updateLiveTube(true); }
+function updateLiveTube(force){
+  const show = connectMode && firstPick && heldHead && wireView === 'visible' && !plugAnim;
+  liveTube.visible = !!show;
+  if (!show){ liveLastA = liveLastB = null; return; }
+  const a = stubEndWorld(firstPick.head);
+  const b = stubEndWorld(heldHead);
+  if (!force && liveLastA && liveLastA.distanceToSquared(a) < 0.0004 && liveLastB.distanceToSquared(b) < 0.0004) return;
+  liveLastA = a.clone(); liveLastB = b.clone();
+  liveTube.material.color.setHex(WIRE_TYPES[selectedWire.id].color);
+  const old = liveTube.geometry;
+  liveTube.geometry = new THREE.TubeGeometry(wireCurve(a, b), 24, 0.0145, 7, false);
+  old.dispose();
+}
+function setWireView(view, silent){
+  wireView = view === 'invisible' ? 'invisible' : 'visible';
+  document.getElementById('wireViewBtn').textContent =
+    'Wire: ' + (wireView === 'visible' ? 'Visible' : 'Invisible') + ' (V)';
+  refreshWireView();
+  if (!silent) showToast(wireView === 'visible'
+    ? 'Wire: Visible — the full cable shows between the two plugs.'
+    : 'Wire: Invisible — middle hidden, only the two plug heads and a short wire part show.');
+}
 
+function cancelHalf(silent){
+  if (!firstPick) return;
+  if (firstPick.port.occupiedBy && firstPick.port.occupiedBy.pending) firstPick.port.occupiedBy = null;
+  if (firstPick.head && firstPick.head.parent) firstPick.head.parent.remove(firstPick.head);
+  firstPick = null;
+  liveTube.visible = false;
+  if (!silent) showToast('Half connection removed. The first port is free again.');
+}
 function startConnect(dev){
   if (ghost) cancelPlacement(false);
+  cancelHalf(true);
   setLibrary(false);
   wirePickerEl.classList.remove('show');
   selectedWire = dev;
   connectMode = true;
-  firstPick = null;
+  hoverObj = null; hoverPort = null;
+  spawnHeldHead();
   updateWireBar();
-  showToast('Connect mode: ' + dev.name + ' selected. Aim at a device, then press E or a number key to choose its port.');
+  showToast('You picked up the ' + dev.name + ' head. Aim at a device port and press E / Click to plug it in. Q or mouse wheel changes port. V: wire visible / invisible.');
 }
 function exitConnect(){
-  connectMode = false; firstPick = null; hoverObj = null;
+  cancelHalf(true);
+  connectMode = false; hoverObj = null; hoverPort = null;
+  clearHeldHead();
   wireBarEl.classList.remove('show');
   portPickerEl.classList.remove('show');
+  portLabelEl.classList.remove('show');
   hoverBox.visible = false;
-  preview.group.visible = false;
+  markerGroup.clear(); markerSig = '';
+  liveTube.visible = false;
+  crosshair.style.display = (typeof locked !== 'undefined' && locked) ? 'block' : 'none';
+}
+function aimedLabel(){
+  if (!hoverObj) return '';
+  if (!hoverPort) return deviceLabel(hoverObj) + ' — no ports on this item';
+  const compat = WIRE_TYPES[selectedWire.id].type === hoverPort.type;
+  const state = hoverPort.occupiedBy ? 'occupied' : (!compat ? 'wrong type for this wire' : 'free');
+  return deviceLabel(hoverObj) + ' · ' + hoverPort.name + ' (' + state + ')';
 }
 function updateWireBar(){
-  if (!connectMode || !selectedWire){ wireBarEl.classList.remove('show'); return; }
+  if (!connectMode || !selectedWire){ wireBarEl.classList.remove('show'); portLabelEl.classList.remove('show'); return; }
   wireChipEl.style.background = WIRE_TYPES[selectedWire.id].css;
   wireBarText.textContent = firstPick
-    ? 'Wire: ' + selectedWire.name + ' · First end: ' + deviceLabel(firstPick.obj) + ' ' + firstPick.port.name + ' — now aim at the second device'
-    : 'Wire: ' + selectedWire.name + ' · Aim at a device, press E or a number for its port · Esc to finish';
+    ? 'Wire: ' + selectedWire.name + ' · First head plugged into ' + deviceLabel(firstPick.obj) + ' ' + firstPick.port.name +
+      ' — walk to the second device, aim at its port, press E / Click · Wire ' + wireView + ' (V) · Esc cancel'
+    : 'Wire: ' + selectedWire.name + ' head in hand · Aim at a device port and press E / Click to plug in · Q / wheel: change port · Wire ' + wireView + ' (V) · Esc cancel';
   wireBarEl.classList.add('show');
+  const label = aimedLabel();
+  portLabelEl.textContent = label ? 'Port: ' + label + (hoverPort && !hoverPort.occupiedBy &&
+    WIRE_TYPES[selectedWire.id].type === hoverPort.type ? ' — press E / Click to plug in' : '') : '';
+  portLabelEl.classList.toggle('show', !!label);
+  portLabelEl.classList.toggle('bad', !!hoverPort && (!!hoverPort.occupiedBy ||
+    WIRE_TYPES[selectedWire.id].type !== hoverPort.type || (firstPick && firstPick.obj === hoverObj)));
 }
-function renderPortPicker(){
-  if (!connectMode || !hoverObj){ portPickerEl.classList.remove('show'); return; }
+function compatibleFreePorts(obj){
+  const t = WIRE_TYPES[selectedWire.id].type;
+  return initPorts(obj).filter(p=>!p.occupiedBy && p.type === t);
+}
+function chooseDefaultPort(obj){
+  const ports = initPorts(obj);
+  hoverPort = compatibleFreePorts(obj)[0] || ports[0] || null;
+}
+function cyclePort(dir){
+  if (!connectMode || !hoverObj || plugAnim) return;
   const ports = initPorts(hoverObj);
-  portPickerEl.innerHTML = '<h3></h3><p></p>';
-  portPickerEl.querySelector('h3').textContent = deviceLabel(hoverObj);
-  portPickerEl.querySelector('p').textContent = ports.length
-    ? 'Choose a port for the ' + selectedWire.name + ' (number key, click, or E for first free):'
-    : 'This item has no ports to connect.';
-  ports.forEach((port, i)=>{
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    const compat = WIRE_TYPES[selectedWire.id].type === port.type;
-    btn.className = 'portRow' + (port.occupiedBy ? ' occupied' : (!compat ? ' incompatible' : ''));
-    btn.innerHTML = '<span class="num"></span><span class="pname"></span><span class="meta"></span>';
-    btn.querySelector('.num').textContent = (i+1) % 10;
-    btn.querySelector('.pname').textContent = port.name;
-    btn.querySelector('.meta').textContent = port.type + (port.occupiedBy ? ' · occupied' : (!compat ? ' · wrong type' : ' · free'));
-    btn.addEventListener('click', ()=>selectPort(hoverObj, port));
-    portPickerEl.appendChild(btn);
-  });
-  portPickerEl.classList.add('show');
+  if (!ports.length) return;
+  const free = compatibleFreePorts(hoverObj);
+  const list = free.length ? free : ports;
+  let i = list.indexOf(hoverPort);
+  i = i < 0 ? 0 : (i + dir + list.length) % list.length;
+  hoverPort = list[i];
+  buildMarkers(); updateWireBar();
+}
+let markerSig = '';
+function buildMarkers(){
+  const sig = connectMode && hoverObj && selectedWire
+    ? deviceLabel(hoverObj)+'|'+(hoverPort?hoverPort.name:'')+'|'+selectedWire.id+'|'+
+      hoverObj.position.x.toFixed(2)+','+hoverObj.position.y.toFixed(2)+','+hoverObj.position.z.toFixed(2)+','+hoverObj.rotation.y.toFixed(2)+'|'+
+      initPorts(hoverObj).map(p=>p.occupiedBy?1:0).join('')
+    : '';
+  if (sig === markerSig && markerGroup.children.length) return;
+  markerSig = sig;
+  markerGroup.clear();
+  if (!connectMode || !hoverObj || !selectedWire) return;
+  const t = WIRE_TYPES[selectedWire.id].type;
+  const out = portOutward(hoverObj);
+  for (const port of initPorts(hoverObj)){
+    const pos = portWorldPos(hoverObj, port, new THREE.Vector3()).addScaledVector(out, 0.025);
+    const kind = port === hoverPort ? 'selected' : (port.occupiedBy ? 'occupied' : (port.type === t ? 'free' : 'wrong'));
+    const ring = new THREE.Mesh(markerRingGeo, markerMats[kind]);
+    ring.position.copy(pos);
+    ring.lookAt(pos.clone().add(out));
+    if (kind === 'selected') ring.scale.setScalar(1.45);
+    const dot = new THREE.Mesh(markerDotGeo, markerMats[kind]);
+    dot.position.copy(pos);
+    markerGroup.add(ring, dot);
+  }
+}
+function rejectPlug(msg){
+  heldShake = 1;
+  showToast(msg);
+  updateWireBar();
+}
+// E / Click: animate the held head into the aimed port.
+function plugIntoAimed(){
+  if (!connectMode || !selectedWire || plugAnim) return false;
+  if (!hoverObj){ rejectPlug('Aim at a placed device first — its ports will glow. Then press E / Click to plug the head in.'); return false; }
+  return selectPort(hoverObj, hoverPort);
 }
 function selectPort(obj, port){
-  if (!connectMode || !selectedWire) return false;
+  if (!connectMode || !selectedWire || plugAnim) return false;
   initPorts(obj);
+  if (!port){ rejectPlug(deviceLabel(obj) + ' has no ports. Aim at a network or end device.'); return false; }
   if (firstPick && firstPick.obj === obj){
-    showToast('Cannot connect a device to itself. Aim at a different device for the second end.');
+    rejectPlug('Cannot connect a device to itself. Walk to a different device for the second head.');
     return false;
   }
   if (port.occupiedBy){
-    showToast(deviceLabel(obj) + ' ' + port.name + ' is already connected. Choose a free port, or press X to remove that wire.');
+    rejectPlug(deviceLabel(obj) + ' ' + port.name + ' is already connected. Press Q / mouse wheel for another port, or X to remove that wire.');
     return false;
   }
   const wireType = WIRE_TYPES[selectedWire.id].type;
   if (wireType !== port.type){
-    showToast('Cannot connect: the ' + selectedWire.name + ' does not fit ' + deviceLabel(obj) + ' ' + port.name +
-      ' — that is a ' + port.type + ' port and this is a ' + wireType + ' cable. Press C to choose the right wire.');
+    rejectPlug('This head does not fit: ' + deviceLabel(obj) + ' ' + port.name + ' is a ' + port.type +
+      ' port and the ' + selectedWire.name + ' is a ' + wireType + ' cable. Press C to pick the right wire.');
     return false;
   }
-  if (!firstPick){
-    firstPick = {obj, port};
-    updateWireBar();
-    showToast('First end connected to ' + deviceLabel(obj) + ' ' + port.name + '. Now aim at the second device and choose its port.');
-    return true;
+  // reserve the port, then fly the held head into it
+  port.occupiedBy = {pending:true};
+  if (!heldHead) spawnHeldHead();
+  const head = heldHead; heldHead = null;
+  camera.remove(head); scene.add(head);
+  const fromPos = new THREE.Vector3(), fromQuat = new THREE.Quaternion();
+  head.getWorldPosition(fromPos); head.getWorldQuaternion(fromQuat);
+  // NOTE: getWorld* after reparenting uses local transform; recompute from camera
+  camera.updateWorldMatrix(true,false);
+  fromPos.copy(HELD_POS).applyMatrix4(camera.matrixWorld);
+  const camQuat = new THREE.Quaternion(); camera.getWorldQuaternion(camQuat);
+  fromQuat.copy(camQuat).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0.12, Math.PI-0.18, 0.05)));
+  head.position.copy(fromPos); head.quaternion.copy(fromQuat); head.scale.setScalar(1.55);
+  const targetPos = portWorldPos(obj, port, new THREE.Vector3());
+  const out = portOutward(obj);
+  const dummy = new THREE.Object3D();
+  dummy.position.copy(targetPos);
+  dummy.lookAt(targetPos.clone().sub(out));
+  plugAnim = {t:0, dur:0.55, head, obj, port, out,
+    fromPos, fromQuat, toPos:targetPos.clone().addScaledVector(out, 0.004),
+    toQuat:dummy.quaternion.clone(), second:!!firstPick};
+  liveTube.visible = false;
+  return true;
+}
+function finishPlug(){
+  const a = plugAnim; plugAnim = null;
+  orientHeadAtPort(a.head, a.obj, a.port);
+  showFlash(portWorldPos(a.obj, a.port, new THREE.Vector3()), a.out, true);
+  if (!a.second){
+    firstPick = {obj:a.obj, port:a.port, head:a.head};
+    spawnHeldHead(); // second head now in hand
+    updateWireBar(); buildMarkers();
+    showToast('First head plugged into ' + deviceLabel(a.obj) + ' ' + a.port.name +
+      '. A short wire part stays out. Now walk to the second device and plug the second head in.');
+    return;
   }
   const wire = {id:++wireSeq, wireId:selectedWire.id, wireName:selectedWire.name,
-    aObj:firstPick.obj, aPort:firstPick.port, bObj:obj, bPort:port};
+    aObj:firstPick.obj, aPort:firstPick.port, bObj:a.obj, bPort:a.port,
+    plugA:firstPick.head, plugB:a.head};
   wire.status = linkStatus(wire.wireId, wire.aObj, wire.bObj);
   wire.aPort.occupiedBy = wire; wire.bPort.occupiedBy = wire;
   connections.push(wire);
+  firstPick = null;
   buildWireVisual(wire);
   updateWire(wire, true);
-  firstPick = null;
-  updateWireBar();
-  renderPortPicker();
-  renderConnList();
+  spawnHeldHead(); // ready for the next wire of the same type
+  updateWireBar(); buildMarkers(); renderConnList();
   showToast('Connected: ' + deviceLabel(wire.aObj) + ' ' + wire.aPort.name + ' — ' + wire.wireName +
-    ' — ' + deviceLabel(wire.bObj) + ' ' + wire.bPort.name + '. ' + wire.status.text + '.');
-  return true;
-}
-function quickSelectPort(obj){
-  const ports = initPorts(obj);
-  if (!ports.length){ showToast(deviceLabel(obj) + ' has no ports. Aim at a network or end device.'); return; }
-  const wireType = WIRE_TYPES[selectedWire.id].type;
-  const free = ports.find(p=>!p.occupiedBy && p.type === wireType);
-  if (free){ selectPort(obj, free); return; }
-  if (ports.some(p=>p.type === wireType)) showToast('All ' + wireType + ' ports on ' + deviceLabel(obj) + ' are occupied. Press X to remove a wire, or aim at another device.');
-  else showToast(deviceLabel(obj) + ' has no ' + wireType + ' port for the ' + selectedWire.name + '. Press C to choose the right wire.');
+    ' — ' + deviceLabel(wire.bObj) + ' ' + wire.bPort.name + '. ' + wire.status.text +
+    '. Press V for wire visible / invisible, Esc when done.');
 }
 function connectClick(){
-  if (!locked && window.matchMedia('(pointer:fine)').matches && !hoverObj){ canvas.requestPointerLock(); return; }
-  if (hoverObj) quickSelectPort(hoverObj);
-  else showToast('Aim at a placed device first, then click or press E to choose its port.');
+  if (plugAnim) return;
+  if (!locked && window.matchMedia('(pointer:fine)').matches){
+    canvas.requestPointerLock();
+    showToast('Aim at a device port — glowing markers show the ports. Press E / Click to plug the head in.');
+    return;
+  }
+  plugIntoAimed();
 }
 function updateConnectHover(){
   if (!connectMode){
     if (hoverBox.visible) hoverBox.visible = false;
-    if (preview.group.visible) preview.group.visible = false;
+    markerGroup.clear();
     return;
   }
   camera.getWorldDirection(raycaster.ray.direction);
   raycaster.ray.origin.copy(camera.position);
-  raycaster.far = 8;
+  raycaster.far = 9;
   const hits = raycaster.intersectObjects(placedDevices, true);
-  let found = null, hitPoint = null;
-  for (const h of hits){ const r = rootPlaced(h.object); if (r){ found = r; hitPoint = h.point; break; } }
-  if (found !== hoverObj){ hoverObj = found; renderPortPicker(); }
+  let found = null;
+  for (const h of hits){ const r = rootPlaced(h.object); if (r){ found = r; break; } }
+  if (found !== hoverObj){
+    hoverObj = found;
+    if (hoverObj) chooseDefaultPort(hoverObj); else hoverPort = null;
+    buildMarkers(); updateWireBar();
+  }
   if (hoverObj){
     const box = objBox(hoverObj);
     const size = box.getSize(new THREE.Vector3());
@@ -1303,30 +1532,52 @@ function updateConnectHover(){
     hoverBox.position.copy(box.getCenter(new THREE.Vector3()));
     hoverBox.material.color.setHex(firstPick && firstPick.obj === hoverObj ? 0xdc2626 : 0x4f46e5);
     hoverBox.visible = true;
+    // keep markers glued if the aimed device moved
+    if (markerGroup.children.length) buildMarkers();
   } else hoverBox.visible = false;
-  // live preview from first picked port to crosshair / snapped port
-  if (firstPick){
-    const a = portWorldPos(firstPick.obj, firstPick.port, new THREE.Vector3());
-    let b;
-    const wireType = WIRE_TYPES[selectedWire.id].type;
-    const snap = hoverObj && hoverObj !== firstPick.obj
-      ? initPorts(hoverObj).find(p=>!p.occupiedBy && p.type === wireType) : null;
-    if (snap) b = portWorldPos(hoverObj, snap, new THREE.Vector3());
-    else if (hitPoint) b = hitPoint.clone();
-    else { b = new THREE.Vector3(); camera.getWorldDirection(b); b.multiplyScalar(3).add(camera.position); }
-    const info = WIRE_TYPES[selectedWire.id];
-    preview.mat.color.setHex(info.color);
-    preview.plug.material = plugMat(info.color);
-    if (!preview.lastA || preview.lastA.distanceToSquared(a) > 1e-6 || preview.lastB.distanceToSquared(b) > 1e-6){
-      preview.lastA = a.clone(); preview.lastB = b.clone();
-      const old = preview.tube.geometry;
-      preview.tube.geometry = new THREE.TubeGeometry(wireCurve(a, b), 22, wireView === 'full' ? 0.02 : 0.0085, 6, false);
-      old.dispose();
+  crosshair.style.display = 'block';
+}
+function updateWireSystem(dt){
+  wireTime += dt;
+  // held head bob + error shake
+  if (heldHead){
+    const bob = Math.sin(wireTime*2.2)*0.008;
+    const shake = heldShake > 0 ? Math.sin(wireTime*55)*0.02*heldShake : 0;
+    heldHead.position.set(HELD_POS.x + shake, HELD_POS.y + bob, HELD_POS.z);
+    heldHead.rotation.set(0.12 + Math.sin(wireTime*1.7)*0.03, Math.PI - 0.18 + shake*2, 0.05);
+  }
+  if (heldShake > 0) heldShake = Math.max(0, heldShake - dt*2.2);
+  // plug-in animation: held position -> in front of port -> slide in
+  if (plugAnim){
+    const a = plugAnim;
+    a.t += dt / a.dur;
+    const t = Math.min(1, a.t);
+    const ease = t < 0.5 ? 2*t*t : 1 - Math.pow(-2*t+2,2)/2;
+    const approach = a.toPos.clone().addScaledVector(a.out, 0.16);
+    let pos;
+    if (ease < 0.78){
+      const k = ease/0.78;
+      pos = a.fromPos.clone().lerp(approach, k);
+      pos.y += Math.sin(k*Math.PI)*0.05; // small arc
+    } else {
+      pos = approach.lerp(a.toPos, (ease-0.78)/0.22); // slide into the port
     }
-    const dummy = {position:new THREE.Vector3()};
-    placePlug(preview.plug, dummy, firstPick.obj, firstPick.port, a);
-    preview.group.visible = true;
-  } else preview.group.visible = false;
+    a.head.position.copy(pos);
+    a.head.quaternion.copy(a.fromQuat).slerp(a.toQuat, Math.min(1, ease*1.25));
+    a.head.scale.setScalar(1.55 - 0.55*ease);
+    if (t >= 1) finishPlug();
+  }
+  if (flash.t < 1){
+    flash.t = Math.min(1, flash.t + dt*2.4);
+    flash.mesh.scale.setScalar(1 + flash.t*1.6);
+    flash.mesh.material.opacity = 0.9*(1-flash.t);
+    if (flash.t >= 1) flash.mesh.visible = false;
+  }
+  // pulse the selected port ring
+  const ring = markerGroup.children.find(m=>m.geometry === markerRingGeo && m.material === markerMats.selected);
+  if (ring) ring.scale.setScalar(1.45 + Math.sin(wireTime*6)*0.18);
+  if (firstPick && !plugAnim) orientHeadAtPort(firstPick.head, firstPick.obj, firstPick.port);
+  updateLiveTube(false);
 }
 function removeWire(wire, silent){
   const i = connections.indexOf(wire);
@@ -1336,29 +1587,34 @@ function removeWire(wire, silent){
   scene.remove(wire.group);
   wire.tube.geometry.dispose(); wire.mat.dispose();
   if (highlightedWire === wire) highlightedWire = null;
-  if (firstPick && (firstPick.port === wire.aPort || firstPick.port === wire.bPort)) firstPick = null;
-  renderConnList(); renderPortPicker(); updateWireBar();
+  renderConnList(); buildMarkers(); updateWireBar();
   if (!silent) showToast('Wire removed: ' + wire.wireName + ' between ' + deviceLabel(wire.aObj) + ' and ' + deviceLabel(wire.bObj) + '. Both ports are free again.');
 }
 function removeWiresFor(obj){
   for (const w of [...connections]) if (w.aObj === obj || w.bObj === obj) removeWire(w, true);
+  if (firstPick && firstPick.obj === obj) cancelHalf(true);
 }
 function removeAimedWire(){
   camera.getWorldDirection(raycaster.ray.direction);
   raycaster.ray.origin.copy(camera.position);
-  raycaster.far = 8;
-  const hits = raycaster.intersectObjects(connections.map(w=>w.tube), false);
-  if (hits.length && hits[0].object.userData.wire){ removeWire(hits[0].object.userData.wire); return; }
+  raycaster.far = 9;
+  const targets = [];
+  for (const w of connections){ targets.push(w.tube, w.plugA, w.plugB); }
+  const hits = raycaster.intersectObjects(targets, true);
+  for (const h of hits){
+    let o = h.object;
+    while (o && !o.userData.wire) o = o.parent;
+    if (o && o.userData.wire){ removeWire(o.userData.wire); return; }
+  }
   const target = hoverObj || lookedAtPlaced();
   if (target){
     const mine = connections.filter(w=>w.aObj === target || w.bObj === target);
     if (mine.length){ removeWire(mine[mine.length-1]); return; }
   }
-  showToast(connections.length ? 'Aim at a wire or its device, then press X to remove it.' : 'No wires yet. Press C to select a wire and connect two devices.');
+  showToast(connections.length ? 'Aim at a wire head or its device, then press X to remove it.' : 'No wires yet. Press C to pick up a wire head and connect two devices.');
 }
 function wireTransferOnPlace(placed){
   if (pickedUp){
-    // same device, new object: keep its ports and move its wires across
     placed.userData.ports = pickedUp.obj.userData.ports || null;
     placed.userData.label = pickedUp.obj.userData.label || null;
     for (const w of connections){
@@ -1371,7 +1627,7 @@ function wireTransferOnPlace(placed){
   refreshWireView();
 }
 function renderWirePicker(){
-  wirePickerEl.innerHTML = '<h3>Select a wire</h3><p>Press a number key or click. Then aim at two devices and choose their ports. Shift+click a cable in the Asset Library to place the full cable for display instead.</p>';
+  wirePickerEl.innerHTML = '<h3>Pick up a wire</h3><p>Press a number key or click. The wire head will appear in your hand — aim at a device port and press E / Click to plug it in. Shift+click a cable in the Asset Library to place the full cable for display instead.</p>';
   WIRE_ORDER.forEach((id, i)=>{
     const dev = DEVICES.find(d=>d.id === id);
     const btn = document.createElement('button');
@@ -1390,7 +1646,7 @@ function renderConnList(){
   connPanelEl.innerHTML = '<h3>Connections (' + connections.length + ')</h3><p>Click a row to highlight the wire in the hall. Press L or Esc to close.</p>';
   if (!connections.length){
     const p = document.createElement('p');
-    p.textContent = 'No wires connected yet. Press C, select a wire, then connect two devices.';
+    p.textContent = 'No wires connected yet. Press C, pick up a wire head, then plug it into two devices.';
     connPanelEl.appendChild(p);
     return;
   }
@@ -1414,6 +1670,12 @@ function toggleConnPanel(force){
   if (open){ renderConnList(); if (document.pointerLockElement) document.exitPointerLock(); }
   connPanelEl.classList.toggle('show', open);
 }
+function cancelCarrying(){
+  if (plugAnim) return true;
+  if (firstPick){ cancelHalf(false); spawnHeldHead(); updateWireBar(); buildMarkers(); }
+  else { exitConnect(); showToast('Wire put back. Press C any time to pick up a wire head, L to see all connections.'); }
+  return true;
+}
 function handleWireKey(e){
   if (libraryOpen) return false;
   const digit = e.code.match(/^Digit([0-9])$/);
@@ -1434,49 +1696,36 @@ function handleWireKey(e){
   if (e.repeat) return false;
   if (e.code === 'KeyC'){
     if (ghost){ showToast('Place or cancel this device first (E / Esc), then press C to connect wires.'); return true; }
+    if (plugAnim) return true;
     renderWirePicker();
     wirePickerEl.classList.add('show');
     return true;
   }
   if (e.code === 'KeyV'){
-    wireView = wireView === 'light' ? 'full' : 'light';
-    document.getElementById('wireViewBtn').textContent = 'Wire view: ' + (wireView === 'light' ? 'Light' : 'Full') + ' (V)';
-    refreshWireView();
-    showToast(wireView === 'light'
-      ? 'Wire view: Light — plugs at the ports with a light middle, so the setup stays clean.'
-      : 'Wire view: Full — the whole cable is visible, good for teaching.');
+    setWireView(wireView === 'visible' ? 'invisible' : 'visible');
+    updateWireBar();
     return true;
   }
   if (e.code === 'KeyL'){ toggleConnPanel(); return true; }
   if (e.code === 'KeyX' && !ghost){ removeAimedWire(); return true; }
   if (connectMode){
-    if (e.code === 'Escape'){
-      if (firstPick){ firstPick = null; updateWireBar(); showToast('First end cancelled. Aim at a device to start again, or Esc to finish connecting.'); }
-      else { exitConnect(); showToast('Connect mode finished. Press C any time to connect more wires, L to see all connections.'); }
-      return true;
-    }
-    if (e.code === 'KeyE'){
-      if (hoverObj) quickSelectPort(hoverObj);
-      else showToast('Aim at a placed device first, then press E or a number key to choose its port.');
-      return true;
-    }
-    if ((e.code === 'Delete' || e.code === 'Backspace')){ e.preventDefault(); removeAimedWire(); return true; }
-    if (digit && hoverObj){
-      const idx = digit[1] === '0' ? 9 : Number(digit[1]) - 1;
-      const ports = initPorts(hoverObj);
-      if (ports[idx]) selectPort(hoverObj, ports[idx]);
-      return true;
-    }
+    if (e.code === 'Escape' || e.code === 'Backspace'){ e.preventDefault(); return cancelCarrying(); }
+    if (e.code === 'KeyQ'){ cyclePort(e.shiftKey ? -1 : 1); return true; }
+    if (e.code === 'KeyE'){ plugIntoAimed(); return true; }
+    if (e.code === 'Delete'){ e.preventDefault(); removeAimedWire(); return true; }
   }
   return false;
 }
 document.getElementById('wireBtn').addEventListener('click', ()=>{ renderWirePicker(); wirePickerEl.classList.add('show'); });
 document.getElementById('connBtn').addEventListener('click', ()=>toggleConnPanel());
 document.getElementById('wireViewBtn').addEventListener('click', ()=>{
-  handleWireKey({code:'KeyV', repeat:false, preventDefault(){}});
+  setWireView(wireView === 'visible' ? 'invisible' : 'visible'); updateWireBar();
+});
+canvas.addEventListener('contextmenu', (e)=>{
+  if (connectMode){ e.preventDefault(); cancelCarrying(); }
 });
 document.getElementById('wireChangeBtn').addEventListener('click', ()=>{ renderWirePicker(); wirePickerEl.classList.add('show'); });
-document.getElementById('wireExitBtn').addEventListener('click', ()=>{ exitConnect(); showToast('Connect mode finished. Press C any time to connect more wires.'); });
+document.getElementById('wireExitBtn').addEventListener('click', ()=>{ exitConnect(); showToast('Wire put back. Press C any time to pick up a wire head.'); });
 
 // test / debugging helpers (also used by the wire system check)
 async function placeDeviceAt(id, x, z, rot, y){
@@ -1493,7 +1742,15 @@ async function placeDeviceAt(id, x, z, rot, y){
   return placed;
 }
 window.__cw = {placedDevices, connections, DEVICES, startConnect, selectPort, placeDeviceAt,
-  removeWire, player, camera, scene, get connectMode(){ return connectMode; }};
+  removeWire, player, camera, scene, setWireView, exitConnect, cancelCarrying, plugIntoAimed, cyclePort,
+  get connectMode(){ return connectMode; }, get wireView(){ return wireView; },
+  get firstPick(){ return firstPick; }, get heldHead(){ return heldHead; },
+  get plugAnimating(){ return !!plugAnim; }, get hoverPort(){ return hoverPort; }};
+const waitFor = (fn, ms)=>new Promise((res, rej)=>{
+  const t0 = Date.now();
+  (function check(){ if (fn()) res(); else if (Date.now()-t0 > (ms||6000)) rej(new Error('waitFor timeout'));
+    else setTimeout(check, 60); })();
+});
 async function runWireTest(){
   try{
     const desk = await placeDeviceAt('desk', 0, 2.6, 0, 0);
@@ -1501,17 +1758,37 @@ async function runWireTest(){
     const pc = await placeDeviceAt('pc_pt', -0.45, 2.6, 0, topY);
     const sw = await placeDeviceAt('switch_pt', 0.45, 2.6, 0, topY);
     pc.userData.support = desk; sw.userData.support = desk;
+    player.pos.set(0, 0, 5.2); player.yaw = 0; player.pitch = 0.62;
+    // 1) pick wire -> head in hand; plug first end -> half + second head
     startConnect(DEVICES.find(d=>d.id === 'copper_straight'));
+    const headInHand = !!heldHead;
     selectPort(pc, initPorts(pc).find(p=>p.name === 'FastEthernet0'));
+    await waitFor(()=>firstPick && heldHead && !plugAnim);
+    const halfOk = !!firstPick && !!heldHead;
+    // 2) Esc cancels half cleanly, port free again
+    cancelCarrying();
+    const escOk = !firstPick && !initPorts(pc).find(p=>p.name === 'FastEthernet0').occupiedBy;
+    // 3) full connect PC -> Switch
+    selectPort(pc, initPorts(pc).find(p=>p.name === 'FastEthernet0'));
+    await waitFor(()=>firstPick && !plugAnim);
     selectPort(sw, initPorts(sw).find(p=>p.name === 'FastEthernet0/1'));
+    await waitFor(()=>connections.length === 1 && !plugAnim);
     const okToast = toast.textContent;
+    const visibleTube = connections[0].tube.visible;
+    // 4) V toggle invisible -> middle hidden, heads/stubs stay
+    setWireView('invisible', true);
+    const invisibleTubeHidden = !connections[0].tube.visible && !!connections[0].plugA && !!connections[0].plugB;
+    setWireView('visible', true);
+    const visibleAgain = connections[0].tube.visible;
+    // 5) wrong type blocked, no stuck state
     startConnect(DEVICES.find(d=>d.id === 'fiber_cable'));
-    selectPort(sw, initPorts(sw).find(p=>p.name === 'FastEthernet0/2'));
+    const blocked = selectPort(sw, initPorts(sw).find(p=>p.name === 'FastEthernet0/2')) === false && !plugAnim && !!heldHead;
     const blockedToast = toast.textContent;
     startConnect(DEVICES.find(d=>d.id === 'copper_straight'));
-    player.pos.set(0, 0, 5.6); player.yaw = 0; player.pitch = 0.62;
     toggleConnPanel(true);
-    window.__wireTestResult = {connections:connections.length, status:connections[0] && connections[0].status.text, okToast, blockedToast};
+    window.__wireTestResult = {headInHand, halfOk, escOk, connections:connections.length,
+      status:connections[0] && connections[0].status.text, visibleTube, invisibleTubeHidden,
+      visibleAgain, blocked, okToast, blockedToast};
     document.title = 'WIRETEST ' + JSON.stringify(window.__wireTestResult);
   }catch(err){
     document.title = 'WIRETEST ERROR ' + (err && err.message);
@@ -1643,6 +1920,7 @@ function animate(){
   bobPhase += dt * (2.2 + speed * 1.55);
   updateGhost(dt);
   updateConnectHover();
+  updateWireSystem(dt);
   updateWires();
   renderer.render(scene, camera);
 }
