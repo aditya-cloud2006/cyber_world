@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="cyberos.css" />
 <style>
 :root{--ink:#0f1b2d;--ink-2:#43536b;--line:#e3e9f4;--accent:#4f46e5;--accent-2:#0891b2;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -159,7 +160,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 </div>
 <a class="hud panel" id="backBtn" href="networking.html">&#8592; Back to Networking</a>
 <div class="hud" id="crosshair"></div>
-<div class="hud panel" id="hint"><b>Controls:</b> Click to look &middot; <b>W A S D</b> walk &middot; <b>Shift</b> run &middot; <b>Tab / B</b> Asset Library &middot; <b>E</b> pick up / place device &middot; <b>C</b> pick up a wire, then just walk close to a port to plug it in &middot; <b>V</b> wire visible / invisible &middot; <b>L</b> connections &middot; <b>Esc</b> put wire down</div>
+<div class="hud panel" id="hint"><b>Controls:</b> Click to look &middot; <b>W A S D</b> walk &middot; <b>Shift</b> run &middot; <b>Tab / B</b> Asset Library &middot; <b>E</b> pick up / place device &middot; <b>C</b> pick up a wire, then just walk close to a port to plug it in &middot; <b>V</b> wire visible / invisible &middot; <b>L</b> connections &middot; <b>Esc</b> put wire down &middot; <b>Click a PC</b> to open its desktop</div>
 <div class="hud panel" id="modes" role="group" aria-label="Open World modes">
   <button class="chip" id="assetBtn" type="button">Asset Library</button>
   <button class="chip active" id="modeFree" type="button">Free Practice</button>
@@ -168,6 +169,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
   <button class="chip" id="wireBtn" type="button">Connect Wire (C)</button>
   <button class="chip" id="connBtn" type="button">Connections (L)</button>
   <button class="chip" id="wireViewBtn" type="button">Wire: Visible (V)</button>
+  <a class="chip" id="missionBtn" href="open-world.html?mission=1" style="text-decoration:none;display:inline-flex;align-items:center">Mission 1</a>
 </div>
 <div class="hud panel" id="toast" role="status"></div>
 
@@ -881,6 +883,7 @@ function lookedAtPlaced(){
 async function pickNearest(){
   const d = lookedAtPlaced() || nearestPlaced(2.6);
   if (!d){ showToast('No device nearby. Press Tab or B to open the Asset Library.'); return; }
+  if (d.userData.missionPreset){ showToast('This lab is already set up for your mission. Connect the cable and click the PC. Open World is where you place devices yourself.'); return; }
   const dev = d.userData.device, rot = d.rotation.y;
   const children = collectChildren(d);
   const picked = {obj:d, children, pos:d.position.clone(), rot, support:d.userData.support || null};
@@ -897,6 +900,7 @@ async function pickNearest(){
 function deleteNearest(){
   const d = nearestPlaced(2.6) || placedDevices[placedDevices.length-1];
   if (!d){ showToast('No placed device to delete.'); return; }
+  if (d.userData.missionPreset){ showToast('Mission devices stay in place. Restart the mission from its panel if you need a fresh start.'); return; }
   for (const c of collectChildren(d)){ c.obj.position.y = 0; c.obj.userData.support = null; }
   removeWiresFor(d);
   scene.remove(d);
@@ -1882,6 +1886,9 @@ async function placeDeviceAt(id, x, z, rot, y){
 }
 window.__cw = {placedDevices, connections, DEVICES, startConnect, selectPort, placeDeviceAt,
   removeWire, player, camera, scene, setWireView, exitConnect, cancelCarrying, plugIntoAimed, initPorts, portWorldPos,
+  THREE, showToast, setLibrary, startPlacement, surfaceHeightAt, deviceLabel, lookedAtPlaced, nearestPlaced,
+  BASE_FOV, setExternalPause:(v)=>{ externalPause = !!v; }, get externalPause(){ return externalPause; },
+  get ghost(){ return ghost; }, get libraryOpen(){ return libraryOpen; }, get selectedWire(){ return selectedWire; },
   get connectMode(){ return connectMode; }, get wireView(){ return wireView; },
   get firstPick(){ return firstPick; }, get heldHead(){ return heldHead; },
   get plugAnimating(){ return !!plugAnim; }, get hoverPort(){ return hoverPort; }, get hoverObj(){ return hoverObj; },
@@ -2067,12 +2074,14 @@ window.addEventListener('resize', ()=>{
 });
 
 const clock = new THREE.Clock();
+let externalPause = false; // PC desktop overlay pauses the 3D hall
 const WALK_SPEED = 7.5;
 const RUN_SPEED = 14;
 function shortestAngle(a){ return Math.atan2(Math.sin(a), Math.cos(a)); }
 function animate(){
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (externalPause) return; // desktop open: save GPU, hall waits behind it
   const running = keys['ShiftLeft'] || keys['ShiftRight'];
   let fwd = 0, strafe = 0;
   if (libraryOpen){ player.vel.set(0,0,0); }
@@ -2115,5 +2124,7 @@ function animate(){
 }
 animate();
 </script>
+<script src="cyberos.js"></script>
+<script src="mission1.js"></script>
 </body>
 </html>

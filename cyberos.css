@@ -1,0 +1,428 @@
+/* CyberOS — original Windows-like desktop styling for Cyber World.
+   All classes are prefixed cos- to avoid clashing with the hall UI. */
+
+#cyberos-root, .cos-root {
+  --cos-accent: #2563eb;
+  position: fixed; inset: 0; z-index: 9000;
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  color: #0f172a; overflow: hidden;
+  opacity: 0; transform: scale(1.06);
+  transition: opacity .45s ease, transform .45s ease;
+  pointer-events: none;
+}
+#cyberos-root.cos-root-open { opacity: 1; transform: scale(1); pointer-events: auto; }
+#cyberos-root.cos-root-closing { opacity: 0; transform: scale(1.05); pointer-events: none; }
+.cos-root *, .cos-root *::before, .cos-root *::after { box-sizing: border-box; }
+.cos-root button { font-family: inherit; cursor: pointer; }
+.cos-hidden { display: none !important; }
+.cos-spacer { flex: 1; }
+.cos-sub { color: #64748b; font-size: 12.5px; }
+.cos-empty { color: #64748b; padding: 22px; text-align: center; }
+.cos-error { color: #dc2626; font-size: 13px; min-height: 18px; margin: 6px 0; }
+.cos-icon-svg { flex: none; vertical-align: middle; }
+
+/* ---------- wallpapers (original gradients) ---------- */
+.cos-desktop { position: absolute; inset: 0; bottom: 52px; overflow: hidden; }
+.cos-wp-0 { background:
+  radial-gradient(ellipse 90% 60% at 75% 15%, rgba(56,189,248,.85), transparent 60%),
+  radial-gradient(ellipse 80% 70% at 15% 85%, rgba(124,58,237,.75), transparent 60%),
+  linear-gradient(135deg, #0c2d5e 0%, #155e9e 45%, #0ea5e9 100%); }
+.cos-wp-1 { background:
+  radial-gradient(ellipse 90% 60% at 80% 10%, rgba(251,191,36,.8), transparent 55%),
+  radial-gradient(ellipse 80% 70% at 10% 90%, rgba(219,39,119,.7), transparent 60%),
+  linear-gradient(140deg, #3b1155 0%, #9d2c5f 50%, #f97316 100%); }
+.cos-wp-2 { background:
+  radial-gradient(ellipse 90% 60% at 20% 10%, rgba(45,212,191,.8), transparent 55%),
+  radial-gradient(ellipse 80% 70% at 85% 90%, rgba(37,99,235,.75), transparent 60%),
+  linear-gradient(150deg, #042f3e 0%, #0e7490 55%, #22d3ee 100%); }
+.cos-wp-3 { background:
+  radial-gradient(ellipse 90% 60% at 75% 15%, rgba(148,163,184,.55), transparent 55%),
+  linear-gradient(140deg, #0b1220 0%, #1e293b 55%, #334155 100%); }
+
+/* ---------- desktop icons ---------- */
+.cos-icons {
+  position: absolute; top: 14px; left: 14px; z-index: 1;
+  display: grid; grid-template-rows: repeat(6, auto); grid-auto-flow: column;
+  gap: 6px 14px;
+}
+.cos-desk-icon {
+  position: relative; width: 88px; padding: 9px 4px 7px;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  background: transparent; border: 1px solid transparent; border-radius: 8px; color: #fff;
+}
+.cos-desk-icon:hover { background: rgba(255,255,255,.16); }
+.cos-desk-selected { background: rgba(255,255,255,.26); border-color: rgba(255,255,255,.5); }
+.cos-desk-label {
+  font-size: 12px; line-height: 1.25; text-align: center;
+  text-shadow: 0 1px 4px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.6);
+}
+.cos-desk-badge {
+  position: absolute; top: 4px; right: 16px; min-width: 18px; height: 18px;
+  padding: 0 5px; border-radius: 9px; background: #dc2626; color: #fff;
+  font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
+
+/* ---------- windows ---------- */
+.cos-windows { position: absolute; inset: 0; }
+.cos-window {
+  position: absolute; display: flex; flex-direction: column;
+  min-width: 380px; min-height: 260px; max-width: calc(100vw - 16px);
+  max-height: calc(100vh - 68px);
+  background: #f8fafc; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 18px 55px rgba(2,6,23,.5), 0 2px 10px rgba(2,6,23,.35);
+  border: 1px solid rgba(15,23,42,.18);
+}
+.cos-window.cos-win-max {
+  left: 0 !important; top: 0 !important;
+  width: 100% !important; height: 100% !important;
+  max-width: none; max-height: none; border-radius: 0;
+}
+.cos-titlebar {
+  display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 0 0 12px;
+  background: rgba(241,245,249,.96); border-bottom: 1px solid #e2e8f0;
+  user-select: none; flex: none;
+}
+.cos-win-active .cos-titlebar { background: #fff; }
+.cos-title-text { flex: 1; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cos-win-buttons { display: flex; height: 100%; }
+.cos-win-btn {
+  width: 46px; height: 100%; border: 0; background: transparent;
+  font-size: 13px; color: #334155;
+}
+.cos-win-btn:hover { background: #e2e8f0; }
+.cos-win-close:hover { background: #e81123; color: #fff; }
+.cos-win-body { flex: 1; overflow: auto; position: relative; background: #f8fafc; }
+.cos-resize {
+  position: absolute; right: 0; bottom: 0; width: 18px; height: 18px;
+  cursor: nwse-resize; z-index: 5;
+}
+.cos-page { padding: 20px 24px; }
+.cos-page h2 { margin: 0 0 14px; font-size: 24px; font-weight: 650; }
+.cos-page h3 { margin: 22px 0 10px; font-size: 15px; font-weight: 650; }
+.cos-back {
+  border: 0; background: transparent; color: var(--cos-accent);
+  font-size: 14px; padding: 0 0 10px;
+}
+
+/* ---------- common controls ---------- */
+.cos-btn {
+  border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+  border-radius: 6px; padding: 7px 16px; font-size: 13.5px;
+}
+.cos-btn:hover { background: #f1f5f9; }
+.cos-btn:disabled { opacity: .55; cursor: default; }
+.cos-btn-primary { background: var(--cos-accent); border-color: var(--cos-accent); color: #fff; }
+.cos-btn-primary:hover { filter: brightness(1.1); background: var(--cos-accent); }
+.cos-input, .cos-address, .cos-search, .cos-start-search, .cos-task-search-input {
+  border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;
+  padding: 7px 10px; font-size: 13.5px; color: #0f172a; outline: none;
+  font-family: inherit;
+}
+.cos-input:focus, .cos-address:focus, .cos-search:focus { border-color: var(--cos-accent); box-shadow: 0 0 0 2px rgba(37,99,235,.18); }
+.cos-field { display: flex; align-items: center; gap: 14px; margin: 9px 0; font-size: 13.5px; }
+.cos-field span { width: 150px; flex: none; }
+.cos-field .cos-input { width: 230px; }
+.cos-toolbar {
+  display: flex; align-items: center; gap: 8px; padding: 9px 12px;
+  background: #fff; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;
+}
+.cos-toolbar-2 { background: #f8fafc; padding: 6px 12px; }
+.cos-tool {
+  border: 1px solid transparent; background: transparent; border-radius: 6px;
+  padding: 6px 10px; font-size: 13px; color: #1e293b;
+}
+.cos-tool:hover { background: #e8eef7; border-color: #dbe4f0; }
+.cos-address { flex: 1; min-width: 180px; }
+.cos-search { width: 190px; }
+.cos-badge {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 650;
+}
+.cos-badge-ok { background: #dcfce7; color: #166534; }
+.cos-badge-off { background: #e2e8f0; color: #64748b; }
+.cos-badge-warn { background: #fef3c7; color: #92400e; }
+.cos-bar { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+.cos-bar-fill { height: 100%; background: var(--cos-accent); border-radius: 999px; transition: width .25s ease; }
+.cos-card {
+  display: flex; align-items: center; gap: 16px; background: #fff;
+  border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; margin: 12px 0;
+}
+.cos-card-title { font-size: 16px; font-weight: 650; }
+.cos-card-ok { border-color: #bbf7d0; background: #f0fdf4; }
+.cos-card-warn { border-color: #fde68a; background: #fffbeb; }
+.cos-avatar {
+  width: 38px; height: 38px; border-radius: 50%; flex: none;
+  background: linear-gradient(135deg, var(--cos-accent), #0ea5e9);
+  color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center;
+}
+.cos-avatar-lg { width: 84px; height: 84px; font-size: 36px; margin: 0 auto; }
+.cos-props { border-collapse: collapse; font-size: 13.5px; }
+.cos-props td { padding: 5px 18px 5px 0; vertical-align: top; }
+.cos-props td:first-child { color: #64748b; white-space: nowrap; }
+.cos-table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; }
+.cos-table th {
+  text-align: left; padding: 9px 12px; color: #64748b; font-weight: 600;
+  border-bottom: 1px solid #e2e8f0; background: #f8fafc;
+}
+.cos-table td { padding: 8px 12px; border-bottom: 1px solid #eef2f7; }
+.cos-toggle {
+  width: 46px; height: 24px; border-radius: 999px; border: 1px solid #cbd5e1;
+  background: #e2e8f0; position: relative; flex: none; padding: 0;
+}
+.cos-toggle span {
+  position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  transition: left .18s ease;
+}
+.cos-toggle-on { background: var(--cos-accent); border-color: var(--cos-accent); }
+.cos-toggle-on span { left: 24px; }
+.cos-setting-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 11px 2px; border-bottom: 1px solid #eef2f7; font-size: 14px;
+}
+.cos-setting-row input[type="range"] { width: 200px; accent-color: var(--cos-accent); }
+
+/* ---------- explorer ---------- */
+.cos-explorer { display: flex; flex-direction: column; height: 100%; }
+.cos-explorer-main { flex: 1; display: flex; min-height: 0; }
+.cos-sidebar {
+  width: 196px; flex: none; padding: 12px 8px; overflow-y: auto;
+  background: rgba(241,245,249,.85); border-right: 1px solid #e2e8f0;
+}
+.cos-side-item {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; border: 0; border-radius: 6px; background: transparent;
+  font-size: 13.5px; color: #1e293b; text-align: left;
+}
+.cos-side-item:hover { background: #e8eef7; }
+.cos-side-active { background: #dbeafe; font-weight: 600; }
+.cos-file-area { flex: 1; overflow: auto; padding: 14px; background: #fff; outline: none; }
+.cos-file-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px;
+}
+.cos-file-item {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  padding: 14px 6px 10px; border: 1px solid transparent; border-radius: 8px;
+  background: transparent; font-size: 12.5px; color: #1e293b; word-break: break-word;
+}
+.cos-file-item:hover { background: #eff6ff; }
+.cos-file-selected { background: #dbeafe !important; border-color: #93c5fd; }
+.cos-file-row { cursor: pointer; }
+.cos-file-row:hover td { background: #eff6ff; }
+.cos-statusbar {
+  padding: 6px 14px; font-size: 12.5px; color: #64748b;
+  border-top: 1px solid #e2e8f0; background: #f8fafc; flex: none;
+}
+.cos-net-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px;
+}
+.cos-net-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 18px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+  text-align: center;
+}
+.cos-net-name { font-weight: 700; font-size: 14.5px; margin-top: 6px; }
+.cos-net-sub { color: #64748b; font-size: 12.5px; }
+.cos-link-card { cursor: pointer; font-family: inherit; }
+.cos-link-card:hover { border-color: var(--cos-accent); }
+
+/* ---------- this pc / drives ---------- */
+.cos-drive {
+  display: flex; gap: 18px; align-items: center; background: #fff;
+  border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; margin: 10px 0;
+}
+.cos-drive-info { flex: 1; }
+.cos-drive-info .cos-bar { max-width: 380px; }
+
+/* ---------- settings ---------- */
+.cos-settings { display: flex; height: 100%; }
+.cos-settings-nav { width: 232px; background: rgba(241,245,249,.92); }
+.cos-settings-user { display: flex; gap: 12px; align-items: center; padding: 8px 10px 18px; font-weight: 650; }
+.cos-settings-page { flex: 1; overflow-y: auto; }
+.cos-wp-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.cos-wp-thumb {
+  width: 148px; height: 92px; border-radius: 10px; border: 3px solid transparent;
+  position: relative; padding: 0;
+}
+.cos-wp-thumb span {
+  position: absolute; left: 10px; bottom: 8px; color: #fff; font-size: 12.5px;
+  font-weight: 650; text-shadow: 0 1px 4px rgba(0,0,0,.7);
+}
+.cos-wp-selected { border-color: var(--cos-accent); }
+.cos-accent-row { display: flex; gap: 10px; }
+.cos-accent { width: 38px; height: 38px; border-radius: 50%; border: 3px solid transparent; }
+.cos-accent-selected { border-color: #0f172a; }
+
+/* ---------- security ---------- */
+.cos-sec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.cos-sec-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+  padding: 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
+  text-align: left; font-family: inherit;
+}
+.cos-sec-card:hover { border-color: #86efac; box-shadow: 0 6px 20px rgba(22,163,74,.12); }
+.cos-sec-title { font-size: 15.5px; font-weight: 650; color: #0f172a; }
+
+/* ---------- notepad / browser / calculator ---------- */
+.cos-notepad { display: flex; flex-direction: column; height: 100%; }
+.cos-notepad-text {
+  flex: 1; border: 0; outline: none; resize: none; padding: 16px 20px;
+  font-family: Consolas, "Cascadia Mono", monospace; font-size: 14px; line-height: 1.55;
+  background: #fff; color: #0f172a;
+}
+.cos-browser { display: flex; flex-direction: column; height: 100%; }
+.cos-browser-page { flex: 1; overflow-y: auto; background: #fff; }
+.cos-calc { padding: 18px; max-width: 340px; margin: 0 auto; }
+.cos-calc-display {
+  background: #0f172a; color: #a7f3d0; border-radius: 10px; padding: 18px;
+  font-size: 28px; text-align: right; min-height: 70px; word-break: break-all;
+  font-family: Consolas, monospace;
+}
+.cos-calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.cos-calc-btn {
+  padding: 16px 0; font-size: 17px; border: 1px solid #e2e8f0;
+  background: #fff; border-radius: 8px;
+}
+.cos-calc-btn:hover { background: #eff6ff; }
+
+/* ---------- terminals ---------- */
+.cos-term {
+  display: flex; flex-direction: column; height: 100%; padding: 12px 14px;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+  font-size: 13.5px; line-height: 1.5;
+}
+.cos-term-ps { background: #012456; color: #f2f2f2; }
+.cos-term-cmd { background: #0c0c0c; color: #cccccc; }
+.cos-term-out { flex: 1; overflow-y: auto; }
+.cos-term-text { white-space: pre-wrap; word-break: break-word; }
+.cos-term-line { display: flex; align-items: center; gap: 6px; flex: none; padding-top: 4px; }
+.cos-term-prompt { white-space: nowrap; }
+.cos-term-input {
+  flex: 1; background: transparent; border: 0; outline: none; color: inherit;
+  font: inherit; caret-color: #fff; padding: 0;
+}
+
+/* ---------- taskbar ---------- */
+.cos-taskbar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 52px; z-index: 50;
+  display: flex; align-items: center; gap: 8px; padding: 0 12px;
+  background: rgba(226,232,240,.82); backdrop-filter: blur(18px) saturate(1.4);
+  border-top: 1px solid rgba(148,163,184,.45);
+}
+.cos-start-btn {
+  border: 0; background: transparent; border-radius: 8px; padding: 6px 9px;
+  display: flex; align-items: center;
+}
+.cos-start-btn:hover { background: rgba(255,255,255,.75); }
+.cos-task-search {
+  display: flex; align-items: center; gap: 7px; background: rgba(255,255,255,.9);
+  border: 1px solid #cbd5e1; border-radius: 999px; padding: 0 12px; height: 34px;
+  color: #64748b;
+}
+.cos-task-search-input { border: 0; background: transparent; padding: 0; width: 130px; }
+.cos-task-search-input:focus { box-shadow: none; }
+.cos-task-pinned { display: flex; gap: 2px; }
+.cos-task-pin {
+  border: 0; background: transparent; border-radius: 8px; padding: 7px 9px;
+  display: flex; align-items: center;
+}
+.cos-task-pin:hover { background: rgba(255,255,255,.8); }
+.cos-task-apps { display: flex; gap: 4px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.cos-task-btn {
+  display: flex; align-items: center; gap: 8px; border: 0; border-radius: 8px;
+  background: rgba(255,255,255,.55); padding: 6px 12px; font-size: 12.5px;
+  color: #1e293b; white-space: nowrap; border-bottom: 3px solid #94a3b8;
+}
+.cos-task-btn:hover { background: rgba(255,255,255,.9); }
+.cos-task-active { border-bottom-color: var(--cos-accent); background: #fff; font-weight: 600; }
+.cos-tray { display: flex; align-items: center; gap: 13px; margin-left: auto; flex: none; }
+.cos-tray-network { cursor: pointer; display: flex; }
+.cos-tray-off { opacity: .35; filter: grayscale(1); }
+.cos-tray-icon { font-size: 15px; }
+.cos-clock { font-size: 11.5px; line-height: 1.3; text-align: center; color: #1e293b; min-width: 66px; }
+
+/* ---------- start menu / context menu ---------- */
+.cos-start {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 62px; z-index: 60;
+  width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 90px); overflow-y: auto;
+  background: rgba(248,250,252,.92); backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid rgba(148,163,184,.5); border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(2,6,23,.45); padding: 22px 26px 0;
+  animation: cos-rise .22s ease;
+}
+@keyframes cos-rise { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.cos-start-search { width: 100%; border-radius: 999px; padding: 9px 16px; }
+.cos-start-heading { font-weight: 700; font-size: 13.5px; margin: 18px 2px 10px; }
+.cos-start-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.cos-start-app {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 16px 6px 12px; border: 0; border-radius: 10px; background: transparent;
+  font-size: 12.5px; color: #1e293b;
+}
+.cos-start-app:hover { background: rgba(219,234,254,.8); }
+.cos-start-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 20px -26px 0; padding: 14px 26px;
+  background: rgba(226,232,240,.65); border-top: 1px solid rgba(148,163,184,.4);
+  flex-wrap: wrap;
+}
+.cos-start-user { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+.cos-power { display: flex; gap: 8px; }
+.cos-context {
+  position: absolute; z-index: 70; min-width: 224px; padding: 6px;
+  background: rgba(248,250,252,.96); backdrop-filter: blur(18px);
+  border: 1px solid rgba(148,163,184,.5); border-radius: 10px;
+  box-shadow: 0 16px 44px rgba(2,6,23,.4);
+}
+.cos-context-item {
+  display: block; width: 100%; text-align: left; border: 0; background: transparent;
+  padding: 9px 12px; border-radius: 6px; font-size: 13.5px; color: #1e293b;
+}
+.cos-context-item:hover { background: #dbeafe; }
+
+/* ---------- boot / modal / toast ---------- */
+.cos-boot {
+  position: absolute; inset: 0; z-index: 80;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(14,165,233,.5), transparent 60%),
+    linear-gradient(150deg, #071a38, #0c2d5e 60%, #155e9e);
+  color: #fff; transition: opacity .25s ease;
+}
+.cos-boot-done { opacity: 0; pointer-events: none; }
+.cos-boot-name { font-size: 34px; font-weight: 300; letter-spacing: .14em; }
+.cos-boot-user { text-align: center; font-size: 19px; margin-top: 14px; }
+.cos-boot-user .cos-sub { color: #bae6fd; }
+.cos-signin { margin-top: 6px; padding: 9px 34px; border-radius: 999px; font-size: 14.5px; }
+.cos-spinner {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 3px solid rgba(186,230,253,.3); border-top-color: #e0f2fe;
+  animation: cos-spin .8s linear infinite;
+}
+@keyframes cos-spin { to { transform: rotate(360deg); } }
+.cos-modal-overlay {
+  position: absolute; inset: 0; z-index: 90;
+  background: rgba(2,6,23,.45); display: flex; align-items: center; justify-content: center;
+}
+.cos-modal {
+  width: min(440px, calc(100vw - 32px)); background: #fff; border-radius: 12px;
+  padding: 22px 24px; box-shadow: 0 24px 60px rgba(2,6,23,.5);
+}
+.cos-modal-title { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
+.cos-modal-msg { font-size: 14px; margin-bottom: 12px; }
+.cos-modal-buttons { display: flex; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+.cos-toast {
+  position: absolute; right: 18px; bottom: 66px; z-index: 95; max-width: 360px;
+  background: rgba(15,23,42,.94); color: #f8fafc; border-radius: 10px;
+  padding: 13px 17px; font-size: 13.5px; box-shadow: 0 14px 40px rgba(2,6,23,.5);
+  animation: cos-toast-in .25s ease;
+}
+@keyframes cos-toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 760px) {
+  .cos-task-search { display: none; }
+  .cos-task-btn span { display: none; }
+  .cos-sidebar { width: 148px; }
+  .cos-settings-nav { width: 168px; }
+  .cos-window { min-width: 300px; }
+  .cos-icons { grid-template-rows: repeat(5, auto); }
+}
