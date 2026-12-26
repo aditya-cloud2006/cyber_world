@@ -127,6 +127,10 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 #portLabel{left:50%;top:56%;transform:translateX(-50%);padding:8px 14px;font-size:13px;font-weight:800;display:none;z-index:16;pointer-events:none;text-align:center;white-space:nowrap}
 #portLabel.show{display:block}
 #portLabel.bad{border-color:#fecdd3;color:#be123c}
+#portLabel{transition:transform .25s ease,font-size .25s ease,padding .25s ease}
+#portLabel.zoomed{transform:translateX(-50%) scale(1.22);font-size:15px;padding:11px 18px;border-color:#a5b4fc;box-shadow:0 14px 34px rgba(79,70,229,.22)}
+#portLabel.zoomed.bad{border-color:#fda4af}
+#zoomVignette{position:fixed;inset:0;pointer-events:none;z-index:14;opacity:0;box-shadow:inset 0 0 140px 34px rgba(49,46,129,.20)}
 #connPanel{right:16px;top:84px;width:min(380px,calc(100vw - 32px));padding:16px;display:none;z-index:24;max-height:76vh;overflow:auto}
 #connPanel.show{display:block}
 #connPanel h3{font-size:17px;font-weight:800;margin-bottom:4px}
@@ -188,6 +192,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 <div class="hud panel" id="wireBar" role="status"><span id="wireChip"></span><span id="wireBarText">Wire</span><button id="wireChangeBtn" type="button">Change wire (C)</button><button id="wireExitBtn" type="button">Done (Esc)</button></div>
 <div class="hud panel" id="wirePicker" role="dialog" aria-label="Select a wire"></div>
 <div class="hud panel" id="portLabel" role="status"></div>
+<div id="zoomVignette" aria-hidden="true"></div>
 <div class="hud panel" id="connPanel" role="dialog" aria-label="Connections list"></div>
 <div class="hud" id="joystick" aria-hidden="true"><div id="stick"></div></div>
 
@@ -972,6 +977,57 @@ let hoverPort = null, plugAnim = null, heldShake = 0, wireTime = 0;
 // manual approach state: how close / well aimed the held head is to a port
 let aimDist = 99, aimAngle = 99, approachK = 0, dwell = 0, dwellKey = '', badToastKey = '';
 let wireView = 'visible', highlightedWire = null, wireSeq = 0;
+// Smooth connection zoom: FOV narrows as the head approaches a port so the
+// port and plug are clear, holds briefly on plug-in, then eases back out.
+// Automatic only — no extra clicks or keys. Player position never moves.
+const BASE_FOV = camera.fov;          // 68
+const ZOOM_FOV = 40;                  // thoda zoom, capped to avoid nausea
+let zoomFov = BASE_FOV, zoomTargetFov = BASE_FOV;
+let zoomHold = 0, zoomRelease = 0, zoomFocusLabel = '', zoomSuppressKey = '';
+let prevYaw = null, prevPitch = null;
+const zoomVignetteEl = document.getElementById('zoomVignette');
+function zoomAmount(){ return Math.max(0, Math.min(1, (BASE_FOV - zoomFov) / (BASE_FOV - ZOOM_FOV))); }
+function updateZoom(dt){
+  // sharp turn or running releases the zoom faster
+  let turnRate = 0;
+  if (prevYaw !== null && dt > 0)
+    turnRate = Math.hypot(Math.atan2(Math.sin(player.yaw-prevYaw), Math.cos(player.yaw-prevYaw)),
+                          player.pitch-prevPitch) / dt;
+  prevYaw = player.yaw; prevPitch = player.pitch;
+  const speed = Math.hypot(player.vel.x, player.vel.z);
+  const fastRelease = turnRate > 2.2 || speed > 9;
+  if (zoomHold > 0 && fastRelease) zoomHold = 0; // user moved on: let go
+  let target = BASE_FOV;
+  if (zoomHold > 0){
+    zoomHold -= dt;
+    target = ZOOM_FOV;
+    if (zoomHold <= 0) zoomRelease = 0.65; // then ease back over ~0.6s
+  } else if (zoomRelease > 0){
+    zoomRelease -= dt;
+    target = BASE_FOV;
+  } else if (connectMode && (plugAnim || approachK > 0.03)){
+    const key = hoverObj && hoverPort ? deviceLabel(hoverObj) + '|' + hoverPort.name : '';
+    if (key && key === zoomSuppressKey){
+      target = BASE_FOV; // just plugged here: stay zoomed out until aim moves on
+    } else {
+      if (zoomSuppressKey && key !== zoomSuppressKey) zoomSuppressKey = '';
+      const raw = plugAnim ? 1 : Math.max(0, Math.min(1, (approachK - 0.12) / 0.88));
+      const eased = raw * raw * (3 - 2 * raw); // smoothstep
+      target = BASE_FOV - (BASE_FOV - ZOOM_FOV) * eased;
+    }
+  }
+  zoomTargetFov = target;
+  const rate = target < zoomFov ? 5 : (fastRelease ? 11 : 4.2);
+  zoomFov += (target - zoomFov) * (1 - Math.exp(-rate * dt));
+  if (Math.abs(target - zoomFov) < 0.02) zoomFov = target;
+  if (Math.abs(camera.fov - zoomFov) > 0.01){
+    camera.fov = zoomFov;
+    camera.updateProjectionMatrix();
+  }
+  const amt = zoomAmount();
+  zoomVignetteEl.style.opacity = (amt * 0.55).toFixed(3);
+  portLabelEl.classList.toggle('zoomed', amt > 0.35 || zoomHold > 0);
+}
 const connections = [];
 scene.add(camera); // held wire head rides on the camera
 const linkGeo = new THREE.SphereGeometry(0.014, 10, 8);
@@ -1327,6 +1383,7 @@ function cancelHalf(silent){
   if (!silent) showToast('Half connection removed. The first port is free again.');
 }
 function startConnect(dev){
+  zoomHold = 0; zoomRelease = 0; zoomFocusLabel = ''; zoomSuppressKey = '';
   if (ghost) cancelPlacement(false);
   cancelHalf(true);
   setLibrary(false);
@@ -1339,6 +1396,7 @@ function startConnect(dev){
   showToast('You are holding the ' + dev.name + ' head. Just look at a glowing port and walk close — it plugs in by itself. No clicking.');
 }
 function exitConnect(){
+  zoomHold = 0; zoomRelease = 0.4; zoomFocusLabel = ''; zoomSuppressKey = '';
   cancelHalf(true);
   connectMode = false; hoverObj = null; hoverPort = null; approachK = 0; dwell = 0; dwellKey = '';
   clearHeldHead();
@@ -1365,7 +1423,9 @@ function updateWireBar(){
   if (wireBarText.textContent !== bar) wireBarText.textContent = bar;
   wireBarEl.classList.add('show');
   let label = '', bad = false;
-  if (hoverObj && hoverPort){
+  if (zoomHold > 0 && zoomFocusLabel){
+    label = zoomFocusLabel;
+  } else if (hoverObj && hoverPort){
     const problem = portProblem(hoverObj, hoverPort);
     bad = !!problem;
     label = deviceLabel(hoverObj) + ' · ' + hoverPort.name + ' — ' + (problem
@@ -1465,6 +1525,10 @@ function selectPort(obj, port){
 function finishPlug(){
   const a = plugAnim; plugAnim = null;
   orientHeadAtPort(a.head, a.obj, a.port);
+  // brief zoom hold so the plugged port is clear, then ease back out
+  zoomHold = 0.45; zoomRelease = 0;
+  zoomFocusLabel = deviceLabel(a.obj) + ' · ' + a.port.name + ' — plugged in';
+  zoomSuppressKey = deviceLabel(a.obj) + '|' + a.port.name;
   showFlash(portWorldPos(a.obj, a.port, new THREE.Vector3()), a.out, true);
   if (!a.second){
     firstPick = {obj:a.obj, port:a.port, head:a.head};
@@ -1557,6 +1621,7 @@ function updateConnectHover(){
 }
 function updateWireSystem(dt){
   wireTime += dt;
+  updateZoom(dt);
   // MANUAL PLUG: walk + look only. Aiming at a port and walking close
   // pushes the held head toward that port; close + centred for a moment
   // and it slides in by itself. Look away / step back: head comes back.
@@ -1612,11 +1677,12 @@ function updateWireSystem(dt){
       const k = approachK * approachK * (3 - 2 * approachK); // smoothstep
       heldHead.position.copy(heldPos).lerp(localPos, k);
       heldHead.quaternion.copy(heldQuat).slerp(localQuat, k);
-      heldHead.scale.setScalar(1.55 - 0.5 * k);
+      const handComp = Math.tan(zoomFov*Math.PI/360) / Math.tan(BASE_FOV*Math.PI/360);
+      heldHead.scale.setScalar((1.55 - 0.5 * k) * (handComp * (1 - k) + k));
     } else {
       heldHead.position.copy(heldPos);
       heldHead.quaternion.copy(heldQuat);
-      heldHead.scale.setScalar(1.55);
+      heldHead.scale.setScalar(1.55 * Math.tan(zoomFov*Math.PI/360) / Math.tan(BASE_FOV*Math.PI/360));
     }
   }
   if (heldShake > 0) heldShake = Math.max(0, heldShake - dt*2.2);
@@ -1819,7 +1885,8 @@ window.__cw = {placedDevices, connections, DEVICES, startConnect, selectPort, pl
   get connectMode(){ return connectMode; }, get wireView(){ return wireView; },
   get firstPick(){ return firstPick; }, get heldHead(){ return heldHead; },
   get plugAnimating(){ return !!plugAnim; }, get hoverPort(){ return hoverPort; }, get hoverObj(){ return hoverObj; },
-  get approach(){ return {k:approachK, dwell, dist:aimDist, angle:aimAngle}; }};
+  get approach(){ return {k:approachK, dwell, dist:aimDist, angle:aimAngle}; },
+  get zoom(){ return {fov:camera.fov, base:BASE_FOV, target:zoomTargetFov, hold:zoomHold, amount:zoomAmount()}; }};
 const waitFor = (fn, ms)=>new Promise((res, rej)=>{
   const t0 = Date.now();
   (function check(){ if (fn()) res(); else if (Date.now()-t0 > (ms||6000)) rej(new Error('waitFor timeout'));
@@ -1852,6 +1919,7 @@ async function runWireTest(){
     const swPort = initPorts(sw).find(p=>p.name === 'FastEthernet0/1');
     startConnect(DEVICES.find(d=>d.id === 'copper_straight'));
     const headInHand = !!heldHead;
+    const zoomBase = BASE_FOV, zoomFarFov = camera.fov;
     // 1) FAR + aimed: no plug (distance gate)
     standNear(pc, pcPort, 3.2);
     await sleep(700);
@@ -1861,13 +1929,28 @@ async function runWireTest(){
     player.yaw += 1.2;
     await sleep(600);
     const lookAwayNoPlug = !firstPick && approachK < 0.15;
-    // 3) CLOSE + look at the port: auto-plug, second head in hand
+    standNear(pc, pcPort, 1.9);
+    await sleep(600);
+    const zoomApproachFarFov = camera.fov; // zoomed in, not yet plugged
+    player.yaw += 1.2;
+    await sleep(800);
+    const zoomLookAwayFov = camera.fov; // zoom must have released
+    // 3) CLOSE + look at the port: zoom in during approach, auto-plug, hold
     standNear(pc, pcPort, 1.15);
+    await sleep(150);
+    const zoomApproachFov = camera.fov;
     await waitFor(()=>firstPick && heldHead && !plugAnim);
+    const zoomPlugHoldFov = camera.fov;
     const halfOk = firstPick.port === pcPort && !!heldHead;
+    // hold ends, then FOV eases back to base while still standing there
+    await sleep(1600);
+    const zoomReleasedFov = camera.fov;
     // 4) walk to second device, look at its port: auto-plug, connected
     standNear(sw, swPort, 1.15);
     await waitFor(()=>connections.length === 1 && !plugAnim);
+    const zoomSecondHoldFov = camera.fov;
+    await sleep(1600);
+    const zoomSecondReleasedFov = camera.fov;
     const connectedOk = connections[0].aPort === pcPort && connections[0].bPort === swPort;
     const freshHeadReady = !!heldHead && connectMode;
     const okToast = toast.textContent;
@@ -1885,7 +1968,13 @@ async function runWireTest(){
     const blockedToast = toast.textContent;
     startConnect(DEVICES.find(d=>d.id === 'copper_straight'));
     toggleConnPanel(true);
+    const zoomOk = zoomFarFov > zoomBase - 1 && zoomApproachFov < zoomBase - 6 &&
+      zoomPlugHoldFov < 47 && zoomReleasedFov > zoomBase - 1.5 &&
+      zoomSecondHoldFov < 47 && zoomSecondReleasedFov > zoomBase - 1.5 &&
+      zoomApproachFarFov < zoomBase - 4 && zoomLookAwayFov > zoomBase - 2;
     window.__wireTestResult = {headInHand, farNoPlug, lookAwayNoPlug, halfOk, connectedOk,
+      zoomBase, zoomFarFov, zoomApproachFov, zoomPlugHoldFov, zoomReleasedFov,
+      zoomSecondHoldFov, zoomSecondReleasedFov, zoomApproachFarFov, zoomLookAwayFov, zoomOk,
       freshHeadReady, connections:connections.length,
       status:connections[0] && connections[0].status.text, visibleTube, invisibleTubeHidden,
       visibleAgain, blocked, okToast, blockedToast};
