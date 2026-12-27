@@ -3,15 +3,78 @@
 
 #cyberos-root, .cos-root {
   --cos-accent: #2563eb;
+  /* Monitor width: ~82% of the viewport, capped, and short enough that the
+     16:9 screen + bezel + stand still fit the viewport height. */
+  --cos-monitor-w: min(82vw, 1560px, calc((100dvh - 118px) * 1.7778));
   position: fixed; inset: 0; z-index: 9000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 16px;
+  /* The hall stays visible around the monitor, slightly darkened/blurred. */
+  background: rgba(8, 15, 30, .38);
+  backdrop-filter: blur(3px) brightness(.82);
+  -webkit-backdrop-filter: blur(3px) brightness(.82);
   font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   color: #0f172a; overflow: hidden;
-  opacity: 0; transform: scale(1.06);
-  transition: opacity .45s ease, transform .45s ease;
+  opacity: 0;
+  transition: opacity .45s ease;
   pointer-events: none;
 }
-#cyberos-root.cos-root-open { opacity: 1; transform: scale(1); pointer-events: auto; }
-#cyberos-root.cos-root-closing { opacity: 0; transform: scale(1.05); pointer-events: none; }
+#cyberos-root.cos-root-open { opacity: 1; pointer-events: auto; }
+#cyberos-root.cos-root-closing { opacity: 0; pointer-events: none; }
+
+/* ---------- monitor frame (desktop lives inside this, not full-screen) ---------- */
+.cos-monitor {
+  width: var(--cos-monitor-w); flex: none;
+  background: linear-gradient(180deg, #161d29, #0b0f16 70%);
+  border: 1px solid #2b3648; border-radius: 18px;
+  padding: 14px 14px 0;
+  box-shadow: 0 34px 90px rgba(2, 6, 23, .55), 0 8px 28px rgba(2, 6, 23, .45),
+    inset 0 1px 0 rgba(148, 163, 184, .35);
+  transform: scale(.86) translateY(16px);
+  transition: transform .5s cubic-bezier(.22, .9, .28, 1);
+}
+#cyberos-root.cos-root-open .cos-monitor { transform: scale(1) translateY(0); }
+#cyberos-root.cos-root-closing .cos-monitor { transform: scale(.92) translateY(10px); }
+.cos-screen {
+  position: relative; width: 100%; aspect-ratio: 16 / 9;
+  overflow: hidden; border-radius: 6px; background: #000;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .8);
+}
+.cos-bezel-bar {
+  position: relative; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+}
+.cos-bezel-brand {
+  font-size: 11px; font-weight: 600; letter-spacing: .24em;
+  text-transform: uppercase; color: #8fa1b8; user-select: none;
+}
+.cos-power-led {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #4ade80; box-shadow: 0 0 8px rgba(74, 222, 128, .95);
+}
+.cos-monitor-stand {
+  flex: none; display: flex; flex-direction: column; align-items: center;
+  transform: scale(.9); opacity: 0;
+  transition: transform .5s cubic-bezier(.22, .9, .28, 1), opacity .45s ease;
+}
+#cyberos-root.cos-root-open .cos-monitor-stand { transform: scale(1); opacity: 1; }
+.cos-stand-neck {
+  width: 112px; height: 34px;
+  background: linear-gradient(180deg, #1c2534, #0d121c);
+  clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+}
+.cos-stand-base {
+  width: min(320px, 42vw); height: 14px; border-radius: 8px 8px 12px 12px;
+  background: linear-gradient(180deg, #232e40, #0d121c);
+  box-shadow: 0 14px 30px rgba(2, 6, 23, .5);
+}
+.cos-monitor-hint {
+  position: absolute; left: 18px; bottom: 14px;
+  font-size: 12px; font-weight: 600; color: rgba(241, 245, 249, .92);
+  background: rgba(15, 23, 42, .55); border: 1px solid rgba(148, 163, 184, .35);
+  border-radius: 999px; padding: 6px 12px; user-select: none; pointer-events: none;
+}
 .cos-root *, .cos-root *::before, .cos-root *::after { box-sizing: border-box; }
 .cos-root button { font-family: inherit; cursor: pointer; }
 .cos-hidden { display: none !important; }
@@ -66,8 +129,8 @@
 .cos-windows { position: absolute; inset: 0; }
 .cos-window {
   position: absolute; display: flex; flex-direction: column;
-  min-width: 380px; min-height: 260px; max-width: calc(100vw - 16px);
-  max-height: calc(100vh - 68px);
+  min-width: min(380px, calc(100% - 16px)); min-height: min(260px, calc(100% - 8px));
+  max-width: calc(100% - 16px); max-height: calc(100% - 8px);
   background: #f8fafc; border-radius: 10px; overflow: hidden;
   box-shadow: 0 18px 55px rgba(2,6,23,.5), 0 2px 10px rgba(2,6,23,.35);
   border: 1px solid rgba(15,23,42,.18);
@@ -344,7 +407,7 @@
 /* ---------- start menu / context menu ---------- */
 .cos-start {
   position: absolute; left: 50%; transform: translateX(-50%); bottom: 62px; z-index: 60;
-  width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 90px); overflow-y: auto;
+  width: min(620px, calc(100% - 24px)); max-height: calc(100% - 90px); overflow-y: auto;
   background: rgba(248,250,252,.92); backdrop-filter: blur(22px) saturate(1.4);
   border: 1px solid rgba(148,163,184,.5); border-radius: 14px;
   box-shadow: 0 24px 60px rgba(2,6,23,.45); padding: 22px 26px 0;
@@ -404,7 +467,7 @@
   background: rgba(2,6,23,.45); display: flex; align-items: center; justify-content: center;
 }
 .cos-modal {
-  width: min(440px, calc(100vw - 32px)); background: #fff; border-radius: 12px;
+  width: min(440px, calc(100% - 32px)); background: #fff; border-radius: 12px;
   padding: 22px 24px; box-shadow: 0 24px 60px rgba(2,6,23,.5);
 }
 .cos-modal-title { font-size: 17px; font-weight: 700; margin-bottom: 12px; }
@@ -419,10 +482,22 @@
 @keyframes cos-toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 760px) {
+  /* Small screens: monitor takes ~94% width, bezel still visible; the screen
+     grows taller than 16:9 so apps stay usable. */
+  #cyberos-root, .cos-root { --cos-monitor-w: 94vw; padding: 10px 6px; }
+  .cos-monitor { padding: 9px 9px 0; border-radius: 14px; }
+  .cos-screen { aspect-ratio: auto; height: calc(100dvh - 132px); min-height: 340px; }
+  .cos-bezel-bar { height: 28px; }
+  .cos-stand-neck { height: 22px; width: 84px; }
+  .cos-monitor-hint { display: none; }
   .cos-task-search { display: none; }
   .cos-task-btn span { display: none; }
   .cos-sidebar { width: 148px; }
   .cos-settings-nav { width: 168px; }
-  .cos-window { min-width: 300px; }
+  .cos-window { min-width: min(300px, calc(100% - 16px)); }
   .cos-icons { grid-template-rows: repeat(5, auto); }
+}
+@media (max-height: 640px) and (min-width: 761px) {
+  .cos-stand-neck { height: 20px; }
+  .cos-bezel-bar { height: 28px; }
 }

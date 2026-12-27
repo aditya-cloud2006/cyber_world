@@ -646,7 +646,7 @@
   var CSS = [
     '#cw-mission1-panel{position:fixed;right:16px;top:84px;width:324px;max-width:calc(100vw - 24px);max-height:calc(100vh - 110px);overflow:auto;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border:1px solid #e3e9f4;border-radius:16px;box-shadow:0 14px 38px rgba(15,27,45,.16);color:#0f1b2d;font-family:inherit;padding:14px 16px;box-sizing:border-box}',
     '#cw-mission1-panel *{box-sizing:border-box}',
-    '#cw-mission1-panel.m1-mini{top:12px;right:12px;width:292px;max-height:none;z-index:70}',
+    '#cw-mission1-panel.m1-mini{position:absolute;top:10px;right:10px;width:min(292px,calc(100% - 20px));max-height:calc(100% - 72px);z-index:65}',
     '#cw-mission1-panel.m1-mini .m1-checklist,#cw-mission1-panel.m1-mini .m1-subtitle{display:none}',
     '#cw-mission1-panel.m1-collapsed .m1-checklist,#cw-mission1-panel.m1-collapsed .m1-subtitle{display:none}',
     '.m1-head{display:flex;align-items:flex-start;gap:8px}',
@@ -681,14 +681,14 @@
     '.m1-btn:focus-visible,.m1-collapse:focus-visible{outline:3px solid rgba(79,70,229,.35);outline-offset:2px}',
     '#cw-mission1-celebration{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(238,242,255,.72);backdrop-filter:blur(6px);box-sizing:border-box}',
     '#cw-mission1-celebration.m1-show{display:flex}',
-    '#cw-mission1-celebration.m1-above-desktop{z-index:75}',
+    '#cw-mission1-celebration.m1-above-desktop{position:absolute;z-index:85}',
     '.m1-card{background:#fff;border:1px solid #e3e9f4;border-radius:20px;box-shadow:0 24px 70px rgba(15,27,45,.25);max-width:560px;width:100%;max-height:calc(100vh - 40px);overflow:auto;padding:26px 28px;color:#0f1b2d;font-family:inherit;box-sizing:border-box;text-align:center}',
     '.m1-badge{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#0891b2);color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center}',
     '.m1-card h2{font-size:24px;font-weight:800;line-height:1.25}',
     '.m1-card p{font-size:14px;font-weight:600;color:#43536b;line-height:1.6;margin-top:8px}',
     '.m1-summary{text-align:left;margin:16px 0 4px;padding:14px 16px;background:#f8faff;border:1px solid #e3e9f4;border-radius:14px;font-size:13.5px;font-weight:700;color:#263449;line-height:1.9}',
     '.m1-card .m1-actions{justify-content:center;margin-top:18px}',
-    '@media (max-width:760px){#cw-mission1-panel{left:12px;right:12px;width:auto;top:76px;max-height:48vh}#cw-mission1-panel.m1-mini{left:auto;right:12px;width:min(292px,calc(100vw - 24px));top:12px}}'
+    '@media (max-width:760px){#cw-mission1-panel{left:12px;right:12px;width:auto;top:76px;max-height:48vh}#cw-mission1-panel.m1-mini{left:auto;right:10px;width:min(292px,calc(100% - 20px));top:10px}}'
   ].join('\n');
 
   function el(tag, className, text) {
@@ -810,8 +810,26 @@
     };
   }
 
+  /* While the PC desktop is open it sits inside a monitor frame; the mini
+     panel (and celebration) move inside that screen so they stay visible,
+     then return to the page when the desktop closes. */
+  function syncDesktopHosts() {
+    if (!ui || typeof document === 'undefined' || !document.querySelector) return;
+    try {
+      var screen = desktopMini
+        ? document.querySelector('#cyberos-root .cos-screen') : null;
+      var host = screen || document.body;
+      if (!host) return;
+      if (ui.panel && ui.panel.parentNode !== host) host.appendChild(ui.panel);
+      if (ui.celebration && ui.celebration.parentNode !== host) {
+        host.appendChild(ui.celebration);
+      }
+    } catch (e) { /* panel stays where it is */ }
+  }
+
   function render() {
     if (!ui) return;
+    syncDesktopHosts();
     ui.panel.className = (desktopMini ? 'm1-mini' : '') + (collapsed ? ' m1-collapsed' : '');
     ui.xpLabel.textContent = state.xp + ' / ' + TOTAL_XP + ' XP';
     ui.xpFill.style.width = Math.round((state.xp / TOTAL_XP) * 100) + '%';
@@ -878,7 +896,9 @@
     lines.forEach(function (line) {
       ui.summary.appendChild(el('div', '', '✓ ' + line));
     });
-    ui.celebration.className = 'm1-show' + (osState().open ? ' m1-above-desktop' : '');
+    desktopMini = !!osState().open;
+    syncDesktopHosts();
+    ui.celebration.className = 'm1-show' + (desktopMini ? ' m1-above-desktop' : '');
   }
 
   function hideCelebration() {

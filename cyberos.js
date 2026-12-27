@@ -2012,7 +2012,7 @@
     if (c && typeof c.showToast === 'function') { try { c.showToast(msg); return; } catch (e) {} }
     if (!ui.root) return;
     var t = el('div', 'cos-toast', esc(msg));
-    ui.root.appendChild(t);
+    (ui.screenEl || ui.root).appendChild(t);
     setTimeout(function () { t.remove(); }, 3200);
   }
   function applyTheme() {
@@ -2060,7 +2060,7 @@
         if (e.key === 'Enter') { var first = btnRow.querySelector('button'); if (first) first.click(); }
         e.stopPropagation();
       });
-      ui.root.appendChild(overlay);
+      (ui.screenEl || ui.root).appendChild(overlay);
       ui.modalEl = overlay;
       var firstInput = box.querySelector('input');
       if (firstInput) { firstInput.focus(); firstInput.select(); }
@@ -2101,11 +2101,16 @@
     var app = APPS[appId];
     var winEl = el('div', 'cos-window');
     var count = Object.keys(ui.windows).length;
-    winEl.style.left = (70 + count * 36) + 'px';
-    winEl.style.top = (36 + count * 28) + 'px';
     var wide = ['explorer', 'settings', 'browser', 'powershell', 'cmd'].indexOf(appId) >= 0;
-    winEl.style.width = (wide ? 880 : 680) + 'px';
-    winEl.style.height = (wide ? 560 : 480) + 'px';
+    /* Windows open inside the monitor screen, never beyond its edges. */
+    var areaW = ui.windowsEl.clientWidth || window.innerWidth;
+    var areaH = ui.windowsEl.clientHeight || window.innerHeight;
+    var winW = Math.min(wide ? 880 : 680, Math.max(280, areaW - 24));
+    var winH = Math.min(wide ? 560 : 480, Math.max(240, areaH - 24));
+    winEl.style.width = winW + 'px';
+    winEl.style.height = winH + 'px';
+    winEl.style.left = Math.max(8, Math.min(70 + count * 36, areaW - winW - 8)) + 'px';
+    winEl.style.top = Math.max(8, Math.min(36 + count * 28, areaH - winH - 8)) + 'px';
     winEl.innerHTML =
       '<div class="cos-titlebar">' +
         '<span class="cos-title-icon">' + icon(app.icon, 18) + '</span>' +
@@ -2155,8 +2160,10 @@
       var startX = e.clientX, startY = e.clientY;
       var origL = winEl.offsetLeft, origT = winEl.offsetTop;
       function move(ev) {
-        winEl.style.left = Math.max(-winEl.offsetWidth + 120, origL + ev.clientX - startX) + 'px';
-        winEl.style.top = Math.max(0, origT + ev.clientY - startY) + 'px';
+        var maxL = Math.max(0, ui.windowsEl.clientWidth - winEl.offsetWidth);
+        var maxT = Math.max(0, ui.windowsEl.clientHeight - winEl.offsetHeight);
+        winEl.style.left = Math.min(maxL, Math.max(0, origL + ev.clientX - startX)) + 'px';
+        winEl.style.top = Math.min(maxT, Math.max(0, origT + ev.clientY - startY)) + 'px';
       }
       function up() {
         document.removeEventListener('pointermove', move);
@@ -2175,8 +2182,10 @@
       var startX = e.clientX, startY = e.clientY;
       var origW = winEl.offsetWidth, origH = winEl.offsetHeight;
       function move(ev) {
-        winEl.style.width = Math.max(380, origW + ev.clientX - startX) + 'px';
-        winEl.style.height = Math.max(260, origH + ev.clientY - startY) + 'px';
+        var maxW = Math.max(280, ui.windowsEl.clientWidth - winEl.offsetLeft - 4);
+        var maxH = Math.max(240, ui.windowsEl.clientHeight - winEl.offsetTop - 4);
+        winEl.style.width = Math.min(maxW, Math.max(Math.min(380, maxW), origW + ev.clientX - startX)) + 'px';
+        winEl.style.height = Math.min(maxH, Math.max(Math.min(260, maxH), origH + ev.clientY - startY)) + 'px';
       }
       function up() {
         document.removeEventListener('pointermove', move);
@@ -3110,10 +3119,22 @@
     ui.startEl = el('div', 'cos-start cos-hidden');
     ui.ctxMenuEl = el('div', 'cos-context cos-hidden');
     ui.desktopEl.appendChild(ui.windowsEl);
-    ui.root.appendChild(ui.desktopEl);
-    ui.root.appendChild(ui.startEl);
-    ui.root.appendChild(ui.ctxMenuEl);
-    ui.root.appendChild(ui.taskbarEl);
+    /* Monitor frame: the desktop opens inside a PC screen (bezel + stand),
+       with the hall visible around it — never full-screen. */
+    ui.monitorEl = el('div', 'cos-monitor');
+    ui.screenEl = el('div', 'cos-screen');
+    ui.screenEl.appendChild(ui.desktopEl);
+    ui.screenEl.appendChild(ui.startEl);
+    ui.screenEl.appendChild(ui.ctxMenuEl);
+    ui.screenEl.appendChild(ui.taskbarEl);
+    ui.monitorEl.appendChild(ui.screenEl);
+    ui.monitorEl.appendChild(el('div', 'cos-bezel-bar',
+      '<span class="cos-bezel-brand">Cyber World</span>' +
+      '<span class="cos-power-led" title="Power"></span>'));
+    ui.root.appendChild(ui.monitorEl);
+    ui.root.appendChild(el('div', 'cos-monitor-stand',
+      '<div class="cos-stand-neck"></div><div class="cos-stand-base"></div>'));
+    ui.root.appendChild(el('div', 'cos-monitor-hint', 'Press Esc to step back'));
     document.body.appendChild(ui.root);
     ui.desktopEl.addEventListener('mousedown', function (e) {
       if (e.target === ui.desktopEl || e.target === ui.windowsEl ||
@@ -3301,8 +3322,13 @@
     ui.ctxMenuEl.innerHTML = items.map(function (it, i) {
       return '<button class="cos-context-item" data-i="' + i + '">' + esc(it[0]) + '</button>';
     }).join('');
-    ui.ctxMenuEl.style.left = Math.min(x, window.innerWidth - 240) + 'px';
-    ui.ctxMenuEl.style.top = Math.min(y, window.innerHeight - 320) + 'px';
+    var rect = ui.screenEl ? ui.screenEl.getBoundingClientRect() : null;
+    var relX = rect ? x - rect.left : x;
+    var relY = rect ? y - rect.top : y;
+    var areaW2 = rect ? rect.width : window.innerWidth;
+    var areaH2 = rect ? rect.height : window.innerHeight;
+    ui.ctxMenuEl.style.left = Math.max(4, Math.min(relX, areaW2 - 240)) + 'px';
+    ui.ctxMenuEl.style.top = Math.max(4, Math.min(relY, areaH2 - 320)) + 'px';
     ui.ctxMenuEl.classList.remove('cos-hidden');
     ui.ctxMenuEl.querySelectorAll('[data-i]').forEach(function (b) {
       b.onclick = function () {
@@ -3321,7 +3347,7 @@
       '<div class="cos-boot-user"><div class="cos-avatar cos-avatar-lg">S</div>' +
       '<div>Student</div><div class="cos-sub">' + esc(ui.id.name) + '</div></div>' +
       '<button class="cos-btn cos-btn-primary cos-signin">Sign in</button>');
-    ui.root.appendChild(boot);
+    (ui.screenEl || ui.root).appendChild(boot);
     var finished = false;
     function finish() {
       if (finished) return;
