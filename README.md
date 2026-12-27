@@ -62,3 +62,17 @@ cyber_world/
 No build step, no install. Just open `index.html` in a browser.
 (Google Fonts loads if internet is available; otherwise a clean system
 font is used automatically.)
+
+## Network Academy (Part A)
+Each module is one path: **3D room → lessons → hands-on labs → mission**.
+
+| File | What it holds |
+|---|---|
+| `part-a.html`, `academy-ui.js` | Dashboard: rank, level, XP, skills, career path |
+| `academy-core.js` | XP, level, rank and skill rules |
+| `lab.html`, `lab.js`, `labs-data.js` | Hands-on labs |
+| `netsim.js` | Switch / router / PC / server simulator used by CLI labs |
+| `room.html`, `room-ui.js`, `room-3d.js`, `rooms-data.js` | 3D rooms built from `assets/devices` |
+
+Add a lab by adding an entry to `labs-data.js`; add a room item in `rooms-data.js`.
+Progress is saved in the browser (localStorage) only.

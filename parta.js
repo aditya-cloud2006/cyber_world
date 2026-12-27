@@ -1,7 +1,7 @@
 /* Cyber World Part A — data-driven module/lesson pages, sequential unlock. */
 (function (root) {
   'use strict';
-  var VERSION = '20261227h';
+  var VERSION = '20261227i';
   var MISSION_TITLES = {
     1: 'Connect Your First PC', 2: 'Connect Two PCs',
     3: 'Choose and Connect the Right Cables', 4: 'Follow a Frame Through the OSI Layers',
@@ -213,6 +213,7 @@
       '<h1>' + esc(mod.title) + '</h1><p class="lead">' + esc(mod.desc) + '</p>' +
       (unlocked ? '' : '<div class="banner">This module is locked. Complete Mission ' +
         (mod.num - 1) + ' in Part A to unlock it — the next mission opens automatically.</div>') +
+      '<div id="academyModule"></div>' +
       (mod.num === 4
         ? '<div class="lesson-section" style="margin-top:26px"><h2>OSI Model Simulator</h2>' +
           '<p>Send a message from Sender PC to Receiver PC. Watch encapsulation down the 7 layers, ' +
@@ -315,7 +316,10 @@
       '<form id="quizForm">' +
       lesson.quiz.map(function (q, qi) {
         return '<fieldset class="quiz-q"><legend>' + (qi + 1) + '. ' + esc(q.q) + '</legend>' +
-          q.options.map(function (opt, oi) {
+          q.options.map(function (_, i) { return i; })
+            .sort(function () { return Math.random() - 0.5; })
+            .map(function (oi) {
+            var opt = q.options[oi];
             return '<label class="option"><input type="radio" name="q' + qi + '" value="' + oi + '" />' +
               '<span>' + esc(opt) + '</span></label>';
           }).join('') +
@@ -365,7 +369,12 @@
         : 'Read the explanations above and try again — you need 4 / 5 to complete the lesson.');
       if (passed) {
         var progress = lessonProgress();
-        progress[lesson.id] = { done: true, score: score, ts: Date.now() };
+        var old = progress[lesson.id];
+        var best = old && old.done ? Math.max(old.score || 0, score) : score;
+        var xpOf = function (p) { return p && p.done ? 40 + (p.score >= 5 ? 10 : 0) : 0; };
+        var gained = xpOf({ done: true, score: best }) - xpOf(old);
+        if (gained > 0) result.textContent += ' +' + gained + ' XP!';
+        progress[lesson.id] = { done: true, score: best, ts: Date.now() };
         try { root.localStorage.setItem('cyberworld_parta_lessons', JSON.stringify(progress)); } catch (err) { /* ignore */ }
         var box = document.getElementById('nextBox');
         if (nextLesson) {
@@ -385,9 +394,9 @@
             box.innerHTML = '<a class="btn btn-primary" href="' + href + '">Open Next Lesson</a>';
           });
         } else {
-          box.innerHTML = '<p style="font-weight:800;margin-bottom:10px">Module lessons complete. ' +
+          box.innerHTML = '<p style="font-weight:800;margin-bottom:10px">Module lessons complete. Now do the hands-on labs. ' +
             'Extra work is ready: do the module mission, and at the final step find the hidden Mission Key file on the PC and enter the key. Only then is the mission complete, unlocking the next module and opening the next mission.</p>' +
-            '<a class="btn btn-primary" href="module.html?m=' + mod.id + '#missions">Go to Module Mission</a>';
+            '<a class="btn btn-primary" href="module.html?m=' + mod.id + '">Go to the module labs and mission</a>';
         }
       }
     });

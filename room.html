@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3D Room | Cyber World</title>
+<link rel="stylesheet" href="academy.css?v=20261227i" />
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body class="ac-page">
+<div class="ac-top"><div class="ac-wrap"><a class="ac-brand" href="index.html">Cyber World</a><a href="part-a.html">Network Academy</a><a id="modLink" href="part-a.html">Module</a></div></div>
+<main class="ac-wrap">
+<div class="ac-card"><div class="ac-muted" id="roomKicker">3D room</div><h1 id="roomName">Loading...</h1>
+<p>Inspect every item (+5 XP each), then pass the Find It challenge (+50 XP). Drag to look around, pinch or scroll to zoom.</p>
+<div class="ac-row"><strong id="roomCount"></strong><button type="button" class="ac-btn primary" id="challengeBtn" disabled>Start Find It challenge</button></div></div>
+<div class="ac-stage" id="stage"><div class="ac-note" id="note" role="status">Loading the 3D room...</div></div>
+<div class="ac-card" id="info" aria-live="polite"><h3>Pick an item</h3><p class="ac-muted">Tap a model in the room, or use the list below.</p></div>
+<div class="ac-chips" id="itemList"></div>
+</main>
+<script src="parta-data-a1a2.js?v=20261227i"></script>
+<script src="parta-data-a3a4.js?v=20261227i"></script>
+<script src="parta-data-a5a6.js?v=20261227i"></script>
+<script src="parta-data-a7a8.js?v=20261227i"></script>
+<script src="parta-data-a9a10.js?v=20261227i"></script>
+<script src="academy-core.js?v=20261227i"></script>
+<script src="labs-data.js?v=20261227i"></script>
+<script src="rooms-data.js?v=20261227i"></script>
+<script src="room-ui.js?v=20261227i"></script>
+<script type="module" src="room-3d.js?v=20261227i"></script>
+</body>
+</html>
