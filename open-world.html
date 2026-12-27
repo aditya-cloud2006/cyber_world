@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="cyberos.css?v=20261227c" />
+<link rel="stylesheet" href="cyberos.css?v=20261227d" />
 <style>
 :root{--ink:#0f1b2d;--ink-2:#43536b;--line:#e3e9f4;--accent:#4f46e5;--accent-2:#0891b2;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -180,11 +180,11 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
   <button class="chip" id="wireBtn" type="button">Connect Wire (C)</button>
   <button class="chip" id="connBtn" type="button">Connections (L)</button>
   <button class="chip" id="wireViewBtn" type="button">Wire: Visible (V)</button>
-  <a class="chip" id="missionBtn" href="open-world.html?mission=1&v=20261227c" style="text-decoration:none;display:inline-flex;align-items:center">Mission 1</a>
-  <a class="chip" id="mission2Btn" href="open-world.html?mission=2&v=20261227c" style="text-decoration:none;display:inline-flex;align-items:center">Mission 2</a>
+  <a class="chip" id="missionBtn" href="open-world.html?mission=1&v=20261227d" style="text-decoration:none;display:inline-flex;align-items:center">Mission 1</a>
+  <a class="chip" id="mission2Btn" href="open-world.html?mission=2&v=20261227d" style="text-decoration:none;display:inline-flex;align-items:center">Mission 2</a>
 </div>
 <div class="hud panel" id="toast" role="status"></div>
-<div class="hud panel" id="roomBanner" role="status"><span>Open World is an empty hall by design. Press <b>Tab</b> to place devices yourself — or go to the Mission Room for a pre-setup lab.</span><a href="open-world.html?mission=1&v=20261227c">Mission 1</a> <a href="open-world.html?mission=2&v=20261227c">Mission 2</a><button id="roomBannerClose" type="button" aria-label="Close banner">&times;</button></div>
+<div class="hud panel" id="roomBanner" role="status"><span>Open World is an empty hall by design. Press <b>Tab</b> to place devices yourself — or go to the Mission Room for a pre-setup lab.</span><a href="open-world.html?mission=1&v=20261227d">Mission 1</a> <a href="open-world.html?mission=2&v=20261227d">Mission 2</a><button id="roomBannerClose" type="button" aria-label="Close banner">&times;</button></div>
 <div class="hud panel" id="pcHint" role="status">Click the PC to open its desktop (or press E)</div>
 
 <div id="library" role="dialog" aria-modal="true" aria-label="Asset Library">
@@ -734,7 +734,7 @@ async function loadDeviceModel(dev){
   if (deviceCache.has(dev.id)) return deviceCache.get(dev.id);
   const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error('Device load timed out: '+dev.id)), 9000));
   const work = (async ()=>{
-    const res = await fetch('assets/devices/' + dev.id + '.glb.b64?v=20261227c');
+    const res = await fetch('assets/devices/' + dev.id + '.glb.b64?v=20261227d');
     if (!res.ok) throw new Error('Device request failed: ' + res.status);
     const b64 = (await res.text()).replace(/\s+/g,'');
     const bin = atob(b64);
@@ -1197,7 +1197,7 @@ hoverBox.visible = false;
 scene.add(hoverBox);
 // port markers (only for the aimed device, only in connect mode)
 const markerGroup = new THREE.Group(); scene.add(markerGroup);
-const markerRingGeo = new THREE.TorusGeometry(0.016, 0.003, 8, 24);
+const markerRingGeo = new THREE.TorusGeometry(0.011, 0.0025, 8, 24);
 const markerDotGeo = new THREE.SphereGeometry(0.0055, 10, 8);
 const markerMats = {
   selected:new THREE.MeshBasicMaterial({color:0x22c55e}),
@@ -1221,9 +1221,26 @@ function showFlash(pos, outward, ok){
 function box(w,h,d,m,x,y,z){ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m); o.position.set(x||0,y||0,z||0); return o; }
 function cyl(r1,r2,len,m,x,y,z){ const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,14),m);
   o.rotation.x = Math.PI/2; o.position.set(x||0,y||0,z||0); return o; }
-function stubCurvePoints(){
-  return [new THREE.Vector3(0,0,-0.075), new THREE.Vector3(0,-0.006,-0.12),
-          new THREE.Vector3(0,-0.028,-0.17), new THREE.Vector3(0,-0.062,-0.215)];
+function stubCurvePoints(droop){
+  const d = droop === undefined ? 0.062 : droop;
+  return [new THREE.Vector3(0,0,-0.075), new THREE.Vector3(0,-d*0.1,-0.12),
+          new THREE.Vector3(0,-d*0.45,-0.17), new THREE.Vector3(0,-d,-0.215)];
+}
+function setStubDroop(head, clearance){
+  // A low port (switch on a desk, socket 22mm above the top) must not let
+  // the stub droop through the desk: flatten it so the cable rests on top.
+  const droop = Math.max(0.008, Math.min(0.062, clearance - 0.012));
+  if (head.userData.stubDroop !== undefined &&
+      Math.abs(head.userData.stubDroop - droop) < 0.004) return;
+  head.userData.stubDroop = droop;
+  head.userData.stubEnd = new THREE.Vector3(0, -droop, -0.215);
+  const stub = head.children.find(o=>o.name === 'stub');
+  if (stub){
+    const old = stub.geometry;
+    stub.geometry = new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(stubCurvePoints(droop)), 14, CABLE_R, 8, false);
+    old.dispose();
+  }
 }
 function buildHead(wireId){
   const info = WIRE_TYPES[wireId], c = mat(info.color, 0.5, 0.08), g = new THREE.Group();
@@ -1267,10 +1284,10 @@ function buildHead(wireId){
   g.traverse(o=>{ if (o.isMesh) o.castShadow = true; });
   return g;
 }
-const STUB_END_LOCAL = new THREE.Vector3(0,-0.062,-0.215);
 function stubEndWorld(head){
   head.updateWorldMatrix(true,false);
-  return head.localToWorld(STUB_END_LOCAL.clone());
+  const end = head.userData.stubEnd || new THREE.Vector3(0,-0.062,-0.215);
+  return head.localToWorld(end.clone());
 }
 // held head (first person, lower right, gentle bob, no hand)
 let heldHead = null;
@@ -1382,6 +1399,73 @@ function portsFor(dev){
   if (id === 'cable_modem') return [{name:'Coax In',type:'coaxial'}, {name:'LAN1',type:'ethernet'}];
   return [];
 }
+/* Socket anchors in MODEL-LOCAL coordinates, measured from the modelled
+   sockets in each GLB (eth_shell / rj45_shield / port_frame centres).
+   Model axes: +Z = user/front side, -Z = rear panel, +X = right.
+   A PC ethernet socket is on the REAR of the tower, a switch row is on
+   the FRONT face, a laptop socket is on its LEFT side. Anchoring every
+   port to the bounding-box front centre put the PC plug in the keyboard.
+   Each entry: [x, y, z, normalX, normalZ] — normal points OUT of the
+   socket, so the plug axis, marker ring and cable exit follow it. */
+const REAR = [0,-1], FRONT = [0,1], LEFT = [-1,0], RIGHT = [1,0];
+function anchorRow(xs, y, z, n){ return xs.map(x=>[x, y, z, n[0], n[1]]); }
+const PORT_ANCHORS = {
+  // PC tower rear panel: eth_shell centre (0.32, 0.36, -0.254)
+  pc_pt: {ethernet:[0.32,0.36,-0.258,...REAR], serial:[0.30,0.27,-0.258,...REAR],
+          usb:[0.38,0.36,-0.258,...REAR]},
+  laptop_pt: {ethernet:[-0.19,0.014,-0.075,...LEFT], usb:[-0.19,0.014,0.05,...LEFT],
+              serial:[-0.12,0.014,-0.13,...REAR]},
+  server_pt: {ethernet:[[-0.06,0.4,-0.284,...REAR],[-0.02,0.4,-0.284,...REAR]],
+              serial:[0.09,0.34,-0.284,...REAR]},
+  registration_server: {ethernet:[[-0.15,0.034,-0.218,...REAR],[-0.11,0.034,-0.218,...REAR]],
+                        serial:[-0.04,0.034,-0.218,...REAR]},
+  embedded_server: {ethernet:[[-0.06,0.045,-0.1,...REAR],[-0.02,0.045,-0.1,...REAR]],
+                    serial:[0.04,0.045,-0.1,...REAR]},
+  printer_pt: {ethernet:[-0.12,0.16,-0.218,...REAR], usb:[-0.05,0.16,-0.218,...REAR],
+               serial:[0.02,0.16,-0.218,...REAR]},
+  tv_pt: {ethernet:[0.45,0.3,-0.026,...REAR], usb:[0.52,0.3,-0.026,...REAR],
+          serial:[0.38,0.3,-0.026,...REAR]},
+  wired_end_device: {ethernet:[0.055,0.034,0.118,...FRONT], usb:[0.088,0.034,0.118,...FRONT],
+                     serial:[-0.05,0.034,-0.115,...REAR]},
+  wireless_end_device: {ethernet:[-0.04,0.03,-0.09,...REAR], usb:[0.01,0.03,-0.09,...REAR],
+                        serial:[0.06,0.03,-0.09,...REAR]},
+  ip_phone_7960: {ethernet:[[-0.05,0.055,-0.111,...REAR],[0,0.055,-0.111,...REAR]]},
+  home_gateway: {ethernet:anchorRow([-0.048,-0.021,0.006,0.033,0.058],0.062,0.05,FRONT)},
+  home_voip: {phone:[-0.025,0.02,-0.062,...REAR]},
+  // Switch-PT front row: 8 sockets x -0.043..0.115 (pitch 0.0225), console last
+  switch_pt: {ethernet:anchorRow([-0.043,-0.021,0.002,0.024,0.047,0.07,0.092,0.115],0.022,0.108,FRONT),
+              console:[0.129,0.022,0.108,...FRONT]},
+  hub_pt: {ethernet:anchorRow([-0.057,-0.038,-0.019,0,0.019,0.038,0.057,0.076],0.022,0.073,FRONT)},
+  hub: {ethernet:anchorRow([-0.07,-0.05,-0.03,-0.01,0.01,0.03,0.05,0.07],0.024,0.076,FRONT)},
+  router: {ethernet:anchorRow([-0.105,-0.065,-0.025,0.015,0.055,0.095],0.03,0.149,FRONT),
+           console:[-0.145,0.03,0.149,...FRONT], serial:[0.135,0.03,0.149,...FRONT]},
+  home_router: {ethernet:anchorRow([-0.055,-0.022,0.011,0.044,0.077],0.024,0.084,FRONT)},
+  wrt300n: {ethernet:anchorRow([-0.055,-0.005,0.015,0.035,0.055],0.024,-0.084,REAR)},
+  home_router_ac: {ethernet:anchorRow([-0.055,-0.005,0.015,0.035,0.055],0.026,-0.089,REAR)},
+  access_point: {ethernet:[0,0.018,-0.116,...REAR]},
+  firewall: {ethernet:anchorRow([-0.075,-0.038,-0.001,0.036,0.073],0.028,0.109,FRONT),
+             console:[0.112,0.028,0.109,...FRONT]},
+  dsl_modem: {phone:[-0.045,0.024,0.067,...FRONT],
+              ethernet:anchorRow([0,0.032],0.024,0.067,FRONT)},
+  cable_modem: {coaxial:[-0.045,0.026,0.071,...FRONT], ethernet:[0.035,0.026,0.069,...FRONT]}
+};
+/* Labelled fallback stand-ins have their own simple geometry. */
+const FALLBACK_ANCHORS = {
+  pc_pt: {ethernet:[0.38,0.34,-0.204,...REAR], serial:[0.38,0.26,-0.204,...REAR],
+          usb:[0.43,0.34,-0.204,...REAR]},
+  laptop_pt: {ethernet:[0.38,0.34,-0.204,...REAR], serial:[0.38,0.26,-0.204,...REAR],
+              usb:[0.43,0.34,-0.204,...REAR]},
+  switch_pt: {ethernet:anchorRow([-0.17,-0.122,-0.074,-0.026,0.022,0.07,0.118,0.166],0.035,0.162,FRONT),
+              console:[0.2,0.035,0.162,...FRONT]}
+};
+function anchorFor(dev, port, indexOfType, fallback){
+  const table = fallback && FALLBACK_ANCHORS[dev.id] ? FALLBACK_ANCHORS : PORT_ANCHORS;
+  const entry = table[dev.id] && table[dev.id][port.type];
+  if (!entry) return null;
+  // entry is either one anchor [x,y,z,nx,nz] or a list of them
+  const list = Array.isArray(entry[0]) ? entry : [entry];
+  return list[Math.min(indexOfType, list.length-1)];
+}
 function initPorts(obj){
   if (obj.userData.ports) return obj.userData.ports;
   const dev = obj.userData.device;
@@ -1395,13 +1479,41 @@ function initPorts(obj){
   obj.rotation.y = rot;
   const size = box.getSize(new THREE.Vector3());
   const cx = (box.min.x + box.max.x)/2 - obj.position.x;
-  const yFrac = dev.cat === 'end' ? 0.34 : 0.52;
-  const yOff = Math.max(0.05, Math.min(1.35, box.min.y + size.y*yFrac - obj.position.y));
-  const zOff = box.max.z - obj.position.z - 0.004; // socket face, plug seats inside
-  const spread = Math.min(size.x*0.8, Math.max(0.03, (ports.length-1)*0.035));
-  ports.forEach((port, i)=>{
-    const frac = ports.length === 1 ? 0 : (i/(ports.length-1) - 0.5);
-    port.offset = new THREE.Vector3(cx + frac * spread, yOff, zOff);
+  const frontZ = box.max.z - obj.position.z - 0.004;
+  const rearZ = box.min.z - obj.position.z + 0.004;
+  const fallback = !!obj.userData.fallbackModel;
+  const typeCount = {};
+  // generic front-row geometry for flat network boxes (switch/router variants):
+  // modelled socket pitch is ~22mm on switches, ~37mm on routers
+  const ethTotal = ports.filter(p=>p.type==='ethernet').length;
+  const twoRows = (dev.cat === 'switches' || dev.cat === 'hubs') && ethTotal > 8;
+  const pitch = dev.cat === 'routers' ? 0.037 : 0.0225;
+  const rowStartX = twoRows ? cx - size.x*0.30
+    : cx - Math.min(size.x*0.36, (Math.max(ethTotal,1)-1)*pitch/2);
+  const rowY = Math.max(0.018, Math.min(0.09, size.y*0.55));
+  ports.forEach((port)=>{
+    const idx = typeCount[port.type] = (typeCount[port.type] || 0) + 1;
+    const a = anchorFor(dev, port, idx-1, fallback);
+    if (a){
+      port.offset = new THREE.Vector3(a[0], a[1], a[2]);
+      port.normal = new THREE.Vector3(a[3], 0, a[4]);
+    } else if (dev.cat === 'end'){
+      // unknown end device: sockets live on the rear panel, never the keyboard
+      const y = Math.max(0.03, Math.min(0.36, size.y*0.65));
+      const x = cx + size.x*0.2 + (idx-1)*0.045;
+      port.offset = new THREE.Vector3(x, y, rearZ);
+      port.normal = new THREE.Vector3(0, 0, -1);
+    } else if (port.type === 'ethernet' || port.type === 'fiber'){
+      const col = twoRows ? Math.floor((idx-1)/2) : idx-1;
+      const y = twoRows ? rowY + ((idx-1)%2 === 0 ? 0.0085 : -0.0085) : rowY;
+      port.offset = new THREE.Vector3(rowStartX + col*pitch, y, frontZ);
+      port.normal = new THREE.Vector3(0, 0, 1);
+    } else {
+      // console / serial / phone / coax: end of the front row
+      const x = rowStartX + Math.max(ethTotal,1)*pitch + (idx-1)*0.04;
+      port.offset = new THREE.Vector3(Math.min(x, cx + size.x*0.44), rowY, frontZ);
+      port.normal = new THREE.Vector3(0, 0, 1);
+    }
     port.occupiedBy = null;
   });
   obj.userData.ports = ports;
@@ -1439,28 +1551,31 @@ function linkStatus(wireId, aObj, bObj){
   return {up:true, text:'Link up'};
 }
 function wireCurve(a, b, outA, outB){
-  // Option 1 route: leave each plug straight, drop gently, run along the
-  // back edge (away from the viewer side), natural sag, no desk clipping.
+  // Leave each plug straight along its socket axis, then drop gently and
+  // run to the other stub. On a desk the cable rests on the desk top; it
+  // never sags through the desk or loops over the keyboard.
   const dist = a.distanceTo(b);
   const sag = Math.min(0.13, dist*0.07);
-  const lowY = Math.max(0.04, Math.min(a.y, b.y) - sag);
-  const back = new THREE.Vector3();
-  if (outA) back.add(outA); if (outB) back.add(outB);
-  if (back.lengthSq() > 0.01) back.normalize().multiplyScalar(-Math.min(0.16, dist*0.14));
-  const p1 = a.clone(); if (outA) p1.addScaledVector(outA, 0.055); p1.y -= 0.018;
-  const p2 = b.clone(); if (outB) p2.addScaledVector(outB, 0.055); p2.y -= 0.018;
-  const m1 = a.clone().lerp(b, 0.32).add(back); m1.y = lowY;
-  const m2 = a.clone().lerp(b, 0.68).add(back); m2.y = lowY;
+  const lowY = Math.min(a.y, b.y) > 0.45
+    ? Math.min(a.y, b.y) + 0.002           // both on a desk: lie on the top
+    : Math.max(0.035, Math.min(a.y, b.y) - sag);
+  const p1 = a.clone(); if (outA) p1.addScaledVector(outA, 0.06); p1.y -= 0.01;
+  const p2 = b.clone(); if (outB) p2.addScaledVector(outB, 0.06); p2.y -= 0.01;
+  const m1 = a.clone().lerp(b, 0.32); m1.y = lowY;
+  const m2 = a.clone().lerp(b, 0.68); m2.y = lowY;
   return new THREE.CatmullRomCurve3([a.clone(), p1, m1, m2, p2, b.clone()], false, 'catmullrom', 0.35);
 }
-function portOutward(obj){
+function portOutward(obj, port){
   let rot = obj.rotation.y;
   if (pickedUp && obj === pickedUp.obj && ghost) rot = ghostRotation;
-  return new THREE.Vector3(Math.sin(rot), 0, Math.cos(rot));
+  const n = (port && port.normal) || new THREE.Vector3(0, 0, 1);
+  const cos = Math.cos(rot), sin = Math.sin(rot);
+  return new THREE.Vector3(n.x*cos + n.z*sin, 0, -n.x*sin + n.z*cos).normalize();
 }
 function orientHeadAtPort(head, obj, port){
   const pos = portWorldPos(obj, port, new THREE.Vector3());
-  const out = portOutward(obj);
+  const out = portOutward(obj, port);
+  setStubDroop(head, pos.y - obj.position.y);
   head.position.copy(pos).addScaledVector(out, -0.008); // tip seated inside socket
   head.lookAt(head.position.clone().sub(out)); // +Z (tip) into the device
   head.scale.setScalar(1);
@@ -1491,9 +1606,12 @@ function updateWire(wire, force){
   wire.lastA.copy(a); wire.lastB.copy(b);
   orientHeadAtPort(wire.plugA, wire.aObj, wire.aPort);
   orientHeadAtPort(wire.plugB, wire.bObj, wire.bPort);
-  const outA = portOutward(wire.aObj), outB = portOutward(wire.bObj);
-  wire.lightA.position.copy(a).addScaledVector(outA, 0.012); wire.lightA.position.y += 0.016;
-  wire.lightB.position.copy(b).addScaledVector(outB, 0.012); wire.lightB.position.y += 0.016;
+  const outA = portOutward(wire.aObj, wire.aPort), outB = portOutward(wire.bObj, wire.bPort);
+  const sideA = new THREE.Vector3(outA.z, 0, -outA.x), sideB = new THREE.Vector3(outB.z, 0, -outB.x);
+  wire.lightA.position.copy(a).addScaledVector(outA, 0.01).addScaledVector(sideA, 0.014);
+  wire.lightA.position.y += 0.011;
+  wire.lightB.position.copy(b).addScaledVector(outB, 0.01).addScaledVector(sideB, 0.014);
+  wire.lightB.position.y += 0.011;
   const hi = highlightedWire === wire;
   // Visible: full cable between the two stubs. Invisible: middle hidden,
   // only heads + short stubs remain (highlight still shows the middle).
@@ -1519,7 +1637,7 @@ function updateLiveTube(force){
   liveLastA = a.clone(); liveLastB = b.clone();
   liveTube.material.color.setHex(WIRE_TYPES[selectedWire.id].color);
   const old = liveTube.geometry;
-  liveTube.geometry = new THREE.TubeGeometry(wireCurve(a, b, portOutward(firstPick.obj), null), 48, CABLE_R, 8, false);
+  liveTube.geometry = new THREE.TubeGeometry(wireCurve(a, b, portOutward(firstPick.obj, firstPick.port), null), 48, CABLE_R, 8, false);
   old.dispose();
 }
 function setWireView(view, silent){
@@ -1592,7 +1710,7 @@ function updateWireBar(){
       : aimDist <= 1.6 ? ''
       : ' — walk closer');
   } else if (hoverObj){
-    label = deviceLabel(hoverObj) + ' — look at a glowing port';
+    label = deviceLabel(hoverObj) + ' — walk around to its glowing port';
   }
   if (portLabelEl.textContent !== label) portLabelEl.textContent = label;
   portLabelEl.classList.toggle('show', !!label);
@@ -1614,9 +1732,9 @@ function buildMarkers(){
   markerGroup.clear();
   if (!connectMode || !hoverObj || !selectedWire) return;
   const t = WIRE_TYPES[selectedWire.id].type;
-  const out = portOutward(hoverObj);
   for (const port of initPorts(hoverObj)){
-    const pos = portWorldPos(hoverObj, port, new THREE.Vector3()).addScaledVector(out, 0.012);
+    const out = portOutward(hoverObj, port);
+    const pos = portWorldPos(hoverObj, port, new THREE.Vector3()).addScaledVector(out, 0.014);
     const kind = port === hoverPort ? (portProblem(hoverObj, port) ? 'bad' : 'selected') : (port.occupiedBy ? 'occupied' : (port.type === t ? 'free' : 'wrong'));
     const ring = new THREE.Mesh(markerRingGeo, markerMats[kind]);
     ring.position.copy(pos);
@@ -1670,7 +1788,7 @@ function selectPort(obj, port){
   head.matrixWorld.decompose(fromPos, fromQuat, fromScale);
   head.position.copy(fromPos); head.quaternion.copy(fromQuat); head.scale.copy(fromScale);
   const targetPos = portWorldPos(obj, port, new THREE.Vector3());
-  const out = portOutward(obj);
+  const out = portOutward(obj, port);
   const dummy = new THREE.Object3D();
   dummy.position.copy(targetPos);
   dummy.lookAt(targetPos.clone().sub(out));
@@ -1724,6 +1842,11 @@ function aimedPort(obj, dir){
     const pos = portWorldPos(obj, port, new THREE.Vector3());
     const to = pos.clone().sub(camera.position);
     const dist = to.length();
+    // The socket must face you: a rear PC port cannot be plugged from the
+    // front through the tower — walk around to the back/side of the PC.
+    const facing = camera.position.clone().sub(pos); facing.y = 0;
+    if (facing.lengthSq() > 0.0001 &&
+        facing.normalize().dot(portOutward(obj, port)) < 0.02) continue;
     const angle = dir.angleTo(to.normalize());
     if (!best || angle < best.angle) best = {port, pos, dist, angle};
   }
@@ -1821,7 +1944,7 @@ function updateWireSystem(dt){
       new THREE.Euler(0.12 + Math.sin(wireTime*1.7)*0.03, Math.PI - 0.18 + shake*2, 0.05));
     if (approachK > 0.003 && hoverObj && hoverPort){
       // head physically travels from hand to in front of the aimed port
-      const out = portOutward(hoverObj);
+      const out = portOutward(hoverObj, hoverPort);
       const stop = problem ? 0.18 : 0.085; // invalid: stops short of the port
       const portPos = portWorldPos(hoverObj, hoverPort, new THREE.Vector3())
         .addScaledVector(out, stop);
@@ -2051,7 +2174,7 @@ async function placeDeviceAt(id, x, z, rot, y){
   return placed;
 }
 window.__cw = {placedDevices, connections, DEVICES, startConnect, selectPort, placeDeviceAt, openWirePicker, handleWireKey, openAimedPc, aimedPc, makeFallbackModel, IS_MISSION,
-  removeWire, player, camera, scene, setWireView, exitConnect, cancelCarrying, plugIntoAimed, initPorts, portWorldPos,
+  removeWire, player, camera, scene, setWireView, exitConnect, cancelCarrying, plugIntoAimed, initPorts, portWorldPos, portOutward,
   THREE, showToast, setLibrary, startPlacement, surfaceHeightAt, deviceLabel, lookedAtPlaced, nearestPlaced,
   BASE_FOV, setExternalPause:(v)=>{ externalPause = !!v; }, get externalPause(){ return externalPause; },
   get ghost(){ return ghost; }, get libraryOpen(){ return libraryOpen; }, get selectedWire(){ return selectedWire; },
@@ -2077,7 +2200,7 @@ async function runWireTest(){
   }
   function standNear(obj, port, dist){
     const pos = portWorldPos(obj, port, new THREE.Vector3());
-    const out = portOutward(obj);
+    const out = portOutward(obj, port);
     player.pos.set(pos.x + out.x*dist, 0, pos.z + out.z*dist);
     aimAt(pos);
     return pos;
@@ -2085,8 +2208,8 @@ async function runWireTest(){
   try{
     const desk = await placeDeviceAt('desk', 0, 2.6, 0, 0);
     const topY = surfaceHeightAt(0, 2.6, null).y;
-    const pc = await placeDeviceAt('pc_pt', -0.45, 2.6, 0, topY);
-    const sw = await placeDeviceAt('switch_pt', 0.45, 2.6, 0, topY);
+    const pc = await placeDeviceAt('pc_pt', -0.32, 2.55, -0.65, topY);
+    const sw = await placeDeviceAt('switch_pt', 0.52, 2.48, 0, topY);
     pc.userData.support = desk; sw.userData.support = desk;
     const pcPort = initPorts(pc).find(p=>p.name === 'FastEthernet0');
     const swPort = initPorts(sw).find(p=>p.name === 'FastEthernet0/1');
@@ -2291,7 +2414,7 @@ function animate(){
 }
 animate();
 </script>
-<script src="cyberos.js?v=20261227c"></script>
-<script src="mission1.js?v=20261227c"></script>
+<script src="cyberos.js?v=20261227d"></script>
+<script src="mission1.js?v=20261227d"></script>
 </body>
 </html>

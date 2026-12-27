@@ -47,14 +47,14 @@
     {
       id: 'connect-pc', xp: 15,
       title: 'Connect the first head to the PC',
-      instruction: 'Look at the port on the PC and walk close to it. The wire head plugs in by itself — no clicking and no keys.',
-      hint: 'Aim at the glowing PC port and keep walking closer until it slides in.'
+      instruction: 'The PC network port is on the BACK of the tower, like a real PC. Walk to the right side of the tower, look at the glowing port on its back panel, and walk close. The wire head plugs in by itself — no clicking and no keys.',
+      hint: 'Aim at the glowing port on the back of the PC tower and keep walking closer until it slides in.'
     },
     {
       id: 'connect-switch', xp: 15,
       title: 'Connect the other head to the Switch',
-      instruction: 'Now take the other head to the Switch. Look at a free Switch port and walk close. It plugs in by itself.',
-      hint: 'Any free FastEthernet port on the Switch is fine, for example FastEthernet0/1.'
+      instruction: 'Now take the other head to the Switch. Its ports are in a row on the FRONT face. Look at a free Switch port and walk close. It plugs in by itself.',
+      hint: 'Any free FastEthernet port in the front row of the Switch is fine, for example FastEthernet0/1.'
     },
     {
       id: 'open-desktop', xp: 10,
@@ -130,13 +130,13 @@
     {
       id: 'connect-pc1-switch', xp: 15,
       title: 'Connect PC-01 to the Switch',
-      instruction: 'Look at the port on PC-01 (the left PC) and walk close so the head plugs in by itself. Then take the other head to a free Switch port and walk close again.',
+      instruction: 'The network port is on the BACK of each PC tower, like a real PC. Walk to the right side of PC-01 (the left PC), look at the glowing back-panel port and walk close so the head plugs in by itself. Then take the other head to a free port in the FRONT row of the Switch and walk close again.',
       hint: 'No clicking and no keys: aim at the glowing port and walk closer until it slides in.'
     },
     {
       id: 'connect-pc2-switch', xp: 15,
       title: 'Connect PC-02 to the Switch',
-      instruction: 'A fresh wire head is ready. Connect PC-02 (the right PC) to another free Switch port the same way: look at the port and walk close.',
+      instruction: 'A fresh wire head is ready. Connect PC-02 (the right PC) the same way: its port is on the back of the tower, and the Switch port is in its front row. Look at each glowing port and walk close.',
       hint: 'Use a different free FastEthernet port on the Switch, for example FastEthernet0/2.'
     },
     {
@@ -202,13 +202,13 @@
       marker: { x: 0, z: 4.35 },
       preset: [
         { role: 'desk', id: 'desk', label: 'Desk', x: 0, z: 2.6, rot: 0 },
-        { role: 'pc', id: 'pc_pt', label: 'PC', x: -0.45, z: 2.6, rot: 0, on: 'desk' },
-        { role: 'switch', id: 'switch_pt', label: 'Switch', x: 0.45, z: 2.6, rot: 0, on: 'desk' }
+        { role: 'pc', id: 'pc_pt', label: 'PC', x: -0.32, z: 2.55, rot: -0.65, on: 'desk' },
+        { role: 'switch', id: 'switch_pt', label: 'Switch', x: 0.52, z: 2.48, rot: 0, on: 'desk' }
       ],
       steps: STEPS,
       totalXp: TOTAL_XP,
       nextLabel: 'Next: Mission 2 — Connect Two PCs',
-      nextHref: 'open-world.html?mission=2&v=20261227c'
+      nextHref: 'open-world.html?mission=2&v=20261227d'
     },
     mission2: {
       id: 'mission2', num: 2,
@@ -221,14 +221,14 @@
       preset: [
         { role: 'desk', id: 'desk', label: 'Desk', x: -0.85, z: 2.6, rot: 0 },
         { role: 'desk2', id: 'desk', label: 'Desk', x: 0.85, z: 2.6, rot: 0 },
-        { role: 'pc', id: 'pc_pt', label: 'PC-01', x: -1.1, z: 2.6, rot: 0, on: 'desk' },
-        { role: 'switch', id: 'switch_pt', label: 'Switch', x: 0, z: 2.6, rot: 0, on: 'desk' },
-        { role: 'pc2', id: 'pc_pt', label: 'PC-02', x: 1.1, z: 2.6, rot: 0, on: 'desk2' }
+        { role: 'pc', id: 'pc_pt', label: 'PC-01', x: -1.05, z: 2.55, rot: -0.65, on: 'desk' },
+        { role: 'switch', id: 'switch_pt', label: 'Switch', x: 0, z: 2.48, rot: 0, on: 'desk' },
+        { role: 'pc2', id: 'pc_pt', label: 'PC-02', x: 0.95, z: 2.55, rot: -0.65, on: 'desk2' }
       ],
       steps: STEPS2,
       totalXp: TOTAL_XP2,
       nextLabel: 'Practise in Open World',
-      nextHref: 'open-world.html?v=20261227c'
+      nextHref: 'open-world.html?v=20261227d'
     }
   };
 
@@ -722,6 +722,11 @@
 
   function tagPreset(obj, entry, support) {
     obj.userData = obj.userData || {};
+    if (obj.position && typeof entry.x === 'number') {
+      obj.position.x = entry.x;
+      obj.position.z = entry.z;
+    }
+    if (obj.rotation && typeof entry.rot === 'number') obj.rotation.y = entry.rot;
     obj.userData.missionPreset = mission.id;
     obj.userData.missionRole = entry.role;
     if (support) obj.userData.support = support;
