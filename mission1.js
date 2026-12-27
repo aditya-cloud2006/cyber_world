@@ -1057,9 +1057,9 @@
       setLoadingOverlay('hide');
       var api0 = cw();
       if (api0 && api0.player && api0.player.pos && state.step === 0) {
-        api0.player.pos.set(0, 0, 5.4);
+        api0.player.pos.set(0, 0, 4.7);
         api0.player.yaw = 0;
-        api0.player.pitch = 0.32;
+        api0.player.pitch = 0.52;
       }
       state.presetReady = true;
       state.preparing = false;
