@@ -31,6 +31,103 @@
   /* Mission definitions: preset layout + student tasks                  */
   /* ------------------------------------------------------------------ */
 
+
+  /* ---- CTF Mission Key: final extra-work step for every mission ----
+     The key file does NOT exist on the PC before the final step. It is
+     injected into PC-01's virtual file system only when the final step
+     becomes active, and purged on mission start / restart, so searching
+     early finds nothing. Entering the correct key completes the mission. */
+  var KEY_SPOTS = {
+    1: 'Documents\\CyberWorld', 2: 'Documents\\Lab Notes',
+    3: 'Downloads\\CyberWorld', 4: 'Documents\\OSI Lab',
+    5: 'Documents\\IP Plan', 6: 'Documents\\VLAN Office',
+    7: 'Documents\\Routing', 8: 'Downloads\\WiFi Setup',
+    9: 'Documents\\Server Room', 10: 'Documents\\Outage Report'
+  };
+  var KEY_WORDS = {
+    1: 'FIRST_PC', 2: 'TWO_PCS', 3: 'RIGHT_CABLE', 4: 'OSI_FRAME',
+    5: 'SUBNET_FIXED', 6: 'TWO_VLANS', 7: 'ROUTE_ADDED', 8: 'WIFI_READY',
+    9: 'DNS_DHCP', 10: 'OUTAGE_FIXED'
+  };
+  function keySpot(num) { return KEY_SPOTS[num] || KEY_SPOTS[1]; }
+  function keyPath(num) {
+    return 'C:\\Users\\Student\\' + keySpot(num) + '\\mission-key.txt';
+  }
+  function generateMissionKey(num, rand) {
+    var alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var r = typeof rand === 'function' ? rand : Math.random;
+    var suffix = '';
+    for (var i = 0; i < 6; i++) suffix += alphabet[Math.floor(r() * alphabet.length) % alphabet.length];
+    return 'CW{M' + num + '_' + (KEY_WORDS[num] || 'MISSION') + '_' + suffix + '}';
+  }
+  function keyStep(num) {
+    var spot = keySpot(num).replace(/\\/g, ' > ');
+    return {
+      id: 'find-mission-key', xp: 20,
+      title: 'Extra work: find the Mission Key',
+      instruction: 'Final extra work. A hidden file named mission-key.txt has just appeared on PC-01 in ' +
+        spot + '. Open the PC desktop, open File Explorer, go to ' + spot +
+        ', open mission-key.txt, read the key (it looks like CW{...}), and type it in the Mission Key box in this panel. ' +
+        'The mission completes only when the correct key is entered.',
+      hint: 'The key file appears only at this final step. Look in ' + spot + ' on PC-01. If the mouse is locked, press Esc once to free it, then click the Mission Key box.',
+      detect: { type: 'key' }
+    };
+  }
+  function ensureFolder(fs, pc, folderPath) {
+    var parts = String(folderPath).split('\\').filter(Boolean);
+    var cur = 'C:\\Users\\Student';
+    parts.forEach(function (part) {
+      cur += '\\' + part;
+      if (!fs.exists(pc, cur)) fs.mkdir(pc, cur);
+    });
+    return cur;
+  }
+  /* Inject the key file. Called ONLY when the final step is active. */
+  function injectMissionKey(os, pc, num, key) {
+    if (!os || !os.fs || !pc || !key) return false;
+    try {
+      ensureFolder(os.fs, pc, keySpot(num));
+      var content = 'Cyber World — Mission ' + num + ' Key\r\n' +
+        '--------------------------------\r\n' +
+        'You found the hidden Mission Key.\r\n\r\n' + key + '\r\n\r\n' +
+        'Type this key exactly in the Mission Key box in the mission panel.\r\n';
+      var res = os.fs.write(pc, keyPath(num), content);
+      return !!(res && res.ok);
+    } catch (e) { return false; }
+  }
+  /* Remove every mission key file from this PC (early search finds none). */
+  function purgeMissionKeys(os, pc) {
+    if (!os || !os.fs || !pc) return 0;
+    var removed = 0;
+    for (var n = 1; n <= 10; n++) {
+      try {
+        if (os.fs.exists(pc, keyPath(n))) {
+          var res = os.fs.remove(pc, keyPath(n), null, true);
+          if (res && res.ok) removed++;
+        }
+      } catch (e) { /* keep purging the rest */ }
+    }
+    return removed;
+  }
+  function keyFilePresent(os, pc, num) {
+    try { return !!(os && os.fs && pc && os.fs.exists(pc, keyPath(num))); }
+    catch (e) { return false; }
+  }
+  /* Pure validation: correct key only on the final step. */
+  function validateMissionKey(state, input) {
+    var list = missionDef(state.missionId).steps;
+    var step = list[state.step];
+    if (state.completed || !step || step.id !== 'find-mission-key') {
+      return { ok: false, error: 'The Mission Key step is not active yet.' };
+    }
+    var typed = String(input || '').trim();
+    if (!typed) return { ok: false, error: 'Type the key from mission-key.txt first.' };
+    if (!state.missionKey || typed !== state.missionKey) {
+      return { ok: false, error: 'Wrong key. Open mission-key.txt on PC-01 and copy the key exactly, including CW{ and }.' };
+    }
+    return { ok: true };
+  }
+
   var STEPS = [
     {
       id: 'walk-to-desk', xp: 10,
@@ -104,12 +201,7 @@
       instruction: 'Open Settings, then click Network & Internet. Check that the PC shows as connected.',
       hint: 'Settings shows the same connection you tested with ping, in a friendly page.'
     },
-    {
-      id: 'mission-complete', xp: 20,
-      title: 'Mission complete',
-      instruction: 'You connected a PC to a Switch and proved it works. Great work.',
-      hint: 'Mission complete.'
-    }
+    keyStep(1)
   ];
 
   var TOTAL_XP = STEPS.reduce(function (sum, s) { return sum + s.xp; }, 0);
@@ -181,12 +273,7 @@
       instruction: 'Open Settings, then click Network & Internet. Check that PC-01 shows as connected.',
       hint: 'Settings shows the same connection you tested with ping, in a friendly page.'
     },
-    {
-      id: 'mission-complete', xp: 20,
-      title: 'Mission complete',
-      instruction: 'You connected two PCs through a Switch and proved they can talk. Great work.',
-      hint: 'Mission complete.'
-    }
+    keyStep(2)
   ];
 
   var TOTAL_XP2 = STEPS2.reduce(function (sum, s) { return sum + s.xp; }, 0);
@@ -209,7 +296,7 @@
       totalXp: TOTAL_XP,
       identities: { pc: { ip: PC_IP }, switch: { ip: SWITCH_IP, isGateway: true } },
       nextLabel: 'Open Mission 2 Now',
-      nextHref: 'open-world.html?mission=2&v=20261227g'
+      nextHref: 'open-world.html?mission=2&v=20261227h'
     },
     mission2: {
       id: 'mission2', num: 2,
@@ -231,7 +318,7 @@
       identities: { pc: { ip: PC_IP }, pc2: { ip: PC2_IP, firewallOn: false },
         switch: { ip: SWITCH_IP, isGateway: true } },
       nextLabel: 'Open Mission 3 Now',
-      nextHref: 'open-world.html?mission=3&v=20261227g'
+      nextHref: 'open-world.html?mission=3&v=20261227h'
     }
   };
 
@@ -247,6 +334,8 @@
   var PC_R = { role: 'pc2', id: 'pc_pt', label: 'PC-02', x: 0.95, z: 2.55, rot: 0, on: 'desk2' };
   var SW_C = { role: 'switch', id: 'switch_pt', label: 'Switch', x: 0, z: 2.48, rot: 0, on: 'desk' };
   function addMission(num, title, subtitle, preset, steps, identities, labState, spawnZ) {
+    steps = steps.slice();
+    steps[steps.length - 1] = keyStep(num); /* final extra work: Mission Key */
     var total = steps.reduce(function (a, x) { return a + x.xp; }, 0);
     MISSIONS['mission' + num] = {
       id: 'mission' + num, num: num, storageKey: 'cyberworld_mission' + num,
@@ -256,7 +345,7 @@
       preset: preset, steps: steps, totalXp: total,
       identities: identities || {}, labState: labState || {},
       nextLabel: num < 10 ? 'Open Mission ' + (num + 1) + ' Now' : 'View Part B — Network Security',
-      nextHref: num < 10 ? 'open-world.html?mission=' + (num + 1) + '&v=20261227g' : 'part-b.html?v=20261227g'
+      nextHref: num < 10 ? 'open-world.html?mission=' + (num + 1) + '&v=20261227h' : 'part-b.html?v=20261227h'
     };
   }
   var WALK = S('walk-to-desk', 10, 'Walk to the desk',
@@ -505,6 +594,10 @@
       hint: def.steps[0].hint,
       startedAt: null,
       completedAt: null,
+      missionKey: '',        // generated only when the final key step activates
+      keyInjected: false,
+      keyAttempts: 0,
+      keyError: '',
       /* Counts of CyberOS activity that existed before this run, so a
          restart must be earned again instead of auto-completing from
          commands and apps left over from the previous run. */
@@ -523,12 +616,13 @@
     var list = missionDef(state.missionId).steps;
     if (state.completed || state.step >= list.length) return null;
     var step = list[state.step];
+    if (skipped && step.id === 'find-mission-key') return null; /* key gate cannot be skipped */
     if (skipped) {
       if (state.skipped.indexOf(step.id) < 0) state.skipped.push(step.id);
     } else {
       if (state.done.indexOf(step.id) < 0) {
         state.done.push(step.id);
-        state.xp += step.xp;
+        state.xp = Math.min(missionDef(state.missionId).totalXp, state.xp + step.xp);
       }
     }
     state.step += 1;
@@ -734,7 +828,8 @@
       var seenBefore = ctx.settingsViewed.some(function (v) { return names.indexOf(norm(v)) >= 0; });
       return seenBefore && norm(ctx.lastApp) === 'settings';
     },
-    'mission-complete': function () { return true; }
+    'mission-complete': function () { return true; },
+    'find-mission-key': function () { return false; }
   };
 
 
@@ -765,6 +860,7 @@
         var base2 = (ctx.baseline && ctx.baseline.osiRuns) || 0;
         return (ctx.osiRuns || 0) > base2;
       }
+      case 'key': return false; /* only entering the correct key completes it */
       case 'complete': return true;
       default: return false;
     }
@@ -916,6 +1012,9 @@
         completed: state.completed,
         everCompleted: !!state.everCompleted || !!state.completed,
         bestXp: Math.max(state.bestXp || 0, state.xp || 0),
+        missionKey: state.missionKey || '',
+        keyInjected: !!state.keyInjected,
+        keyAttempts: state.keyAttempts || 0,
         ts: Date.now()
       }));
     } catch (e) { /* storage unavailable: mission still works */ }
@@ -937,6 +1036,9 @@
       state.everCompleted = !!saved.everCompleted || !!saved.completed ||
         state.step >= steps().length;
       state.bestXp = Math.max(typeof saved.bestXp === 'number' ? saved.bestXp : 0, state.xp);
+      state.missionKey = typeof saved.missionKey === 'string' ? saved.missionKey : '';
+      state.keyInjected = !!saved.keyInjected;
+      state.keyAttempts = typeof saved.keyAttempts === 'number' ? saved.keyAttempts : 0;
       state.completed = !!saved.completed || state.step >= steps().length;
       if (state.completed) {
         state.step = steps().length;
@@ -1181,6 +1283,11 @@
     '.m1-step-title{flex:1}',
     '.m1-step-xp{font-size:11px;font-weight:800;color:#94a3b8;white-space:nowrap}',
     '.m1-actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}',
+    '.m1-keybox{margin-top:11px;background:#f0fdf4;border:1px solid #86efac;border-radius:12px;padding:11px 12px}',
+    '.m1-keybox label{display:block;font-size:12.5px;font-weight:800;color:#166534;margin-bottom:7px}',
+    '.m1-keyrow{display:flex;gap:8px}.m1-keyrow input{flex:1;min-width:0;min-height:42px;border:1px solid #bbf7d0;border-radius:10px;padding:9px 11px;font:inherit;font-size:13px;font-weight:700}',
+    '.m1-key-error{font-size:12.5px;font-weight:800;color:#9f1239;line-height:1.5;margin-top:8px}',
+    '.m1-key-error:empty{display:none}',
     '.m1-btn{border:1px solid #e3e9f4;background:#fff;color:#0f1b2d;border-radius:999px;padding:9px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;min-height:40px}',
     '.m1-btn:hover{border-color:#a5b4fc}',
     '.m1-btn:disabled{opacity:.45;cursor:default}',
@@ -1260,6 +1367,36 @@
     status.setAttribute('aria-live', 'polite');
     panel.appendChild(status);
 
+    var keyBox = el('div', 'm1-keybox');
+    keyBox.style.display = 'none';
+    var keyLabel = el('label', '', 'Mission Key — type the key from mission-key.txt');
+    keyLabel.setAttribute('for', 'cw-mission-key-input');
+    var keyRow = el('div', 'm1-keyrow');
+    var keyInput = el('input');
+    keyInput.id = 'cw-mission-key-input';
+    keyInput.type = 'text';
+    keyInput.placeholder = 'CW{...}';
+    keyInput.setAttribute('autocomplete', 'off');
+    keyInput.setAttribute('aria-label', 'Mission Key');
+    ['keydown', 'keyup', 'keypress'].forEach(function (type) {
+      keyInput.addEventListener(type, function (e) { e.stopPropagation(); });
+    });
+    var keyBtn = el('button', 'm1-btn m1-btn-primary', 'Submit Key');
+    keyBtn.type = 'button';
+    var doSubmitKey = function () { submitMissionKey(keyInput.value); };
+    keyBtn.addEventListener('click', doSubmitKey);
+    keyInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); doSubmitKey(); }
+    });
+    keyRow.appendChild(keyInput);
+    keyRow.appendChild(keyBtn);
+    var keyError = el('div', 'm1-key-error', '');
+    keyError.setAttribute('aria-live', 'polite');
+    keyBox.appendChild(keyLabel);
+    keyBox.appendChild(keyRow);
+    keyBox.appendChild(keyError);
+    panel.appendChild(keyBox);
+
     var checklist = el('ol', 'm1-checklist');
     panel.appendChild(checklist);
 
@@ -1278,7 +1415,7 @@
     osiBtn.type = 'button';
     osiBtn.style.display = mission.num === 4 ? '' : 'none';
     osiBtn.addEventListener('click', function () {
-      try { root.open('osi-simulator.html?v=20261227g', '_blank'); } catch (e) { /* ignore */ }
+      try { root.open('osi-simulator.html?v=20261227h', '_blank'); } catch (e) { /* ignore */ }
     });
     actions.appendChild(osiBtn);
     actions.appendChild(skipBtn);
@@ -1332,6 +1469,7 @@
       panel: panel, xpLabel: xpLabel, xpFill: xpFill, stepLabel: stepLabel,
       currentTitle: currentTitle, instruction: instruction, hint: hint,
       status: status, checklist: checklist, skipBtn: skipBtn,
+      keyBox: keyBox, keyInput: keyInput, keyError: keyError,
       restartBtn: restartBtn, retryBtn: retryBtn,
       celebration: celebration, celebText: celebText, summary: summary,
       celebHeading: celebHeading, celebNextText: celebNextText, nextBtn: nextBtn,
@@ -1388,6 +1526,11 @@
       ui.hint.textContent = state.hint || step.hint;
     }
 
+    if (ui.keyBox) {
+      var showKey = state.presetReady && onKeyStep();
+      ui.keyBox.style.display = showKey ? '' : 'none';
+      if (ui.keyError) ui.keyError.textContent = state.keyError || '';
+    }
     ui.retryBtn.style.display = state.error ? '' : 'none';
     ui.skipBtn.disabled = !state.presetReady || state.completed || state.step >= steps().length - 1;
 
@@ -1521,6 +1664,51 @@
 
   /* ---- mission flow ---- */
 
+  function currentStep() { return steps()[state.step] || null; }
+  function onKeyStep() {
+    var s = currentStep();
+    return !state.completed && !!s && s.id === 'find-mission-key';
+  }
+  /* Final step active -> generate (once) + inject the hidden key file.
+     Any earlier step -> purge, so the file cannot be found early. */
+  function syncMissionKey() {
+    var os = cyberOS();
+    var pc = presetObjects.pc;
+    if (!os || !pc || !state.presetReady) return false;
+    if (onKeyStep()) {
+      if (!state.missionKey) {
+        state.missionKey = generateMissionKey(mission.num);
+        state.keyInjected = false;
+      }
+      if (!state.keyInjected || !keyFilePresent(os, pc, mission.num)) {
+        state.keyInjected = injectMissionKey(os, pc, mission.num, state.missionKey);
+        if (state.keyInjected) {
+          save();
+          toast('Extra work unlocked: a hidden mission-key.txt file just appeared on PC-01. Find it and enter the key.');
+        }
+      }
+      return state.keyInjected;
+    }
+    if (!state.completed) {
+      purgeMissionKeys(os, pc);
+      if (state.keyInjected) { state.keyInjected = false; save(); }
+    }
+    return false;
+  }
+  function submitMissionKey(input) {
+    var check = validateMissionKey(state, input);
+    if (!check.ok) {
+      state.keyAttempts = (state.keyAttempts || 0) + 1;
+      state.keyError = check.error;
+      save();
+      render();
+      return check;
+    }
+    state.keyError = '';
+    finishStep(false, false);
+    return { ok: true };
+  }
+
   function finishStep(skipped, quiet) {
     var step = completeCurrent(state, skipped);
     if (!step) return null;
@@ -1535,6 +1723,7 @@
       celebratedThisLoad = true;
       showCelebration();
     }
+    syncMissionKey();
     render();
     return step;
   }
@@ -1550,6 +1739,7 @@
       render();
     }
     if (state.completed) return;
+    syncMissionKey();
 
     var completedNow = [];
     var guard = 0;
@@ -1584,6 +1774,11 @@
 
   function skipStep() {
     if (!state.presetReady || state.completed) return false;
+    if (onKeyStep()) {
+      state.keyError = 'The Mission Key cannot be skipped. Find mission-key.txt on PC-01 and enter the key.';
+      render();
+      return false;
+    }
     finishStep(true, false);
     pollOnce(); /* lets the final auto step complete after a skip */
     return true;
@@ -1615,8 +1810,10 @@
       try { os.close(); } catch (e) { /* ignore */ }
     }
 
+    purgeMissionKeys(cyberOS(), presetObjects.pc);
     prepareIdentities();
     resetState(state, captureBaseline());
+    purgeMissionKeys(cyberOS(), presetObjects.pc);
     state.hint = steps()[0].hint;
     save();
     addMarker();
@@ -1722,6 +1919,12 @@
       }
       state.presetReady = true;
       state.preparing = false;
+      if (!onKeyStep()) {
+        purgeMissionKeys(cyberOS(), presetObjects.pc);
+        state.keyInjected = false;
+        if (!state.completed) state.missionKey = '';
+      }
+      syncMissionKey();
       if (!state.startedAt) state.startedAt = Date.now();
       state.baseline = captureBaseline();
       addMarker();
@@ -1789,7 +1992,7 @@
       if (retryLocked) {
         retryLocked.textContent = 'Start Mission ' + (mission.num - 1);
         retryLocked.onclick = function () {
-          root.location.href = 'open-world.html?mission=' + (mission.num - 1) + '&v=20261227g';
+          root.location.href = 'open-world.html?mission=' + (mission.num - 1) + '&v=20261227h';
         };
       }
       return;
@@ -1814,7 +2017,7 @@
     if (mission.num === 4 && document.addEventListener) {
       document.addEventListener('keydown', function (e) {
         if ((e.key === 'o' || e.key === 'O') && !osState().open) {
-          try { root.open('osi-simulator.html?v=20261227g', '_blank'); } catch (err) { /* ignore */ }
+          try { root.open('osi-simulator.html?v=20261227h', '_blank'); } catch (err) { /* ignore */ }
         }
       });
     }
@@ -1830,6 +2033,8 @@
     MISSIONS: MISSIONS,
     get totalXp() { return totalXp(); },
     skipStep: skipStep,
+    submitMissionKey: submitMissionKey,
+    syncMissionKey: syncMissionKey,
     startPreset: startPreset,
     presetVerified: presetVerified,
     restart: restart,
@@ -1855,6 +2060,10 @@
       dynamicHint: dynamicHint,
       missionUnlocked: missionUnlocked,
       genericDetect: genericDetect,
+      KEY_SPOTS: KEY_SPOTS, keyStep: keyStep, keyPath: keyPath, keySpot: keySpot,
+      generateMissionKey: generateMissionKey, injectMissionKey: injectMissionKey,
+      purgeMissionKeys: purgeMissionKeys, keyFilePresent: keyFilePresent,
+      validateMissionKey: validateMissionKey,
       Mission1: api
     };
   }

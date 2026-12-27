@@ -1,7 +1,7 @@
 /* Cyber World Part A — data-driven module/lesson pages, sequential unlock. */
 (function (root) {
   'use strict';
-  var VERSION = '20261227g';
+  var VERSION = '20261227h';
   var MISSION_TITLES = {
     1: 'Connect Your First PC', 2: 'Connect Two PCs',
     3: 'Choose and Connect the Right Cables', 4: 'Follow a Frame Through the OSI Layers',
@@ -50,10 +50,17 @@
     if (num <= 1) return true;
     return missionDone(num - 1);
   }
+  /* Lessons inside an unlocked module are independent: any order. */
   function lessonUnlocked(mod, index) {
-    if (!moduleUnlocked(mod.num)) return false;
-    if (index === 0) return true;
-    return lessonDone(mod.lessons[index - 1].id);
+    return moduleUnlocked(mod.num);
+  }
+  function lessonStarted(id) {
+    var p = lessonProgress()[id];
+    return !!(p && (p.started || p.done));
+  }
+  function moduleLessonsDone(mod) {
+    return mod.lessons.length > 0 &&
+      mod.lessons.every(function (l) { return lessonDone(l.id); });
   }
   function partAComplete() { return missionDone(10); }
   function esc(s) {
@@ -61,14 +68,33 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function missionCard(num) {
-    return '<article class="lesson locked" data-mission-card="' + num + '">' +
+  function missionCard(num, keyReady) {
+    return '<article class="lesson locked' + (keyReady ? ' mission-key-ready' : '') +
+      '" data-mission-card="' + num + '">' +
       '<div class="lesson-num" aria-hidden="true">M' + num + '</div>' +
       '<div><h3 style="font-size:18px">Mission ' + num + ': ' + esc(MISSION_TITLES[num]) + '</h3>' +
-      '<p style="color:var(--ink-2);font-size:14.5px">Pre-setup 3D lab inside Part A. Devices and furniture are already placed straight on the desk — you only do the mission work.</p>' +
-      '<div class="type-chips"><span>Part A Mission</span><span>Pre-Setup Lab</span>' +
+      '<p style="color:var(--ink-2);font-size:14.5px">Pre-setup 3D lab inside Part A. Devices and furniture are already placed straight on the desk — you only do the mission work. ' +
+      'The final step is extra work: find the hidden Mission Key file on the PC and enter the key to complete the mission.</p>' +
+      '<div class="type-chips"><span>Part A Mission</span><span>Pre-Setup Lab</span><span>Final step: Mission Key</span>' +
+      (keyReady ? '<span class="key-ready-chip">Extra work ready — all lessons complete. Find the Mission Key.</span>' : '') +
       '<span data-mission-status>Locked</span></div></div>' +
       '<a class="btn btn-primary btn-disabled" data-mission-action aria-disabled="true">Locked</a></article>';
+  }
+  function lessonRow(mod, l, i) {
+    var unlocked = moduleUnlocked(mod.num);
+    var done = lessonDone(l.id);
+    var started = lessonStarted(l.id);
+    var status = done ? '✓ Completed' : (!unlocked ? 'Locked — complete Mission ' + (mod.num - 1)
+      : started ? 'Continue' : 'Start');
+    var action = done ? 'Retry Lesson' : started ? 'Continue Lesson' : 'Start Lesson';
+    return '<div class="acc-lesson' + (done ? ' acc-done' : '') + '">' +
+      '<span class="acc-num" aria-hidden="true">' + (done ? '✓' : (i + 1)) + '</span>' +
+      '<span class="acc-lesson-main"><b>Lesson ' + (i + 1) + ': ' + esc(l.title) + '</b>' +
+      '<small>' + esc((l.topics || []).slice(0, 3).join(' • ')) + '</small></span>' +
+      '<span class="acc-status' + (done ? ' acc-status-done' : '') + '">' + status + '</span>' +
+      (unlocked
+        ? '<a class="btn btn-ghost acc-btn" href="lesson.html?l=' + l.id + '&v=' + VERSION + '">' + action + '</a>'
+        : '<span class="status soon">Locked</span>') + '</div>';
   }
 
   function renderPartA() {
@@ -82,24 +108,64 @@
       }
     }
     var list = document.getElementById('moduleList');
-    if (!list) return;
-    list.innerHTML = modules().map(function (m) {
-      var unlocked = moduleUnlocked(m.num);
-      var doneLessons = m.lessons.filter(function (l) { return lessonDone(l.id); }).length;
-      var missions = MODULE_MISSIONS[m.num] || [];
-      return '<article class="module ' + (unlocked ? 'unlocked' : 'locked') + '">' +
-        '<div class="mod-num" aria-hidden="true">A' + m.num + '</div>' +
-        '<div><h3>A' + m.num + '. ' + esc(m.title) + '</h3><p>' + esc(m.desc) + '</p>' +
-        '<div class="meta"><span>' + m.lessons.length + ' lessons</span>' +
-        '<span>' + doneLessons + '/' + m.lessons.length + ' done</span>' +
-        missions.map(function (n) { return '<span>Mission ' + n + '</span>'; }).join('') +
-        (m.num === 4 ? '<span>OSI Simulator</span>' : '') + '<span>Quiz</span></div>' +
-        (unlocked ? '' : '<p class="note" style="text-align:left;margin-top:8px">Complete Mission ' +
-          (m.num - 1) + ' to unlock this module.</p>') + '</div>' +
-        (unlocked
-          ? '<a class="btn btn-primary" href="module.html?m=' + m.id + '&v=' + VERSION + '">Open Module</a>'
-          : '<span class="status soon">Locked</span>') + '</article>';
-    }).join('');
+    if (list) {
+      /* Accordion: click a module card and its lessons + mission list
+         open below it, in place. Lessons in an unlocked module can be
+         completed independently, in any order. */
+      list.innerHTML = modules().map(function (m) {
+        var unlocked = moduleUnlocked(m.num);
+        var doneLessons = m.lessons.filter(function (l) { return lessonDone(l.id); }).length;
+        var allDone = moduleLessonsDone(m);
+        var missions = MODULE_MISSIONS[m.num] || [];
+        var panelId = 'module-lessons-a' + m.num;
+        return '<article class="module module-acc ' + (unlocked ? 'unlocked' : 'locked') + '">' +
+          '<button type="button" class="mod-toggle" aria-expanded="false" aria-controls="' + panelId +
+          '" data-acc-toggle="' + panelId + '">' +
+          '<span class="mod-num" aria-hidden="true">A' + m.num + '</span>' +
+          '<span class="mod-head-text"><h3>A' + m.num + '. ' + esc(m.title) + '</h3><p>' + esc(m.desc) + '</p>' +
+          '<span class="meta"><span>' + m.lessons.length + ' lessons</span>' +
+          '<span>' + doneLessons + '/' + m.lessons.length + ' done</span>' +
+          missions.map(function (n) { return '<span>Mission ' + n + '</span>'; }).join('') +
+          (m.num === 4 ? '<span>OSI Simulator</span>' : '') + '<span>Quiz</span>' +
+          (allDone ? '<span class="key-ready-chip">All lessons complete — Mission Key extra work ready</span>' : '') +
+          '</span>' +
+          (unlocked
+            ? '<span class="acc-hint">Click to see lessons — complete them in any order.</span>'
+            : '<span class="acc-hint">Complete Mission ' + (m.num - 1) + ' to unlock this module. Click to preview its lessons.</span>') +
+          '</span><span class="acc-chevron" aria-hidden="true">▾</span></button>' +
+          (unlocked
+            ? '<a class="btn btn-primary mod-open" href="module.html?m=' + m.id + '&v=' + VERSION + '">Open Module</a>'
+            : '<span class="status soon mod-open">Locked</span>') +
+          '<div class="acc-panel" id="' + panelId + '" hidden>' +
+          '<div class="acc-lessons">' +
+          m.lessons.map(function (l, i) { return lessonRow(m, l, i); }).join('') +
+          '</div>' +
+          (missions.length
+            ? '<h4 class="acc-mission-head">Module Mission' + (missions.length > 1 ? 's' : '') +
+              ' — final step: find the Mission Key</h4>' +
+              '<div class="lesson-list">' + missions.map(function (n) {
+                return missionCard(n, allDone && !missionDone(n));
+              }).join('') + '</div>'
+            : '<p class="note" style="text-align:left;margin-top:14px">Module A2 knowledge is used inside Mission 3 (cabling).</p>') +
+          '</div></article>';
+      }).join('');
+      list.querySelectorAll('[data-acc-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var panel = document.getElementById(btn.getAttribute('data-acc-toggle'));
+          if (!panel) return;
+          var open = panel.hidden;
+          panel.hidden = !open;
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          btn.closest('.module-acc').classList.toggle('acc-open', open);
+          if (open && root.CWMissionProgress) {
+            try { root.CWMissionProgress.applyToPage(document, root.localStorage); } catch (e) { /* static */ }
+          }
+        });
+      });
+      if (root.CWMissionProgress) {
+        try { root.CWMissionProgress.applyToPage(document, root.localStorage); } catch (e) { /* static */ }
+      }
+    }
     var cert = document.getElementById('partaCertificate');
     if (cert && partAComplete()) {
       cert.style.display = 'block';
@@ -132,10 +198,10 @@
         '<div><h3 style="font-size:18px">Lesson ' + (i + 1) + ': ' + esc(l.title) + '</h3>' +
         '<p style="color:var(--ink-2);font-size:14.5px">' + esc((l.topics || []).join(' • ')) + '</p>' +
         '<div class="type-chips"><span>Concept</span><span>3D Task</span><span>Terminal</span><span>Quiz</span>' +
-        '<span>' + (done ? '✓ Completed' : open ? 'Unlocked' : 'Locked — finish the previous lesson') + '</span></div></div>' +
+        '<span>' + (done ? '✓ Completed' : open ? (lessonStarted(l.id) ? 'Continue' : 'Start — any order') : 'Locked — complete the previous mission') + '</span></div></div>' +
         (open
           ? '<a class="btn btn-primary" href="lesson.html?l=' + l.id + '&v=' + VERSION + '">' +
-            (done ? 'Retry Lesson' : 'Start Lesson') + '</a>'
+            (done ? 'Retry Lesson' : lessonStarted(l.id) ? 'Continue Lesson' : 'Start Lesson') + '</a>'
           : '<span class="status soon">Locked</span>') + '</article>';
     }).join('');
     var missions = MODULE_MISSIONS[mod.num] || [];
@@ -159,8 +225,8 @@
         ? '<div class="missions-head" id="missions"><h2 style="font-size:24px">Module Mission' +
           (missions.length > 1 ? 's' : '') + '</h2>' +
           '<span class="missions-summary" data-missions-summary></span></div>' +
-          '<p style="color:var(--ink-2);margin-bottom:18px">Finish a mission and the next one unlocks and opens automatically.</p>' +
-          '<div class="lesson-list">' + missions.map(missionCard).join('') + '</div>'
+          '<p style="color:var(--ink-2);margin-bottom:18px">Lessons can be completed in any order. Finish the mission work, then find the hidden Mission Key file on the PC and enter the key — only then is the mission complete and the next one unlocks and opens automatically.</p>' +
+          '<div class="lesson-list">' + missions.map(function (n) { return missionCard(n, moduleLessonsDone(mod) && !missionDone(n)); }).join('') + '</div>'
         : '<p class="note" style="text-align:left;margin-top:22px">Module A2 knowledge is used inside Mission 3 (cabling) — finish these lessons, then Mission 2 unlocks Module A3.</p>') +
       '<a class="back-link" href="part-a.html">← Back to Part A modules</a>';
     if (root.CWMissionProgress) {
@@ -196,11 +262,18 @@
     var mod = found.module, lesson = found.lesson, index = found.index;
     document.title = 'A' + mod.num + ' Lesson ' + (index + 1) + ': ' + lesson.title + ' | Cyber World';
     if (!lessonUnlocked(mod, index)) {
-      host.innerHTML = '<div class="banner">This lesson is locked. Finish the previous lesson ' +
-        '(and the previous mission) in Part A first.</div>' +
+      host.innerHTML = '<div class="banner">This module is locked. Complete Mission ' +
+        (mod.num - 1) + ' in Part A first — then every lesson in this module can be done in any order.</div>' +
         '<a class="back-link" href="module.html?m=' + mod.id + '">← Back to Module A' + mod.num + '</a>';
       return;
     }
+    try {
+      var startedProgress = lessonProgress();
+      if (!startedProgress[lesson.id] || !startedProgress[lesson.id].done) {
+        startedProgress[lesson.id] = { started: true, ts: Date.now() };
+        root.localStorage.setItem('cyberworld_parta_lessons', JSON.stringify(startedProgress));
+      }
+    } catch (e) { /* ignore */ }
     var missions = MODULE_MISSIONS[mod.num] || [];
     var missionNum = missions.length ? missions[missions.length - 1] : Math.min(10, mod.num);
     var nextLesson = mod.lessons[index + 1] || null;
@@ -288,7 +361,7 @@
       var passed = score >= 4;
       result.className = 'result show ' + (passed ? 'good' : 'try');
       result.textContent = 'You scored ' + score + ' / 5. ' + (passed
-        ? 'Lesson complete. The next lesson is unlocked.'
+        ? 'Lesson complete. Every lesson in this module is open — pick any lesson next, in any order.'
         : 'Read the explanations above and try again — you need 4 / 5 to complete the lesson.');
       if (passed) {
         var progress = lessonProgress();
@@ -297,7 +370,7 @@
         var box = document.getElementById('nextBox');
         if (nextLesson) {
           var href = 'lesson.html?l=' + nextLesson.id + '&v=' + VERSION;
-          box.innerHTML = '<p style="font-weight:800;margin-bottom:10px">Next lesson unlocked — opening in ' +
+          box.innerHTML = '<p style="font-weight:800;margin-bottom:10px">Next lesson — opening in ' +
             '<span id="nextCount">5</span>s.</p><a class="btn btn-primary" href="' + href + '">Open Next Lesson Now</a> ' +
             '<button class="btn btn-ghost" type="button" id="stayBtn">Stay Here</button>';
           var left = 5;
@@ -313,7 +386,7 @@
           });
         } else {
           box.innerHTML = '<p style="font-weight:800;margin-bottom:10px">Module lessons complete. ' +
-            'Now do the module mission — finishing it unlocks the next module and opens the next mission.</p>' +
+            'Extra work is ready: do the module mission, and at the final step find the hidden Mission Key file on the PC and enter the key. Only then is the mission complete, unlocking the next module and opening the next mission.</p>' +
             '<a class="btn btn-primary" href="module.html?m=' + mod.id + '#missions">Go to Module Mission</a>';
         }
       }
@@ -323,7 +396,8 @@
   var api = {
     modules: modules, findModule: findModule, findLesson: findLesson,
     moduleUnlocked: moduleUnlocked, lessonUnlocked: lessonUnlocked,
-    lessonDone: lessonDone, missionDone: missionDone, partAComplete: partAComplete,
+    lessonDone: lessonDone, lessonStarted: lessonStarted, moduleLessonsDone: moduleLessonsDone,
+    missionDone: missionDone, partAComplete: partAComplete,
     terminalReply: terminalReply, MISSION_TITLES: MISSION_TITLES,
     MODULE_MISSIONS: MODULE_MISSIONS
   };

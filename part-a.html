@@ -102,6 +102,26 @@ footer{border-top:1px solid var(--line);padding:44px 0 36px;background:#fff}
 .btn-disabled{opacity:.55;pointer-events:none}
 .missions-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline;margin:34px 0 8px}
 .missions-summary{font-weight:800;color:var(--accent-dark)}
+.module-acc{grid-template-columns:1fr auto}
+.mod-toggle{display:grid;grid-template-columns:64px 1fr auto;gap:20px;align-items:center;width:100%;background:none;border:none;font:inherit;text-align:left;cursor:pointer;color:inherit;padding:0}
+.mod-head-text{display:block;min-width:0}.acc-chevron{font-size:20px;font-weight:800;color:var(--accent);transition:transform .25s ease}
+.module-acc.acc-open .acc-chevron{transform:rotate(180deg)}
+.acc-hint{display:block;margin-top:9px;font-size:13px;font-weight:800;color:var(--accent-dark)}
+.module.locked .acc-hint{color:var(--ink-3)}
+.acc-panel{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;animation:accIn .28s ease}
+@keyframes accIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.acc-lessons{display:grid;gap:10px}
+.acc-lesson{display:grid;grid-template-columns:40px 1fr auto auto;gap:14px;align-items:center;background:var(--bg-soft);border:1px solid var(--line);border-radius:14px;padding:13px 16px}
+.acc-lesson.acc-done{background:#f0fdf4;border-color:#86efac}
+.acc-num{width:36px;height:36px;border-radius:50%;background:var(--bg-tint);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.acc-done .acc-num{background:#dcfce7;color:#166534}
+.acc-lesson-main b{display:block;font-size:15px}.acc-lesson-main small{color:var(--ink-3);font-weight:600}
+.acc-status{font-size:12.5px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.acc-status-done{color:#166534}.acc-btn{min-height:42px;padding:9px 16px}
+.acc-mission-head{font-size:17px;margin:22px 0 12px}
+.key-ready-chip{background:#dcfce7!important;color:#166534!important}
+.lesson.mission-key-ready{border:2px solid var(--green);box-shadow:0 14px 36px rgba(5,150,105,.18)}
+@media(max-width:680px){.module-acc{grid-template-columns:1fr}.mod-toggle{grid-template-columns:52px 1fr auto;gap:14px}.mod-open{grid-column:1;justify-self:start}.acc-lesson{grid-template-columns:40px 1fr}.acc-status,.acc-lesson .btn,.acc-lesson .status{grid-column:2;justify-self:start}}
 @media(max-width:980px){.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.nav-links,.nav-cta{display:none}.hamburger{display:flex}.outcomes{grid-template-columns:1fr}}
 @media(max-width:680px){.section{padding:48px 0}.module,.lesson{grid-template-columns:52px 1fr}.module .btn,.lesson .btn,.module .status,.lesson .status{grid-column:2;justify-self:start}.steps{grid-template-columns:repeat(2,1fr)}.lesson-section{padding:24px 20px}.term-form{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -131,8 +151,8 @@ complete networks step by step. Start with Module A1.</p>
 <section class="section" style="padding-top:24px"><div class="wrap">
 <div class="lesson-section" id="partaCertificate" style="display:none;border:2px solid var(--green)"></div>
 <h2 style="margin:10px 0 8px">Modules A1 to A10</h2>
-<p style="color:var(--ink-2);margin-bottom:22px">Part A is one sequence: lessons, then the module mission in the pre-setup 3D lab.
-Finish a mission and the next mission unlocks and opens automatically, and the next module unlocks.
+<p style="color:var(--ink-2);margin-bottom:22px">Click any module card and its lessons and mission open below it. Lessons inside an unlocked module can be completed independently, in any order.
+Each mission ends with extra work: find the hidden Mission Key file on the PC and enter the key — only then is the mission complete, the next mission unlocks and opens automatically, and the next module unlocks.
 Mission 1 and 2 are in Module A1; Missions 3 to 10 belong to Modules A3 to A10. Module A4 also has the OSI Model Simulator.</p>
 <h2 style="margin:34px 0 8px">All Part A Missions</h2>
 <p style="color:var(--ink-2);margin-bottom:18px">Every mission stays here. A completed mission turns green, shows Completed, and keeps a Retry button so you can practise it again any time.</p>
@@ -155,12 +175,12 @@ mobileMenu.querySelectorAll('a').forEach(function(link){link.addEventListener('c
 </script>
 
 
-<script src="parta-data-a1a2.js?v=20261227g"></script>
-<script src="parta-data-a3a4.js?v=20261227g"></script>
-<script src="parta-data-a5a6.js?v=20261227g"></script>
-<script src="parta-data-a7a8.js?v=20261227g"></script>
-<script src="parta-data-a9a10.js?v=20261227g"></script>
-<script src="missions-progress.js?v=20261227g"></script>
-<script src="parta.js?v=20261227g"></script>
+<script src="parta-data-a1a2.js?v=20261227h"></script>
+<script src="parta-data-a3a4.js?v=20261227h"></script>
+<script src="parta-data-a5a6.js?v=20261227h"></script>
+<script src="parta-data-a7a8.js?v=20261227h"></script>
+<script src="parta-data-a9a10.js?v=20261227h"></script>
+<script src="missions-progress.js?v=20261227h"></script>
+<script src="parta.js?v=20261227h"></script>
 </body>
 </html>
