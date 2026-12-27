@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '20261227f';
+  var VERSION = '20261227g';
   var MISSIONS = [
     { num: 1, key: 'cyberworld_mission1', title: 'Mission 1 — Connect Your First PC', totalXp: 180, steps: 13,
       href: 'open-world.html?mission=1&v=' + VERSION },
@@ -41,10 +41,12 @@
   function progressFromStorage(storage) {
     var missions = MISSIONS.map(function (def, index) {
       var saved = readSaved(storage, def.key) || {};
-      var completed = !!saved.completed ||
+      var completed = !!saved.completed || !!saved.everCompleted ||
         (typeof saved.step === 'number' && saved.step >= def.steps);
-      var xp = typeof saved.xp === 'number'
-        ? Math.max(0, Math.min(def.totalXp, saved.xp)) : 0;
+      var xp = Math.max(
+        typeof saved.xp === 'number' ? saved.xp : 0,
+        typeof saved.bestXp === 'number' ? saved.bestXp : 0);
+      xp = Math.max(0, Math.min(def.totalXp, xp));
       if (completed && xp === 0) xp = def.totalXp;
       return {
         num: def.num, title: def.title, href: def.href,
@@ -91,7 +93,7 @@
         var status = card.querySelector('[data-mission-status]');
         if (status) {
           status.textContent = m.completed
-            ? 'Completed · ' + m.xp + ' XP'
+            ? '✓ Completed · ' + m.xp + ' XP'
             : (!m.unlocked
               ? 'Locked — complete Mission ' + (m.num - 1) + ' to unlock'
               : (m.started ? 'In progress · ' + m.xp + ' / ' + m.totalXp + ' XP'
@@ -109,7 +111,7 @@
             action.removeAttribute('aria-disabled');
             action.classList.remove('btn-disabled');
             action.textContent = m.completed
-              ? 'Replay Mission ' + m.num
+              ? 'Retry Mission ' + m.num
               : (m.started ? 'Continue Mission ' + m.num : 'Start Mission ' + m.num);
           }
         }

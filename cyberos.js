@@ -333,6 +333,63 @@
   }
 
 
+  /* Pin a mission preset identity deterministically. Unlike updateSettings
+     (which refuses an IP another device holds), pinning evicts stale holders
+     to a free address and forces identity + Settings + storage to agree, so
+     a preset PC is always PC-01 / 192.168.1.10 even if earlier Open World
+     devices drifted the auto-assign counter to .13. */
+  function freeIpFor(id, reservedIp) {
+    var base = (id.isSwitch || id.isRouter) ? 2 : 10, n = base;
+    while (n < 250 && ('192.168.1.' + n === reservedIp ||
+      ipInUse('192.168.1.' + n, id.obj))) n++;
+    return '192.168.1.' + n;
+  }
+  function syncSettingsToIdentity(id) {
+    var s = getSettings(id.obj);
+    s.ip = id.ip; s.mask = id.mask; s.gateway = id.gateway; s.dns = id.dns;
+    s.firewallOn = !!id.firewallOn;
+    saveJSON('cyberos_settings_' + id.name, s);
+    settingsCache[id.name] = s;
+  }
+  function pinIdentity(obj, patch) {
+    if (!obj || typeof obj !== 'object') return null;
+    patch = patch || {};
+    var id = identityFor(obj);
+    if (!id) return null;
+    if (patch.name && patch.name !== id.name) {
+      identityList.forEach(function (e) {
+        if (e.obj === obj || e.id.name !== patch.name) return;
+        var prefix = e.id.name.replace(/-\d+$/, ''), n = 3, fresh = prefix + '-03';
+        while (identityList.some(function (x) { return x.obj !== e.obj && x.id.name === fresh; })) {
+          n++; fresh = prefix + '-' + ('0' + n).slice(-2);
+        }
+        if (settingsCache[e.id.name]) { settingsCache[fresh] = settingsCache[e.id.name]; delete settingsCache[e.id.name]; }
+        e.id.name = fresh; e.id.hostname = fresh;
+        syncSettingsToIdentity(e.id);
+      });
+      if (settingsCache[id.name]) { settingsCache[patch.name] = settingsCache[id.name]; delete settingsCache[id.name]; }
+      id.name = patch.name; id.hostname = patch.name;
+    }
+    if (patch.ip && validIp(patch.ip)) {
+      identityList.forEach(function (e) {
+        if (e.obj === obj || e.id.ip !== patch.ip) return;
+        e.id.ip = freeIpFor(e.id, patch.ip);
+        e.id.isGateway = e.id.ip === '192.168.1.1';
+        syncSettingsToIdentity(e.id);
+      });
+      id.ip = patch.ip;
+    }
+    ['mask', 'gateway', 'dns'].forEach(function (f) {
+      if (patch[f] && validIp(patch[f])) id[f] = patch[f];
+    });
+    if (patch.firewallOn !== undefined) id.firewallOn = !!patch.firewallOn;
+    id.isGateway = patch.isGateway !== undefined ? !!patch.isGateway : id.ip === '192.168.1.1';
+    id.released = false;
+    id.pinned = true;
+    syncSettingsToIdentity(id);
+    return id;
+  }
+
   /* ---------------- Part A lab simulation state ----------------
      Missions set a scenario (VLANs, routes, DNS/DHCP faults, Wi-Fi).
      The `lab` command changes it; ping/nslookup read it, so the
@@ -1528,9 +1585,14 @@
     if (gw && reachable(ctx.pc, gw)) { var gi = identityFor(gw); seen[gi.ip] = gi; }
     /* Devices reached through a switch (for example PC-02) are learned too. */
     allIdentities().forEach(function (n) {
-      if (n.obj && n.obj !== ctx.pc && reachable(ctx.pc, n.obj)) seen[n.ip] = n;
+      if (n.obj && n.obj !== ctx.pc && n.ip !== s.ip && reachable(ctx.pc, n.obj)) seen[n.ip] = n;
     });
-    Object.keys(seen).sort().forEach(function (ip) {
+    delete seen[s.ip];
+    Object.keys(seen).sort(function (a, b) {
+      var pa = a.split('.').map(Number), pb = b.split('.').map(Number);
+      for (var i = 0; i < 4; i++) if (pa[i] !== pb[i]) return pa[i] - pb[i];
+      return 0;
+    }).forEach(function (ip) {
       lines.push('  ' + pad(ip, 22) + pad(seen[ip].mac.replace(/:/g, '-').toLowerCase(), 22) + 'dynamic');
     });
     lines.push('  ' + pad('192.168.1.255', 22) + pad('ff-ff-ff-ff-ff-ff', 22) + 'static');
@@ -3715,7 +3777,7 @@
 
   var api = {
     openFor: openFor, open: openFor, close: closeDesktop,
-    identityFor: identityFor, allIdentities: allIdentities,
+    identityFor: identityFor, pinIdentity: pinIdentity, allIdentities: allIdentities,
     neighbours: neighbours, isConnected: isConnected, reachable: reachable,
     pathTo: pathTo, resolveTarget: resolveTarget, gatewayObj: gatewayObj,
     runCommand: runCommand, completeCommand: completeCommand,

@@ -207,8 +207,9 @@
       ],
       steps: STEPS,
       totalXp: TOTAL_XP,
+      identities: { pc: { ip: PC_IP }, switch: { ip: SWITCH_IP, isGateway: true } },
       nextLabel: 'Open Mission 2 Now',
-      nextHref: 'open-world.html?mission=2&v=20261227f'
+      nextHref: 'open-world.html?mission=2&v=20261227g'
     },
     mission2: {
       id: 'mission2', num: 2,
@@ -227,8 +228,10 @@
       ],
       steps: STEPS2,
       totalXp: TOTAL_XP2,
+      identities: { pc: { ip: PC_IP }, pc2: { ip: PC2_IP, firewallOn: false },
+        switch: { ip: SWITCH_IP, isGateway: true } },
       nextLabel: 'Open Mission 3 Now',
-      nextHref: 'open-world.html?mission=3&v=20261227f'
+      nextHref: 'open-world.html?mission=3&v=20261227g'
     }
   };
 
@@ -253,7 +256,7 @@
       preset: preset, steps: steps, totalXp: total,
       identities: identities || {}, labState: labState || {},
       nextLabel: num < 10 ? 'Open Mission ' + (num + 1) + ' Now' : 'View Part B — Network Security',
-      nextHref: num < 10 ? 'open-world.html?mission=' + (num + 1) + '&v=20261227f' : 'part-b.html?v=20261227f'
+      nextHref: num < 10 ? 'open-world.html?mission=' + (num + 1) + '&v=20261227g' : 'part-b.html?v=20261227g'
     };
   }
   var WALK = S('walk-to-desk', 10, 'Walk to the desk',
@@ -494,6 +497,8 @@
       done: [],              // step ids completed for XP
       skipped: [],           // step ids skipped (no XP)
       completed: false,
+      everCompleted: false,  // once complete, always shown Completed (Retry keeps it)
+      bestXp: 0,
       presetReady: false,
       preparing: true,
       error: '',
@@ -529,6 +534,8 @@
     state.step += 1;
     if (state.step >= list.length) {
       state.completed = true;
+      state.everCompleted = true;
+      state.bestXp = Math.max(state.bestXp || 0, state.xp);
       state.completedAt = Date.now();
     }
     syncStepId(state);
@@ -537,6 +544,8 @@
 
   function resetState(state, baseline) {
     var fresh = createState(state.missionId);
+    fresh.everCompleted = !!state.everCompleted || !!state.completed;
+    fresh.bestXp = Math.max(state.bestXp || 0, state.xp || 0);
     fresh.presetReady = state.presetReady;
     fresh.preparing = state.preparing;
     fresh.startedAt = Date.now();
@@ -905,6 +914,8 @@
         done: state.done,
         skipped: state.skipped,
         completed: state.completed,
+        everCompleted: !!state.everCompleted || !!state.completed,
+        bestXp: Math.max(state.bestXp || 0, state.xp || 0),
         ts: Date.now()
       }));
     } catch (e) { /* storage unavailable: mission still works */ }
@@ -923,6 +934,9 @@
       state.xp = typeof saved.xp === 'number' ? Math.max(0, Math.min(totalXp(), saved.xp)) : 0;
       state.step = typeof saved.step === 'number'
         ? Math.max(0, Math.min(steps().length, Math.floor(saved.step))) : 0;
+      state.everCompleted = !!saved.everCompleted || !!saved.completed ||
+        state.step >= steps().length;
+      state.bestXp = Math.max(typeof saved.bestXp === 'number' ? saved.bestXp : 0, state.xp);
       state.completed = !!saved.completed || state.step >= steps().length;
       if (state.completed) {
         state.step = steps().length;
@@ -1264,7 +1278,7 @@
     osiBtn.type = 'button';
     osiBtn.style.display = mission.num === 4 ? '' : 'none';
     osiBtn.addEventListener('click', function () {
-      try { root.open('osi-simulator.html?v=20261227f', '_blank'); } catch (e) { /* ignore */ }
+      try { root.open('osi-simulator.html?v=20261227g', '_blank'); } catch (e) { /* ignore */ }
     });
     actions.appendChild(osiBtn);
     actions.appendChild(skipBtn);
@@ -1653,33 +1667,36 @@
         os.setLabState(labPatch);
       }
       var conf = mission.identities || {};
+      var roleNames = { pc: 'PC-01', pc2: 'PC-02', switch: 'SWITCH-01',
+        switch2: 'SWITCH-02', router: 'ROUTER-01', ap: 'AP-01',
+        laptop: 'LAPTOP-01', server: 'SERVER-01' };
       Object.keys(presetObjects).forEach(function (role) {
-        if (role === 'list') return;
+        if (role === 'list' || role === 'desk' || role === 'desk2') return;
         var obj = presetObjects[role];
         if (!obj) return;
-        var id = os.identityFor(obj);
         var patch = conf[role];
         if (!patch) {
           if (role === 'pc') patch = { ip: PC_IP };
           else if (role === 'pc2') patch = { ip: PC2_IP, firewallOn: false };
-          else if (role === 'switch' && mission.num === 1) patch = { ip: SWITCH_IP, isGateway: true };
+          else if (role === 'switch') patch = { ip: SWITCH_IP, isGateway: true };
           else return;
         }
-        if (typeof os.updateSettings === 'function') {
-          var sp = {};
-          ['ip', 'mask', 'gateway', 'dns', 'firewallOn'].forEach(function (f) {
-            if (patch[f] !== undefined) sp[f] = patch[f];
-          });
-          os.updateSettings(obj, sp);
-        }
-        if (id) {
-          if (patch.ip) id.ip = patch.ip;
-          if (patch.mask) id.mask = patch.mask;
-          if (patch.gateway) id.gateway = patch.gateway;
-          if (patch.dns) id.dns = patch.dns;
-          if (patch.firewallOn !== undefined) id.firewallOn = !!patch.firewallOn;
-          id.isGateway = patch.isGateway !== undefined ? !!patch.isGateway : id.ip === '192.168.1.1';
-          id.released = false;
+        var full = { name: roleNames[role] || undefined,
+          mask: '255.255.255.0', gateway: '192.168.1.1', dns: '192.168.1.1' };
+        Object.keys(patch).forEach(function (k) { full[k] = patch[k]; });
+        if (typeof os.pinIdentity === 'function') {
+          os.pinIdentity(obj, full);
+        } else {
+          var id = os.identityFor(obj);
+          if (id) {
+            if (full.name) { id.name = full.name; id.hostname = full.name; }
+            if (full.ip) id.ip = full.ip;
+            id.mask = full.mask; id.gateway = full.gateway; id.dns = full.dns;
+            if (full.firewallOn !== undefined) id.firewallOn = !!full.firewallOn;
+            id.isGateway = full.isGateway !== undefined ? !!full.isGateway : id.ip === '192.168.1.1';
+            id.released = false;
+          }
+          if (typeof os.updateSettings === 'function') os.updateSettings(obj, full);
         }
       });
     } catch (e) { /* identities still assigned by CyberOS defaults */ }
@@ -1772,7 +1789,7 @@
       if (retryLocked) {
         retryLocked.textContent = 'Start Mission ' + (mission.num - 1);
         retryLocked.onclick = function () {
-          root.location.href = 'open-world.html?mission=' + (mission.num - 1) + '&v=20261227f';
+          root.location.href = 'open-world.html?mission=' + (mission.num - 1) + '&v=20261227g';
         };
       }
       return;
@@ -1797,7 +1814,7 @@
     if (mission.num === 4 && document.addEventListener) {
       document.addEventListener('keydown', function (e) {
         if ((e.key === 'o' || e.key === 'O') && !osState().open) {
-          try { root.open('osi-simulator.html?v=20261227f', '_blank'); } catch (err) { /* ignore */ }
+          try { root.open('osi-simulator.html?v=20261227g', '_blank'); } catch (err) { /* ignore */ }
         }
       });
     }

@@ -1,7 +1,7 @@
 /* Cyber World Part A — data-driven module/lesson pages, sequential unlock. */
 (function (root) {
   'use strict';
-  var VERSION = '20261227f';
+  var VERSION = '20261227g';
   var MISSION_TITLES = {
     1: 'Connect Your First PC', 2: 'Connect Two PCs',
     3: 'Choose and Connect the Right Cables', 4: 'Follow a Frame Through the OSI Layers',
@@ -37,7 +37,7 @@
     var store = storage || root.localStorage;
     try {
       var saved = JSON.parse((store && store.getItem('cyberworld_mission' + num)) || 'null');
-      return !!saved && !!saved.completed;
+      return !!saved && (!!saved.completed || !!saved.everCompleted);
     } catch (e) { return false; }
   }
   function lessonProgress() { return readJSON('cyberworld_parta_lessons', {}); }
@@ -72,6 +72,15 @@
   }
 
   function renderPartA() {
+    var missionHost = document.getElementById('missionList');
+    if (missionHost) {
+      /* All 10 missions always stay listed: completed ones turn green with
+         a Completed badge and a Retry button, never disappear. */
+      missionHost.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(missionCard).join('');
+      if (root.CWMissionProgress) {
+        try { root.CWMissionProgress.applyToPage(document, root.localStorage); } catch (e) { /* static */ }
+      }
+    }
     var list = document.getElementById('moduleList');
     if (!list) return;
     list.innerHTML = modules().map(function (m) {
@@ -123,10 +132,10 @@
         '<div><h3 style="font-size:18px">Lesson ' + (i + 1) + ': ' + esc(l.title) + '</h3>' +
         '<p style="color:var(--ink-2);font-size:14.5px">' + esc((l.topics || []).join(' • ')) + '</p>' +
         '<div class="type-chips"><span>Concept</span><span>3D Task</span><span>Terminal</span><span>Quiz</span>' +
-        '<span>' + (done ? 'Completed' : open ? 'Unlocked' : 'Locked — finish the previous lesson') + '</span></div></div>' +
+        '<span>' + (done ? '✓ Completed' : open ? 'Unlocked' : 'Locked — finish the previous lesson') + '</span></div></div>' +
         (open
           ? '<a class="btn btn-primary" href="lesson.html?l=' + l.id + '&v=' + VERSION + '">' +
-            (done ? 'Review Lesson' : 'Start Lesson') + '</a>'
+            (done ? 'Retry Lesson' : 'Start Lesson') + '</a>'
           : '<span class="status soon">Locked</span>') + '</article>';
     }).join('');
     var missions = MODULE_MISSIONS[mod.num] || [];
