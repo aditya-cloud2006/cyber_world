@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OSI Model Simulator | Cyber World Part A</title>
+<meta name="description" content="Watch a message travel through the 7 OSI layers: encapsulation, signals on the cable, Switch MAC reading, Router IP reading and decapsulation." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+:root{--ink:#0f1b2d;--ink2:#43536b;--line:#e3e9f4;--accent:#4f46e5;--accent2:#0891b2;--bg:#f6f9ff;--font:"Plus Jakarta Sans",system-ui,sans-serif;--mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:linear-gradient(180deg,#eef2ff,#f6f9ff 40%,#fff);line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+a{color:var(--accent);font-weight:800;text-decoration:none}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(28px,4.5vw,44px);line-height:1.15;margin:8px 0}
+.lead{color:var(--ink2);font-size:17px;max-width:820px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 38px rgba(15,27,45,.09);padding:20px;margin-top:20px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.controls label{font-weight:800;font-size:13px;color:var(--ink2)}
+select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;font:inherit;font-weight:700;background:#fff}
+input[type=text]{min-width:210px}
+.btn{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 17px;font:inherit;font-weight:800;cursor:pointer}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.btn:disabled{opacity:.45;cursor:default}
+.stage{position:relative;overflow:hidden;background:linear-gradient(180deg,#f8faff,#eef2ff);border:1px solid var(--line);border-radius:18px;padding:18px 14px 8px;margin-top:16px}
+.path{display:grid;grid-template-columns:1fr 1.15fr 1.15fr 1fr;gap:8px;align-items:end;text-align:center;position:relative;z-index:2}
+.device{font-weight:800;font-size:14px}
+.device .box{height:74px;border-radius:14px;background:#0f1b2d;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:7px;box-shadow:0 10px 24px rgba(15,27,45,.22);transition:box-shadow .3s,transform .3s}
+.device small{display:block;color:var(--ink2);font-weight:700;font-size:12px}
+.device.active .box{box-shadow:0 0 0 4px #a5b4fc,0 0 34px rgba(79,70,229,.65);transform:translateY(-3px)}
+.cable{height:12px;border-radius:99px;background:linear-gradient(90deg,#2563eb,#38bdf8,#2563eb);margin:26px 2% 8px;position:relative;overflow:visible}
+.cable:before{content:"Ethernet cable — electrical signals (bits)";position:absolute;left:50%;transform:translateX(-50%);top:16px;font-size:12px;font-weight:800;color:var(--ink2);white-space:nowrap}
+.pulse{position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:#facc15;box-shadow:0 0 22px 8px rgba(250,204,21,.85);transform:translate(-50%,-50%);left:2%;transition:left .9s ease;z-index:3}
+.pulse:after{content:"1010";position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;font-weight:800;color:#92400e}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:34px}
+.stack h3{font-size:16px;margin-bottom:10px}
+.layer{width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin-bottom:7px;font:inherit;font-weight:800;cursor:pointer;background:#fff;display:flex;justify-content:space-between;gap:10px;align-items:center;transition:transform .25s,box-shadow .25s}
+.layer small{font-weight:700;color:var(--ink2)}
+.layer.active{transform:scale(1.025);box-shadow:0 10px 26px rgba(15,27,45,.16);border-color:currentColor}
+.layer.done{opacity:.92}
+.pdu{margin-top:16px;border:1px dashed #a5b4fc;background:#f8faff;border-radius:14px;padding:14px}
+.pdu h3{font-size:15px;margin-bottom:9px}
+.blocks{display:flex;flex-wrap:wrap;gap:6px}
+.block{border-radius:9px;padding:8px 10px;color:#fff;font-weight:800;font-size:12.5px;font-family:var(--mono)}
+.block.data{background:#0f1b2d}
+.explain{display:grid;grid-template-columns:1.25fr .75fr;gap:18px}
+.explain h2{font-size:23px;margin-bottom:8px}
+.explain p{color:var(--ink2);font-weight:600}
+.fields{font-family:var(--mono);font-size:13px;background:#0f1b2d;color:#dbeafe;border-radius:14px;padding:15px;white-space:pre-wrap;line-height:1.75;min-height:120px}
+.progress{height:11px;background:#e3e9f4;border-radius:99px;overflow:hidden;margin-top:14px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .35s}
+.done-msg{display:none;margin-top:14px;background:#dcfce7;color:#166534;border-radius:13px;padding:14px 16px;font-weight:800}
+.done-msg.show{display:block}
+.tcpip{display:none;margin-top:14px}
+.tcpip.show{display:block}
+.tcpip table{width:100%;border-collapse:collapse;font-weight:700}
+.tcpip td,.tcpip th{border:1px solid var(--line);padding:10px;text-align:left}
+@media(max-width:820px){.columns,.explain{grid-template-columns:1fr}.path{grid-template-columns:1fr 1fr}.device .box{height:58px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="module.html?m=a4">← Back to Module A4</a>
+<div style="margin-top:16px"><span class="eyebrow">Part A • Module A4 • Lab</span>
+<h1>OSI Model Simulator</h1>
+<p class="lead">Send a real message from Sender PC to Receiver PC. Watch encapsulation down the 7 layers,
+signals travelling on the cable, the Switch reading the MAC address, the Router reading the IP address,
+and decapsulation up the layers until your message appears.</p></div>
+
+<section class="panel" aria-label="Simulator controls">
+<div class="controls">
+<label>Message <input type="text" id="msg" value="Hello Cyber World" maxlength="42" /></label>
+<label>Protocol
+<select id="proto">
+<option value="http">HTTP — web page</option>
+<option value="dns">DNS — name lookup</option>
+<option value="ping">Ping — ICMP echo</option>
+</select></label>
+<label>Speed
+<select id="speed"><option value="1700">Slow</option><option value="1100" selected>Normal</option><option value="650">Fast</option></select></label>
+<button class="btn primary" id="playBtn" type="button">▶ Play</button>
+<button class="btn" id="backBtn" type="button">← Step Back</button>
+<button class="btn" id="nextBtn" type="button">Step Forward →</button>
+<button class="btn" id="resetBtn" type="button">Reset</button>
+<button class="btn" id="tcpipBtn" type="button" aria-pressed="false">TCP/IP 4-Layer View</button>
+</div>
+<div class="progress" role="progressbar" aria-label="Simulator progress"><i id="bar"></i></div>
+
+<div class="stage">
+<div class="path">
+<div class="device" id="dev-sender"><div class="box">🖥️</div>Sender PC<small>192.168.1.10<br>MAC AA:01</small></div>
+<div class="device" id="dev-switch"><div class="box">🔀</div>Switch<small>Layer 2<br>reads MAC</small></div>
+<div class="device" id="dev-router"><div class="box">📡</div>Router<small>Layer 3<br>reads IP</small></div>
+<div class="device" id="dev-receiver"><div class="box">🖥️</div>Receiver PC<small>192.168.2.11<br>MAC BB:02</small></div>
+</div>
+<div class="cable"><div class="pulse" id="pulse"></div></div>
+<div class="columns">
+<div class="stack"><h3>Sender — encapsulation (down)</h3><div id="senderStack"></div></div>
+<div class="stack"><h3>Receiver — decapsulation (up)</h3><div id="receiverStack"></div></div>
+</div>
+<div class="pdu"><h3 id="pduTitle">PDU right now: Data</h3><div class="blocks" id="blocks"></div></div>
+</div>
+
+<div class="tcpip" id="tcpipBox">
+<h3 style="margin-bottom:10px">OSI 7 layers ↔ TCP/IP 4 layers</h3>
+<table><tr><th>TCP/IP layer</th><th>OSI layers inside it</th><th>Example</th></tr>
+<tr><td>Application</td><td>7 Application, 6 Presentation, 5 Session</td><td>HTTP, DNS, SMTP</td></tr>
+<tr><td>Transport</td><td>4 Transport</td><td>TCP, UDP</td></tr>
+<tr><td>Internet</td><td>3 Network</td><td>IP, ICMP, routing</td></tr>
+<tr><td>Network Access</td><td>2 Data Link, 1 Physical</td><td>Ethernet, Wi-Fi, cables, signals</td></tr></table>
+</div>
+<div class="done-msg" id="doneMsg" role="status"></div>
+</section>
+
+<section class="panel explain">
+<div><span class="eyebrow" id="stepEyebrow">Step 0</span>
+<h2 id="stepTitle">Press Play</h2>
+<p id="stepText">Click any layer on the left or right to learn what it does, or press Play and watch the message travel.</p></div>
+<div class="fields" id="fields">Header fields will appear here, layer by layer.</div>
+</section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var LAYERS = [
+    { n: 7, name: 'Application', color: '#7c3aed', pdu: 'Data',
+      explain: 'The app you use: browser, DNS client or ping tool. It creates the message and chooses the protocol.',
+      fields: function (c) { return 'Protocol: ' + c.protoName + '\n' + c.appLine + '\nMessage: "' + c.msg + '"'; } },
+    { n: 6, name: 'Presentation', color: '#9333ea', pdu: 'Data',
+      explain: 'Formats the data so both sides understand it: character encoding, compression and encryption (TLS) live here.',
+      fields: function () { return 'Encoding: UTF-8\nCompression: none\nEncryption: TLS-ready'; } },
+    { n: 5, name: 'Session', color: '#c026d3', pdu: 'Data',
+      explain: 'Opens, keeps and closes the conversation between the two apps, so replies go to the right dialogue.',
+      fields: function () { return 'Session: opened\nDialogue: request / response\nCheckpoint: sync'; } },
+    { n: 4, name: 'Transport', color: '#2563eb', pdu: 'Segment',
+      explain: 'TCP or UDP. It adds port numbers so the right app receives the data. TCP also numbers bytes, waits for ACKs and resends lost pieces.',
+      fields: function (c) { return 'Protocol: ' + c.transport + '\nSource port: 52341\nDestination port: ' + c.port + '\n' + c.transportLine; } },
+    { n: 3, name: 'Network', color: '#0891b2', pdu: 'Packet',
+      explain: 'IP addressing and routing. It adds source and destination IP. Routers read this layer to choose the best path between networks.',
+      fields: function () { return 'Source IP: 192.168.1.10\nDestination IP: 192.168.2.11\nTTL: 64\nProtocol: ' + 'see Transport'; } },
+    { n: 2, name: 'Data Link', color: '#059669', pdu: 'Frame',
+      explain: 'Ethernet framing for one local link. It adds source and destination MAC addresses and an FCS error check. Switches read this layer.',
+      fields: function () { return 'Destination MAC: router interface (next hop)\nSource MAC: AA:01 (Sender PC)\nEtherType: 0x0800 (IPv4)\nFCS: CRC-32'; } },
+    { n: 1, name: 'Physical', color: '#d97706', pdu: 'Bits',
+      explain: 'The frame becomes signals: electrical voltage changes on copper cable, light pulses in fibre, or radio waves in Wi-Fi. This is where bits travel.',
+      fields: function () { return 'Signal: electrical pulses on Cat6\nEncoding: 1000BASE-T\nBits: 101010111100...'; } }
+  ];
+  var PROTOS = {
+    http: { name: 'HTTP', port: 80, transport: 'TCP',
+      app: function (m) { return 'GET / HTTP/1.1  Host: cyberworld.local  (message: "' + m + '")'; },
+      tline: 'Sequence: 1  ACK expected  (reliable)' },
+    dns: { name: 'DNS', port: 53, transport: 'UDP',
+      app: function () { return 'Query: cyberworld.local  Type: A'; },
+      tline: 'No handshake, no ACK  (fast, small query)' },
+    ping: { name: 'ICMP Echo (Ping)', port: '— (ICMP, no ports)', transport: 'ICMP',
+      app: function (m) { return 'Echo Request, data: "' + m + '"'; },
+      tline: 'ICMP Type 8, Code 0  (echo request)' }
+  };
+  function ctx() {
+    var p = PROTOS[document.getElementById('proto').value];
+    var msg = document.getElementById('msg').value.trim() || 'Hello';
+    return { msg: msg, protoName: p.name, port: p.port, transport: p.transport,
+      appLine: p.app(msg), transportLine: p.tline };
+  }
+  /* Journey steps: sender down, cable, switch, router, cable, receiver up. */
+  function buildSteps() {
+    var steps = [];
+    LAYERS.forEach(function (l, i) {
+      steps.push({ side: 'sender', layer: i, device: 'sender', pulse: 4,
+        title: 'Sender Layer ' + l.n + ' — ' + l.name,
+        text: l.explain + ' The PDU is now called: ' + l.pdu + '.' });
+    });
+    steps.push({ side: 'wire', layer: 6, device: 'switch', pulse: 34,
+      title: 'Signals travel on the cable',
+      text: 'Bits become electrical signals on the Cat6 cable and reach the Switch. Every device on this link receives the signals; only the addressed MAC accepts the frame.' });
+    steps.push({ side: 'switch', layer: 5, device: 'switch', pulse: 40,
+      title: 'Switch reads the MAC address (Layer 2)',
+      text: 'The Switch checks Destination MAC in its MAC address table and forwards the frame only out of the Router port. It does not read IP addresses.' });
+    steps.push({ side: 'wire', layer: 6, device: 'router', pulse: 62,
+      title: 'Signals travel to the Router',
+      text: 'A new frame carries the same IP packet on the next link. MAC addresses change per link; IP addresses stay end to end.' });
+    steps.push({ side: 'router', layer: 4, device: 'router', pulse: 68,
+      title: 'Router reads the IP address (Layer 3)',
+      text: 'The Router reads Destination IP 192.168.2.11, checks its routing table (longest-prefix match), decrements TTL, builds a new frame with the Receiver MAC, and forwards it.' });
+    steps.push({ side: 'wire', layer: 6, device: 'receiver', pulse: 94,
+      title: 'Signals reach the Receiver PC',
+      text: 'Electrical signals arrive at the Receiver network card, which rebuilds the frame and checks the FCS error code.' });
+    for (var i = LAYERS.length - 1; i >= 0; i--) {
+      (function (l, idx) {
+        steps.push({ side: 'receiver', layer: idx, device: 'receiver', pulse: 96,
+          title: 'Receiver Layer ' + l.n + ' — ' + l.name,
+          text: 'Decapsulation: the ' + l.name + ' header is read and removed. ' + l.explain });
+      })(LAYERS[i], i);
+    }
+    steps.push({ side: 'done', layer: 0, device: 'receiver', pulse: 98,
+      title: 'Message delivered',
+      text: 'The original message appears in the receiving app, exactly as sent. Encapsulation added headers; decapsulation removed them in reverse order.' });
+    return steps;
+  }
+  var steps = buildSteps();
+  var idx = -1, timer = null, countedRun = false;
+
+  function stackHtml(side) {
+    return LAYERS.map(function (l, i) {
+      return '<button type="button" class="layer" data-side="' + side + '" data-i="' + i +
+        '" style="color:' + l.color + '"><span>L' + l.n + ' ' + l.name + '</span><small>' + l.pdu + '</small></button>';
+    }).join('');
+  }
+  document.getElementById('senderStack').innerHTML = stackHtml('sender');
+  document.getElementById('receiverStack').innerHTML = stackHtml('receiver');
+
+  function headersFor(step) {
+    var c = ctx();
+    var blocks = [{ t: '"' + c.msg + '"', color: '#0f1b2d', cls: 'data' }];
+    var upto;
+    if (step.side === 'sender') upto = step.layer;
+    else if (step.side === 'receiver' || step.side === 'done') upto = step.layer;
+    else upto = 6;
+    for (var i = upto; i >= 3; i--) {
+      var l = LAYERS[i];
+      var label = i === 3 ? c.transport + ' hdr' : i === 4 ? 'IP hdr' : i === 5 ? 'Eth hdr + FCS' : 'Bits';
+      blocks.unshift({ t: label, color: l.color });
+    }
+    if (step.side === 'wire' || step.side === 'switch' || step.side === 'router') {
+      blocks = [{ t: '1010 signals', color: '#d97706' }].concat(blocks);
+    }
+    return blocks;
+  }
+
+  function render() {
+    var step = idx >= 0 ? steps[idx] : null;
+    document.querySelectorAll('.layer').forEach(function (el) {
+      var side = el.getAttribute('data-side'), i = Number(el.getAttribute('data-i'));
+      el.classList.toggle('active', !!step && step.side === side && step.layer === i);
+      el.classList.toggle('done', !!step && ((side === 'sender' && step.side !== 'sender' && step.side !== 'done' || side === 'sender' && step.layer > i) ||
+        (side === 'receiver' && step.side === 'receiver' && step.layer < i) ||
+        (step.side === 'done')));
+      el.style.background = step && step.side === side && step.layer === i
+        ? LAYERS[i].color + '22' : '#fff';
+    });
+    ['sender', 'switch', 'router', 'receiver'].forEach(function (d) {
+      document.getElementById('dev-' + d).classList.toggle('active', !!step && step.device === d);
+    });
+    document.getElementById('pulse').style.left = (step ? step.pulse : 2) + '%';
+    document.getElementById('bar').style.width =
+      (idx < 0 ? 0 : Math.round(((idx + 1) / steps.length) * 100)) + '%';
+    document.getElementById('backBtn').disabled = idx < 0;
+    document.getElementById('nextBtn').disabled = idx >= steps.length - 1;
+    if (!step) return;
+    var c = ctx();
+    document.getElementById('stepEyebrow').textContent =
+      'Step ' + (idx + 1) + ' of ' + steps.length;
+    document.getElementById('stepTitle').textContent = step.title;
+    document.getElementById('stepText').textContent = step.text;
+    var layer = LAYERS[step.layer];
+    document.getElementById('fields').textContent =
+      'Layer ' + layer.n + ' ' + layer.name + ' header\n' + layer.fields(c);
+    document.getElementById('pduTitle').textContent = 'PDU right now: ' +
+      (step.side === 'done' ? 'Data (delivered)' : layer.pdu);
+    document.getElementById('blocks').innerHTML = headersFor(step).map(function (b) {
+      return '<span class="block" style="background:' + b.color + '">' +
+        b.t.replace(/</g, '&lt;') + '</span>';
+    }).join('');
+    if (step.side === 'done' && !countedRun) {
+      countedRun = true;
+      try {
+        var n = parseInt(localStorage.getItem('cyberworld_osi_runs'), 10) || 0;
+        localStorage.setItem('cyberworld_osi_runs', String(n + 1));
+        localStorage.setItem('cyberworld_osi_complete', 'true');
+      } catch (e) { /* storage unavailable */ }
+      var done = document.getElementById('doneMsg');
+      done.textContent = 'Run complete. Message delivered: "' + c.msg + '" via ' + c.protoName +
+        '. If you came from Mission 4, return to that tab — the OSI step is done.';
+      done.classList.add('show');
+    }
+  }
+  function stop() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    document.getElementById('playBtn').textContent = '▶ Play';
+  }
+  function go(n) {
+    idx = Math.max(-1, Math.min(steps.length - 1, n));
+    if (idx < steps.length - 1) {
+      document.getElementById('doneMsg').classList.remove('show');
+    }
+    render();
+  }
+  document.getElementById('playBtn').addEventListener('click', function () {
+    if (timer) { stop(); return; }
+    if (idx >= steps.length - 1) { idx = -1; countedRun = false; }
+    this.textContent = '⏸ Pause';
+    var speed = Number(document.getElementById('speed').value);
+    timer = setInterval(function () {
+      go(idx + 1);
+      if (idx >= steps.length - 1) stop();
+    }, speed);
+    go(idx + 1);
+  });
+  document.getElementById('nextBtn').addEventListener('click', function () { stop(); go(idx + 1); });
+  document.getElementById('backBtn').addEventListener('click', function () { stop(); go(idx - 1); });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    stop(); countedRun = false; go(-1);
+    document.getElementById('stepTitle').textContent = 'Press Play';
+    document.getElementById('stepText').textContent =
+      'Click any layer to learn what it does, or press Play and watch the message travel.';
+    document.getElementById('fields').textContent = 'Header fields will appear here, layer by layer.';
+    document.getElementById('blocks').innerHTML = '';
+    document.getElementById('pduTitle').textContent = 'PDU right now: Data';
+  });
+  document.getElementById('tcpipBtn').addEventListener('click', function () {
+    var box = document.getElementById('tcpipBox');
+    var show = box.classList.toggle('show');
+    this.setAttribute('aria-pressed', show ? 'true' : 'false');
+  });
+  document.querySelectorAll('.layer').forEach(function (el) {
+    el.addEventListener('click', function () {
+      stop();
+      var i = Number(el.getAttribute('data-i'));
+      var l = LAYERS[i], c = ctx();
+      document.getElementById('stepEyebrow').textContent = 'Layer ' + l.n;
+      document.getElementById('stepTitle').textContent = 'Layer ' + l.n + ' — ' + l.name + ' (' + l.pdu + ')';
+      document.getElementById('stepText').textContent = l.explain;
+      document.getElementById('fields').textContent =
+        'Layer ' + l.n + ' ' + l.name + ' header\n' + l.fields(c);
+    });
+  });
+  ['msg', 'proto'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', function () { steps = buildSteps(); render(); });
+  });
+  render();
+  /* Exposed for logic tests. */
+  window.__osiSim = { steps: steps, layers: LAYERS, go: go,
+    get index() { return idx; } };
+})();
+</script>
+</body>
+</html>
