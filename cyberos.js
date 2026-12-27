@@ -1479,6 +1479,10 @@
     });
     var gw = gatewayObj();
     if (gw && reachable(ctx.pc, gw)) { var gi = identityFor(gw); seen[gi.ip] = gi; }
+    /* Devices reached through a switch (for example PC-02) are learned too. */
+    allIdentities().forEach(function (n) {
+      if (n.obj && n.obj !== ctx.pc && reachable(ctx.pc, n.obj)) seen[n.ip] = n;
+    });
     Object.keys(seen).sort().forEach(function (ip) {
       lines.push('  ' + pad(ip, 22) + pad(seen[ip].mac.replace(/:/g, '-').toLowerCase(), 22) + 'dynamic');
     });

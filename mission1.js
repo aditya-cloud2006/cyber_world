@@ -1,4 +1,5 @@
 /* Cyber World — Mission 1: Connect Your First PC
+ *                 Mission 2: Connect Two PCs
  *
  * Guided teaching mission with a PRE-PLACED preset: the desk, PC and Switch
  * are already in the hall before the student starts. The student only does
@@ -8,7 +9,9 @@
  *
  * Activation: open-world.html loads cyberos.js, then this file.
  *   ?mission=1      start Mission 1
+ *   ?mission=2      start Mission 2
  *   ?missiontest=1  start Mission 1 + expose window.__missionTestResult
+ *   ?missiontest=2  start Mission 2 + expose window.__missionTestResult
  * Without either parameter this file only exports its definitions.
  *
  * Future missions: add an entry to MISSIONS with a preset layout (devices
@@ -20,8 +23,8 @@
   var root = typeof window !== 'undefined' ? window : globalThis;
   if (root.Mission1 && root.Mission1.__initialized) return;
 
-  var STORAGE_KEY = 'cyberworld_mission1';
   var PC_IP = '192.168.1.10';
+  var PC2_IP = '192.168.1.11';
   var SWITCH_IP = '192.168.1.1';
 
   /* ------------------------------------------------------------------ */
@@ -111,41 +114,148 @@
 
   var TOTAL_XP = STEPS.reduce(function (sum, s) { return sum + s.xp; }, 0);
 
+  var STEPS2 = [
+    {
+      id: 'walk-to-desk', xp: 10,
+      title: 'Walk to the long desk',
+      instruction: 'Your lab is ready: PC-01 on the left, a Switch in the centre and PC-02 on the right are already placed on the long desk. Walk to the glowing marker near the desk.',
+      hint: 'Use W A S D to walk and the mouse to look around. There is no time limit.'
+    },
+    {
+      id: 'pick-wire', xp: 10,
+      title: 'Pick up the Copper Straight-Through wire',
+      instruction: 'Press C, then choose Copper Straight-Through (the blue wire). Each PC needs its own cable to the Switch.',
+      hint: 'PC to Switch always uses a Copper Straight-Through cable.'
+    },
+    {
+      id: 'connect-pc1-switch', xp: 15,
+      title: 'Connect PC-01 to the Switch',
+      instruction: 'Look at the port on PC-01 (the left PC) and walk close so the head plugs in by itself. Then take the other head to a free Switch port and walk close again.',
+      hint: 'No clicking and no keys: aim at the glowing port and walk closer until it slides in.'
+    },
+    {
+      id: 'connect-pc2-switch', xp: 15,
+      title: 'Connect PC-02 to the Switch',
+      instruction: 'A fresh wire head is ready. Connect PC-02 (the right PC) to another free Switch port the same way: look at the port and walk close.',
+      hint: 'Use a different free FastEthernet port on the Switch, for example FastEthernet0/2.'
+    },
+    {
+      id: 'open-desktop', xp: 10,
+      title: 'Open the PC-01 desktop',
+      instruction: 'Press Esc to put the wire down, then click PC-01 (the left PC) to open its desktop inside the monitor screen.',
+      hint: 'If you are still holding a wire head, press Esc first, then click PC-01.'
+    },
+    {
+      id: 'open-powershell', xp: 10,
+      title: 'Open PowerShell',
+      instruction: 'Open PowerShell from the Start menu or the taskbar.',
+      hint: 'PowerShell is where network engineers type commands to check a PC.'
+    },
+    {
+      id: 'run-ipconfig', xp: 15,
+      title: 'Run ipconfig in PowerShell',
+      instruction: 'In PowerShell, type ipconfig and press Enter. Find the IPv4 Address of PC-01: ' + PC_IP + '.',
+      hint: 'Type exactly: ipconfig — then press Enter.'
+    },
+    {
+      id: 'ping-pc2', xp: 20,
+      title: 'Ping PC-02',
+      instruction: 'In PowerShell, type ping ' + PC2_IP + ' and press Enter. Look for lines that say Reply from ' + PC2_IP + '. For this lab, PC-02 is set to allow ping replies.',
+      hint: 'A reply means both cables work: PC-01 to Switch and PC-02 to Switch.'
+    },
+    {
+      id: 'arp-pc2', xp: 15,
+      title: 'Run arp -a in Command Prompt',
+      instruction: 'Open Command Prompt, type arp -a and press Enter. Find ' + PC2_IP + ' in the list — the address next to it is the MAC address of PC-02.',
+      hint: 'Use Command Prompt for this step. The ARP table shows IP addresses matched to MAC addresses.'
+    },
+    {
+      id: 'create-shared-lab', xp: 15,
+      title: 'Create the Shared Lab folder',
+      instruction: 'Open File Explorer and create a new folder. Name it Shared Lab.',
+      hint: 'Use the New folder button in File Explorer, type Shared Lab, then press Enter.'
+    },
+    {
+      id: 'settings-network', xp: 15,
+      title: 'Check Network & Internet in Settings',
+      instruction: 'Open Settings, then click Network & Internet. Check that PC-01 shows as connected.',
+      hint: 'Settings shows the same connection you tested with ping, in a friendly page.'
+    },
+    {
+      id: 'mission-complete', xp: 20,
+      title: 'Mission complete',
+      instruction: 'You connected two PCs through a Switch and proved they can talk. Great work.',
+      hint: 'Mission complete.'
+    }
+  ];
+
+  var TOTAL_XP2 = STEPS2.reduce(function (sum, s) { return sum + s.xp; }, 0);
+
   var MISSIONS = {
     mission1: {
-      id: 'mission1',
+      id: 'mission1', num: 1,
+      storageKey: 'cyberworld_mission1',
       title: 'Mission 1 — Connect Your First PC',
       subtitle: 'Your desk, PC and Switch are already placed. You only connect the cable and use the PC.',
-      /* Pre-placed preset: placed for the student before the mission starts.
-         Entries with on:'desk' sit on top of the desk entry. */
+      preparing: 'Preparing your mission room... placing your desk, PC and Switch.',
+      spawn: { x: 0, z: 4.7, pitch: 0.52 },
+      marker: { x: 0, z: 4.35 },
       preset: [
         { role: 'desk', id: 'desk', label: 'Desk', x: 0, z: 2.6, rot: 0 },
         { role: 'pc', id: 'pc_pt', label: 'PC', x: -0.45, z: 2.6, rot: 0, on: 'desk' },
         { role: 'switch', id: 'switch_pt', label: 'Switch', x: 0.45, z: 2.6, rot: 0, on: 'desk' }
       ],
       steps: STEPS,
-      totalXp: TOTAL_XP
+      totalXp: TOTAL_XP,
+      nextLabel: 'Next: Mission 2 — Connect Two PCs',
+      nextHref: 'open-world.html?mission=2&v=20261227c'
+    },
+    mission2: {
+      id: 'mission2', num: 2,
+      storageKey: 'cyberworld_mission2',
+      title: 'Mission 2 — Connect Two PCs',
+      subtitle: 'PC-01, the Switch and PC-02 are already placed on the long desk. You only connect the cables and use PC-01.',
+      preparing: 'Preparing your mission room... placing the long desk, PC-01, the Switch and PC-02.',
+      spawn: { x: 0, z: 5.3, pitch: 0.45 },
+      marker: { x: 0, z: 4.7 },
+      preset: [
+        { role: 'desk', id: 'desk', label: 'Desk', x: -0.85, z: 2.6, rot: 0 },
+        { role: 'desk2', id: 'desk', label: 'Desk', x: 0.85, z: 2.6, rot: 0 },
+        { role: 'pc', id: 'pc_pt', label: 'PC-01', x: -1.1, z: 2.6, rot: 0, on: 'desk' },
+        { role: 'switch', id: 'switch_pt', label: 'Switch', x: 0, z: 2.6, rot: 0, on: 'desk' },
+        { role: 'pc2', id: 'pc_pt', label: 'PC-02', x: 1.1, z: 2.6, rot: 0, on: 'desk2' }
+      ],
+      steps: STEPS2,
+      totalXp: TOTAL_XP2,
+      nextLabel: 'Practise in Open World',
+      nextHref: 'open-world.html?v=20261227c'
     }
   };
+
+  var mission = MISSIONS.mission1;
+  function steps() { return mission.steps; }
+  function totalXp() { return mission.totalXp; }
+  function missionDef(id) { return MISSIONS[id] || MISSIONS.mission1; }
 
   /* ------------------------------------------------------------------ */
   /* Pure state machine (no DOM — unit-testable in Node)                 */
   /* ------------------------------------------------------------------ */
 
-  function createState() {
+  function createState(missionId) {
+    var def = missionDef(missionId || mission.id);
     return {
-      missionId: 'mission1',
-      step: 0,               // index into STEPS; STEPS.length when finished
-      stepId: STEPS[0].id,
+      missionId: def.id,
+      step: 0,               // index into steps; steps.length when finished
+      stepId: def.steps[0].id,
       xp: 0,
-      totalXp: TOTAL_XP,
+      totalXp: def.totalXp,
       done: [],              // step ids completed for XP
       skipped: [],           // step ids skipped (no XP)
       completed: false,
       presetReady: false,
       preparing: true,
       error: '',
-      hint: STEPS[0].hint,
+      hint: def.steps[0].hint,
       startedAt: null,
       completedAt: null,
       /* Counts of CyberOS activity that existed before this run, so a
@@ -156,14 +266,16 @@
   }
 
   function syncStepId(state) {
-    state.stepId = state.step < STEPS.length ? STEPS[state.step].id : 'finished';
+    var list = missionDef(state.missionId).steps;
+    state.stepId = state.step < list.length ? list[state.step].id : 'finished';
     return state;
   }
 
   /* Complete (or skip) the current step. Returns the finished step or null. */
   function completeCurrent(state, skipped) {
-    if (state.completed || state.step >= STEPS.length) return null;
-    var step = STEPS[state.step];
+    var list = missionDef(state.missionId).steps;
+    if (state.completed || state.step >= list.length) return null;
+    var step = list[state.step];
     if (skipped) {
       if (state.skipped.indexOf(step.id) < 0) state.skipped.push(step.id);
     } else {
@@ -173,7 +285,7 @@
       }
     }
     state.step += 1;
-    if (state.step >= STEPS.length) {
+    if (state.step >= list.length) {
       state.completed = true;
       state.completedAt = Date.now();
     }
@@ -182,7 +294,7 @@
   }
 
   function resetState(state, baseline) {
-    var fresh = createState();
+    var fresh = createState(state.missionId);
     fresh.presetReady = state.presetReady;
     fresh.preparing = state.preparing;
     fresh.startedAt = Date.now();
@@ -236,8 +348,9 @@
   function isPresetObj(obj, presetObj) {
     if (!obj || !presetObj) return false;
     if (obj === presetObj) return true;
-    return !!(obj.userData && obj.userData.missionPreset === 'mission1' &&
-      presetObj.userData && obj.userData.missionRole === presetObj.userData.missionRole);
+    return !!(obj.userData && presetObj.userData && obj.userData.missionPreset &&
+      obj.userData.missionPreset === presetObj.userData.missionPreset &&
+      obj.userData.missionRole === presetObj.userData.missionRole);
   }
 
   function connectionBetween(ctx, objA, objB) {
@@ -285,6 +398,12 @@
     'connect-switch': function (ctx) {
       return !!connectionBetween(ctx, ctx.pcObj, ctx.switchObj);
     },
+    'connect-pc1-switch': function (ctx) {
+      return !!connectionBetween(ctx, ctx.pcObj, ctx.switchObj);
+    },
+    'connect-pc2-switch': function (ctx) {
+      return !!connectionBetween(ctx, ctx.pc2Obj, ctx.switchObj);
+    },
     'open-desktop': function (ctx) {
       if (!ctx.desktopOpen) return false;
       if (ctx.desktopObj && ctx.pcObj) return isPresetObj(ctx.desktopObj, ctx.pcObj);
@@ -293,6 +412,15 @@
     },
     'open-explorer': function (ctx) {
       return appSeen(ctx, ['explorer', 'file explorer', 'files', 'windows explorer']);
+    },
+    'create-shared-lab': function (ctx) {
+      var base = (ctx.baseline && ctx.baseline.explorerCreated) || 0;
+      var list = Array.isArray(ctx.explorerCreated) ? ctx.explorerCreated : [];
+      var fresh = afterBaseline(list, base);
+      return fresh.some(function (e) {
+        return norm(e && e.name) === 'shared lab';
+      }) || fresh.length > 0 && list.length > (base <= list.length ? base : 0) &&
+        fresh.some(function (e) { return e && e.type === 'folder'; });
     },
     'create-in-explorer': function (ctx) {
       var base = (ctx.baseline && ctx.baseline.explorerCreated) || 0;
@@ -317,6 +445,23 @@
         return output.indexOf('Reply from ' + SWITCH_IP) >= 0 &&
           /bytes[=<]/i.test(output) &&
           !/unreachable|timed out/i.test(output);
+      });
+    },
+    'ping-pc2': function (ctx) {
+      return commandSeen(ctx, null, function (line) {
+        return /^ping(\s|$)/.test(line) && line.indexOf(PC2_IP) >= 0;
+      }, function (output) {
+        return output.indexOf('Reply from ' + PC2_IP) >= 0 &&
+          /bytes[=<]/i.test(output) &&
+          !/unreachable|timed out/i.test(output);
+      });
+    },
+    'arp-pc2': function (ctx) {
+      return commandSeen(ctx, CMD_SHELLS, function (line) {
+        return /^arp(\s|$)/.test(line) && line.indexOf('-a') >= 0;
+      }, function (output) {
+        return output.indexOf(PC2_IP) >= 0 &&
+          /([0-9a-f]{2}[-:]){5}[0-9a-f]{2}/i.test(output);
       });
     },
     'cmd-hostname': function (ctx) {
@@ -364,11 +509,25 @@
       case 'open-desktop':
         if (ctx.connectMode) return 'Press Esc first to put the wire down, then click the PC.';
         return '';
+      case 'connect-pc1-switch':
+        if (isPresetObj(ctx.firstPickObj, ctx.switchObj) &&
+            !connectionBetween(ctx, ctx.pcObj, ctx.switchObj)) {
+          return 'That head is in the Switch — that still works. Connect the other head to PC-01.';
+        }
+        return '';
+      case 'connect-pc2-switch':
+        if (!connectionBetween(ctx, ctx.pcObj, ctx.switchObj)) {
+          return 'PC-01 is not connected to the Switch yet. Connect that cable first, then PC-02.';
+        }
+        return '';
       case 'open-explorer':
       case 'create-in-explorer':
+      case 'create-shared-lab':
       case 'open-powershell':
       case 'run-ipconfig':
       case 'ping-switch':
+      case 'ping-pc2':
+      case 'arp-pc2':
       case 'cmd-hostname':
       case 'settings-network':
         if (!ctx.desktopOpen) return 'Open the PC desktop first: click the PC, then continue this step.';
@@ -386,6 +545,16 @@
         })) {
       return 'No reply yet. Check the cable is plugged into both the PC and the Switch, then ping again.';
     }
+    if (stepId === 'ping-pc2' &&
+        commandSeen(ctx, null, function (l) {
+          return /^ping(\s|$)/.test(l) && l.indexOf(PC2_IP) >= 0;
+        })) {
+      return 'No reply yet. Check both cables: PC-01 to Switch and PC-02 to Switch, then ping again.';
+    }
+    if (stepId === 'arp-pc2' &&
+        commandSeen(ctx, PS_SHELLS, function (l) { return /^arp(\s|$)/.test(l); })) {
+      return 'Open Command Prompt (not PowerShell) and run arp -a there.';
+    }
     if (stepId === 'cmd-hostname' &&
         commandSeen(ctx, PS_SHELLS, function (l) { return /^hostname(\s|$)/.test(l); })) {
       return 'Open Command Prompt (not PowerShell) and run hostname there.';
@@ -401,7 +570,7 @@
   /* ------------------------------------------------------------------ */
 
   var state = createState();
-  var presetObjects = { desk: null, pc: null, switch: null, list: [] };
+  var presetObjects = { list: [] };
   var active = false;
   var testMode = false;
   var pollTimer = null;
@@ -439,7 +608,7 @@
   function save() {
     try {
       if (!root.localStorage) return;
-      root.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      root.localStorage.setItem(mission.storageKey, JSON.stringify({
         step: state.step,
         xp: state.xp,
         done: state.done,
@@ -453,20 +622,20 @@
   function loadSaved() {
     try {
       if (!root.localStorage) return;
-      var raw = root.localStorage.getItem(STORAGE_KEY);
+      var raw = root.localStorage.getItem(mission.storageKey);
       if (!raw) return;
       var saved = JSON.parse(raw);
       var known = {};
-      STEPS.forEach(function (s) { known[s.id] = true; });
+      steps().forEach(function (s) { known[s.id] = true; });
       state.done = (Array.isArray(saved.done) ? saved.done : []).filter(function (id) { return known[id]; });
       state.skipped = (Array.isArray(saved.skipped) ? saved.skipped : []).filter(function (id) { return known[id]; });
-      state.xp = typeof saved.xp === 'number' ? Math.max(0, Math.min(TOTAL_XP, saved.xp)) : 0;
+      state.xp = typeof saved.xp === 'number' ? Math.max(0, Math.min(totalXp(), saved.xp)) : 0;
       state.step = typeof saved.step === 'number'
-        ? Math.max(0, Math.min(STEPS.length, Math.floor(saved.step))) : 0;
-      state.completed = !!saved.completed || state.step >= STEPS.length;
+        ? Math.max(0, Math.min(steps().length, Math.floor(saved.step))) : 0;
+      state.completed = !!saved.completed || state.step >= steps().length;
       if (state.completed) {
-        state.step = STEPS.length;
-        STEPS.forEach(function (s) {
+        state.step = steps().length;
+        steps().forEach(function (s) {
           if (state.done.indexOf(s.id) < 0 && state.skipped.indexOf(s.id) < 0) state.done.push(s.id);
         });
       }
@@ -505,8 +674,8 @@
     return {
       playerPos: playerPos ? { x: playerPos.x, z: playerPos.z } : null,
       deskPos: desk && desk.position
-        ? { x: desk.position.x, z: desk.position.z }
-        : { x: MISSIONS.mission1.preset[0].x, z: MISSIONS.mission1.preset[0].z },
+        ? { x: mission.num === 2 ? 0 : desk.position.x, z: desk.position.z }
+        : { x: mission.marker.x, z: mission.preset[0].z },
       connectMode: !!api.connectMode,
       selectedWireId: typeof selectedWire === 'string'
         ? selectedWire
@@ -514,6 +683,7 @@
       firstPickObj: firstPick ? (firstPick.obj || firstPick.aObj || firstPick.device || null) : null,
       connections: Array.isArray(api.connections) ? api.connections : [],
       pcObj: presetObjects.pc,
+      pc2Obj: presetObjects.pc2 || null,
       switchObj: presetObjects.switch,
       desktopOpen: !!s.open,
       desktopName: s.currentName || '',
@@ -536,7 +706,7 @@
     var i, obj;
     for (i = 0; i < placed.length; i++) {
       obj = placed[i];
-      if (obj && obj.userData && obj.userData.missionPreset === 'mission1' &&
+      if (obj && obj.userData && obj.userData.missionPreset === mission.id &&
           obj.userData.missionRole === entry.role) return obj;
     }
     /* Adopt an identical device already sitting at the preset spot instead
@@ -552,7 +722,7 @@
 
   function tagPreset(obj, entry, support) {
     obj.userData = obj.userData || {};
-    obj.userData.missionPreset = 'mission1';
+    obj.userData.missionPreset = mission.id;
     obj.userData.missionRole = entry.role;
     if (support) obj.userData.support = support;
     var api = cw();
@@ -566,7 +736,7 @@
 
   function placePreset() {
     var api = cw();
-    var entries = MISSIONS.mission1.preset;
+    var entries = mission.preset;
     var chain = Promise.resolve();
     entries.forEach(function (entry) {
       chain = chain.then(function () {
@@ -598,8 +768,10 @@
       });
     });
     return chain.then(function () {
-      if (!presetObjects.desk || !presetObjects.pc || !presetObjects.switch) {
-        throw new Error('Mission preset is incomplete');
+      var missing = mission.preset.filter(function (e) { return !presetObjects[e.role]; });
+      if (missing.length) {
+        throw new Error('Mission preset is incomplete: ' +
+          missing.map(function (e) { return e.label; }).join(', '));
       }
       return presetObjects;
     });
@@ -619,7 +791,7 @@
       });
       markerMesh = new THREE.Mesh(geo, mat);
       markerMesh.rotation.x = -Math.PI / 2;
-      markerMesh.position.set(0, 0.03, 4.35);
+      markerMesh.position.set(mission.marker.x, 0.03, mission.marker.z);
       api.scene.add(markerMesh);
     } catch (e) { markerMesh = null; }
   }
@@ -707,13 +879,13 @@
 
     var panel = el('section');
     panel.id = 'cw-mission1-panel';
-    panel.setAttribute('aria-label', 'Mission 1 checklist');
+    panel.setAttribute('aria-label', mission.title + ' checklist');
 
     var head = el('div', 'm1-head');
     var headText = el('div');
     headText.style.flex = '1';
-    var title = el('div', 'm1-title', MISSIONS.mission1.title);
-    var subtitle = el('div', 'm1-subtitle', MISSIONS.mission1.subtitle);
+    var title = el('div', 'm1-title', mission.title);
+    var subtitle = el('div', 'm1-subtitle', mission.subtitle);
     headText.appendChild(title);
     headText.appendChild(subtitle);
     var collapseBtn = el('button', 'm1-collapse', '–');
@@ -733,7 +905,7 @@
     var xpBar = el('div', 'm1-xpbar');
     var xpFill = el('i');
     xpBar.appendChild(xpFill);
-    var stepLabel = el('span', '', 'Step 1 of ' + STEPS.length);
+    var stepLabel = el('span', '', 'Step 1 of ' + steps().length);
     xpRow.appendChild(xpLabel);
     xpRow.appendChild(xpBar);
     xpRow.appendChild(stepLabel);
@@ -741,7 +913,7 @@
 
     var current = el('div', 'm1-current');
     var currentTitle = el('div', 'm1-current-title', 'Preparing your lab');
-    var instruction = el('div', 'm1-instruction', 'Mission 1: preparing your lab...');
+    var instruction = el('div', 'm1-instruction', mission.preparing);
     var hint = el('div', 'm1-hint', '');
     hint.setAttribute('aria-live', 'polite');
     current.appendChild(currentTitle);
@@ -777,17 +949,17 @@
     var celebration = el('div');
     celebration.id = 'cw-mission1-celebration';
     celebration.setAttribute('role', 'dialog');
-    celebration.setAttribute('aria-label', 'Mission 1 complete');
+    celebration.setAttribute('aria-label', 'Mission ' + mission.num + ' complete');
     var card = el('div', 'm1-card');
     card.appendChild(el('div', 'm1-badge', '✓'));
-    card.appendChild(el('h2', '', 'Mission 1 complete'));
+    var celebHeading = el('h2', '', 'Mission ' + mission.num + ' complete');
+    card.appendChild(celebHeading);
     var celebText = el('p', '', '');
     card.appendChild(celebText);
     var summary = el('div', 'm1-summary', '');
     card.appendChild(summary);
-    card.appendChild(el('p', '',
-      'Want to practise picking and placing devices yourself? That is Open World free design — ' +
-      'explore freely here, or leave the mission and build your own setup in the hall.'));
+    var celebNextText = el('p', '', '');
+    card.appendChild(celebNextText);
     var celebActions = el('div', 'm1-actions');
     var exploreBtn = el('button', 'm1-btn m1-btn-primary', 'Explore freely');
     exploreBtn.type = 'button';
@@ -795,6 +967,12 @@
     var celebRestartBtn = el('button', 'm1-btn', 'Restart mission');
     celebRestartBtn.type = 'button';
     celebRestartBtn.addEventListener('click', function () { restart(); });
+    var nextBtn = el('a', 'm1-btn m1-btn-primary', mission.nextLabel);
+    nextBtn.href = mission.nextHref;
+    nextBtn.style.textDecoration = 'none';
+    nextBtn.style.display = 'inline-flex';
+    nextBtn.style.alignItems = 'center';
+    celebActions.appendChild(nextBtn);
     celebActions.appendChild(exploreBtn);
     celebActions.appendChild(celebRestartBtn);
     card.appendChild(celebActions);
@@ -806,7 +984,8 @@
       currentTitle: currentTitle, instruction: instruction, hint: hint,
       status: status, checklist: checklist, skipBtn: skipBtn,
       restartBtn: restartBtn, retryBtn: retryBtn,
-      celebration: celebration, celebText: celebText, summary: summary
+      celebration: celebration, celebText: celebText, summary: summary,
+      celebHeading: celebHeading, celebNextText: celebNextText, nextBtn: nextBtn
     };
   }
 
@@ -831,11 +1010,11 @@
     if (!ui) return;
     syncDesktopHosts();
     ui.panel.className = (desktopMini ? 'm1-mini' : '') + (collapsed ? ' m1-collapsed' : '');
-    ui.xpLabel.textContent = state.xp + ' / ' + TOTAL_XP + ' XP';
-    ui.xpFill.style.width = Math.round((state.xp / TOTAL_XP) * 100) + '%';
+    ui.xpLabel.textContent = state.xp + ' / ' + totalXp() + ' XP';
+    ui.xpFill.style.width = Math.round((state.xp / totalXp()) * 100) + '%';
     ui.stepLabel.textContent = state.completed
       ? 'Complete'
-      : 'Step ' + Math.min(state.step + 1, STEPS.length) + ' of ' + STEPS.length;
+      : 'Step ' + Math.min(state.step + 1, steps().length) + ' of ' + steps().length;
 
     if (state.error) {
       ui.currentTitle.textContent = 'Your lab could not be prepared';
@@ -843,25 +1022,27 @@
       ui.hint.textContent = '';
     } else if (!state.presetReady) {
       ui.currentTitle.textContent = 'Preparing your lab';
-      ui.instruction.textContent = 'Mission 1: preparing your lab... Your desk, PC and Switch are being placed for you.';
+      ui.instruction.textContent = mission.preparing + ' Everything is being placed for you.';
       ui.hint.textContent = 'One moment — no need to place anything yourself.';
     } else if (state.completed) {
-      ui.currentTitle.textContent = 'Mission 1 complete — ' + state.xp + ' XP earned';
-      ui.instruction.textContent = 'You connected the PC to the Switch and proved it works with ping. ' +
+      ui.currentTitle.textContent = 'Mission ' + mission.num + ' complete — ' + state.xp + ' XP earned';
+      ui.instruction.textContent = (mission.num === 2
+        ? 'You connected two PCs through the Switch and proved they can talk with ping. Mission 3 is coming soon. '
+        : 'You connected the PC to the Switch and proved it works with ping. ') +
         'Explore freely, or restart the mission to practise again. Picking and placing devices is Open World free design.';
       ui.hint.textContent = '';
     } else {
-      var step = STEPS[state.step];
+      var step = steps()[state.step];
       ui.currentTitle.textContent = 'Step ' + (state.step + 1) + ': ' + step.title;
       ui.instruction.textContent = step.instruction;
       ui.hint.textContent = state.hint || step.hint;
     }
 
     ui.retryBtn.style.display = state.error ? '' : 'none';
-    ui.skipBtn.disabled = !state.presetReady || state.completed || state.step >= STEPS.length - 1;
+    ui.skipBtn.disabled = !state.presetReady || state.completed || state.step >= steps().length - 1;
 
     while (ui.checklist.firstChild) ui.checklist.removeChild(ui.checklist.firstChild);
-    STEPS.forEach(function (step, index) {
+    steps().forEach(function (step, index) {
       var li = el('li');
       var mark = String(index + 1);
       if (state.done.indexOf(step.id) >= 0) { li.className = 'm1-done'; mark = '✓'; }
@@ -883,10 +1064,28 @@
     if (!ui) return;
     var doneCount = state.done.length;
     var skippedCount = state.skipped.length;
-    ui.celebText.textContent = 'You earned ' + state.xp + ' of ' + TOTAL_XP + ' XP. ' +
-      'Your PC (' + PC_IP + ') is connected to the Switch (' + SWITCH_IP + ') and answered your ping.';
-    var lines = [
-      'Steps completed: ' + doneCount + ' of ' + STEPS.length +
+    ui.celebHeading.textContent = 'Mission ' + mission.num + ' complete';
+    ui.nextBtn.textContent = mission.nextLabel;
+    ui.nextBtn.href = mission.nextHref;
+    if (mission.num === 2) {
+      ui.celebText.textContent = 'You earned ' + state.xp + ' of ' + totalXp() + ' XP. ' +
+        'PC-01 (' + PC_IP + ') and PC-02 (' + PC2_IP + ') are connected through the Switch and answered your ping.';
+      ui.celebNextText.textContent = 'Mission 3 is coming soon. Until then, practise in Open World: ' +
+        'pick and place devices yourself and design your own lab in the empty hall.';
+    } else {
+      ui.celebText.textContent = 'You earned ' + state.xp + ' of ' + totalXp() + ' XP. ' +
+        'Your PC (' + PC_IP + ') is connected to the Switch (' + SWITCH_IP + ') and answered your ping.';
+      ui.celebNextText.textContent = 'Next, Mission 2 connects two PCs through the Switch. ' +
+        'Picking and placing devices yourself is Open World free design.';
+    }
+    var lines = mission.num === 2 ? [
+      'Steps completed: ' + doneCount + ' of ' + steps().length +
+        (skippedCount ? ' (' + skippedCount + ' skipped)' : ''),
+      'Cables: Copper Straight-Through, PC-01 to Switch and PC-02 to Switch',
+      'Desktop skills: PowerShell, Command Prompt, File Explorer, Settings',
+      'Network checks: ipconfig, ping ' + PC2_IP + ', arp -a'
+    ] : [
+      'Steps completed: ' + doneCount + ' of ' + steps().length +
         (skippedCount ? ' (' + skippedCount + ' skipped)' : ''),
       'Cable: Copper Straight-Through, PC to Switch',
       'Desktop skills: File Explorer, PowerShell, Command Prompt, Settings',
@@ -914,7 +1113,7 @@
 
   function updateTitleCard() {
     if (typeof document === 'undefined') return;
-    try { document.title = 'Mission Room — Mission 1 | Cyber World'; } catch (e) { /* ignore */ }
+    try { document.title = 'Mission Room — Mission ' + mission.num + ' | Cyber World'; } catch (e) { /* ignore */ }
     var card = document.getElementById && document.getElementById('titleCard');
     if (!card) return;
     var heading = null;
@@ -925,8 +1124,8 @@
     }
     if (!heading && card.children && card.children[0]) heading = card.children[0];
     if (!text && card.children && card.children[1]) text = card.children[1];
-    if (heading) heading.textContent = 'Mission Room — Mission 1';
-    if (text) text.textContent = 'Your desk, PC and Switch are ready. Follow the mission checklist on the right.';
+    if (heading) heading.textContent = 'Mission Room — Mission ' + mission.num;
+    if (text) text.textContent = mission.subtitle + ' Follow the mission checklist on the right.';
   }
 
   /* ---- mission flow ---- */
@@ -963,9 +1162,9 @@
 
     var completedNow = [];
     var guard = 0;
-    while (!state.completed && state.step < STEPS.length && guard < STEPS.length) {
+    while (!state.completed && state.step < steps().length && guard < steps().length) {
       guard += 1;
-      var step = STEPS[state.step];
+      var step = steps()[state.step];
       var detector = DETECTORS[step.id];
       if (!detector || !detector(ctx)) break;
       completedNow.push(finishStep(false, true));
@@ -975,13 +1174,13 @@
       if (last && !state.completed) {
         toast('Step done: ' + last.title + ' (+' + last.xp + ' XP)');
       } else if (state.completed) {
-        toast('Mission 1 complete. You earned ' + state.xp + ' XP.');
+        toast('Mission ' + mission.num + ' complete. You earned ' + state.xp + ' XP.');
       }
       render();
       return;
     }
 
-    var current = STEPS[state.step];
+    var current = steps()[state.step];
     if (current) {
       var hint = dynamicHint(current.id, ctx) || current.hint;
       if (hint !== state.hint) {
@@ -1009,8 +1208,7 @@
       api.connections.slice().forEach(function (conn) {
         var a = conn && (conn.aObj || conn.a);
         var b = conn && (conn.bObj || conn.b);
-        if (isPresetObj(a, presetObjects.pc) || isPresetObj(b, presetObjects.pc) ||
-            isPresetObj(a, presetObjects.switch) || isPresetObj(b, presetObjects.switch)) {
+        if (presetObjects.list.indexOf(a) >= 0 || presetObjects.list.indexOf(b) >= 0) {
           try { api.removeWire(conn, true); } catch (e) { /* leave the cable */ }
         }
       });
@@ -1026,11 +1224,11 @@
     }
 
     resetState(state, captureBaseline());
-    state.hint = STEPS[0].hint;
+    state.hint = steps()[0].hint;
     save();
     addMarker();
     render();
-    toast('Mission restarted. Your desk, PC and Switch are still ready — walk to the desk to begin.');
+    toast('Mission restarted. Your lab is still ready — walk to the desk to begin.');
     pollOnce();
     return state;
   }
@@ -1046,7 +1244,7 @@
     var t = loading.querySelector && loading.querySelector('p');
     var err = document.getElementById('loadErr');
     if (h) h.textContent = 'Mission Room';
-    if (t) t.textContent = message || 'Preparing your mission room... placing your desk, PC and Switch.';
+    if (t) t.textContent = message || mission.preparing;
     if (err) err.textContent = mode === 'error' ? (message || 'The mission room could not be prepared.') : '';
     var retry = document.getElementById('loadRetry');
     if (retry && !retry.__cwMissionRetry) {
@@ -1058,10 +1256,31 @@
   function presetVerified() {
     var api = cw();
     if (!api || !Array.isArray(api.placedDevices)) return false;
-    return ['desk', 'pc', 'switch'].every(function (role) {
-      var obj = presetObjects[role];
+    return mission.preset.every(function (entry) {
+      var obj = presetObjects[entry.role];
       return !!obj && api.placedDevices.indexOf(obj) >= 0;
     });
+  }
+
+  /* Give the preset PCs their mission addresses. PC-02 allows ping replies
+     for this lab, so ping never fails mysteriously behind a firewall. */
+  function prepareIdentities() {
+    var os = cyberOS();
+    if (!os || typeof os.identityFor !== 'function') return;
+    try {
+      var pcId = presetObjects.pc ? os.identityFor(presetObjects.pc) : null;
+      var pc2Id = presetObjects.pc2 ? os.identityFor(presetObjects.pc2) : null;
+      var swId = presetObjects.switch ? os.identityFor(presetObjects.switch) : null;
+      if (typeof os.updateSettings === 'function') {
+        if (presetObjects.pc) os.updateSettings(presetObjects.pc, { ip: PC_IP });
+        if (presetObjects.pc2) {
+          os.updateSettings(presetObjects.pc2, { ip: PC2_IP, firewallOn: false });
+        }
+      }
+      if (pcId) pcId.ip = PC_IP;
+      if (pc2Id) { pc2Id.ip = PC2_IP; pc2Id.firewallOn = false; }
+      if (swId && mission.num === 1) { swId.ip = SWITCH_IP; swId.isGateway = true; }
+    } catch (e) { /* identities still assigned by CyberOS defaults */ }
   }
 
   function startPreset(attempt) {
@@ -1069,17 +1288,18 @@
     state.error = '';
     state.preparing = true;
     render();
-    setLoadingOverlay('show', 'Preparing your mission room... placing your desk, PC and Switch.');
+    setLoadingOverlay('show', mission.preparing);
     toast('Preparing your mission room...');
     return placePreset().then(function () {
       if (!presetVerified()) throw new Error('Mission preset was not verified in the room');
+      prepareIdentities();
       root.__cwMissionReady = true;
       setLoadingOverlay('hide');
       var api0 = cw();
       if (api0 && api0.player && api0.player.pos && state.step === 0) {
-        api0.player.pos.set(0, 0, 4.7);
+        api0.player.pos.set(mission.spawn.x, 0, mission.spawn.z);
         api0.player.yaw = 0;
-        api0.player.pitch = 0.52;
+        api0.player.pitch = mission.spawn.pitch;
       }
       state.presetReady = true;
       state.preparing = false;
@@ -1088,18 +1308,18 @@
       addMarker();
       render();
       if (state.completed) {
-        toast('Mission 1 already complete. Restart it any time to practise again.');
+        toast('Mission ' + mission.num + ' already complete. Restart it any time to practise again.');
       } else if (state.step > 0) {
-        toast('Mission 1 ready. Continuing at step ' + (state.step + 1) + ': ' + STEPS[state.step].title);
+        toast('Mission ' + mission.num + ' ready. Continuing at step ' + (state.step + 1) + ': ' + steps()[state.step].title);
       } else {
-        toast('Mission 1 ready. Your desk, PC and Switch are placed. Walk to the desk to begin.');
+        toast('Mission ' + mission.num + ' ready. Your lab is placed. Walk to the desk to begin.');
       }
       if (testMode) {
         root.__missionTestResult = {
           presetPlaced: presetObjects.list.map(function (obj) {
             return obj.userData && obj.userData.device && obj.userData.device.id;
           }),
-          steps: STEPS.length,
+          steps: steps().length,
           state: state
         };
       }
@@ -1108,7 +1328,7 @@
     }).catch(function (err) {
       if (attempt < 2) return startPreset(attempt + 1); /* one automatic retry */
       state.preparing = false;
-      state.error = 'Mission 1 could not place your lab' +
+      state.error = 'Mission ' + mission.num + ' could not place your lab' +
         (err && err.message ? ' (' + err.message + ')' : '') + '.';
       render();
       setLoadingOverlay('error', state.error + ' Press Retry to prepare the room again.');
@@ -1126,9 +1346,14 @@
 
   function init() {
     var search = params();
-    testMode = search.get('missiontest') === '1';
-    active = testMode || search.get('mission') === '1';
+    var wanted = search.get('mission') || search.get('missiontest');
+    testMode = search.get('missiontest') === '1' || search.get('missiontest') === '2';
+    active = wanted === '1' || wanted === '2';
     if (!active || typeof document === 'undefined') return;
+    mission = missionDef('mission' + wanted);
+    var freshState = createState(mission.id);
+    Object.keys(freshState).forEach(function (k) { state[k] = freshState[k]; });
+    presetObjects = { list: [] };
 
     loadSaved();
     if (state.completed) celebratedThisLoad = true; /* no surprise overlay on reload */
@@ -1157,9 +1382,10 @@
   var api = {
     __initialized: true,
     state: state,
-    steps: STEPS,
+    get steps() { return steps(); },
+    get mission() { return mission; },
     MISSIONS: MISSIONS,
-    totalXp: TOTAL_XP,
+    get totalXp() { return totalXp(); },
     skipStep: skipStep,
     startPreset: startPreset,
     presetVerified: presetVerified,
@@ -1174,7 +1400,9 @@
     module.exports = {
       MISSIONS: MISSIONS,
       steps: STEPS,
+      steps2: STEPS2,
       totalXp: TOTAL_XP,
+      totalXp2: TOTAL_XP2,
       createState: createState,
       completeCurrent: completeCurrent,
       resetState: resetState,

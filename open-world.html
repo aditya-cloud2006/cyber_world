@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="cyberos.css?v=20261227b" />
+<link rel="stylesheet" href="cyberos.css?v=20261227c" />
 <style>
 :root{--ink:#0f1b2d;--ink-2:#43536b;--line:#e3e9f4;--accent:#4f46e5;--accent-2:#0891b2;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -180,10 +180,11 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
   <button class="chip" id="wireBtn" type="button">Connect Wire (C)</button>
   <button class="chip" id="connBtn" type="button">Connections (L)</button>
   <button class="chip" id="wireViewBtn" type="button">Wire: Visible (V)</button>
-  <a class="chip" id="missionBtn" href="open-world.html?mission=1&v=20261227b" style="text-decoration:none;display:inline-flex;align-items:center">Go to Mission Room</a>
+  <a class="chip" id="missionBtn" href="open-world.html?mission=1&v=20261227c" style="text-decoration:none;display:inline-flex;align-items:center">Mission 1</a>
+  <a class="chip" id="mission2Btn" href="open-world.html?mission=2&v=20261227c" style="text-decoration:none;display:inline-flex;align-items:center">Mission 2</a>
 </div>
 <div class="hud panel" id="toast" role="status"></div>
-<div class="hud panel" id="roomBanner" role="status"><span>Open World is an empty hall by design. Press <b>Tab</b> to place devices yourself — or go to the Mission Room for a pre-setup lab.</span><a href="open-world.html?mission=1&v=20261227b">Go to Mission Room</a><button id="roomBannerClose" type="button" aria-label="Close banner">&times;</button></div>
+<div class="hud panel" id="roomBanner" role="status"><span>Open World is an empty hall by design. Press <b>Tab</b> to place devices yourself — or go to the Mission Room for a pre-setup lab.</span><a href="open-world.html?mission=1&v=20261227c">Mission 1</a> <a href="open-world.html?mission=2&v=20261227c">Mission 2</a><button id="roomBannerClose" type="button" aria-label="Close banner">&times;</button></div>
 <div class="hud panel" id="pcHint" role="status">Click the PC to open its desktop (or press E)</div>
 
 <div id="library" role="dialog" aria-modal="true" aria-label="Asset Library">
@@ -223,19 +224,25 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 <script>
 (function(){
   var q = new URLSearchParams(location.search);
-  var mission = q.get('mission') === '1' || q.get('missiontest') === '1';
+  var missionNum = q.get('mission') || q.get('missiontest');
+  var mission = missionNum === '1' || missionNum === '2';
   window.__cwMissionMode = mission;
+  window.__cwMissionNum = mission ? missionNum : '';
   if (mission){
-    document.title = 'Mission Room — Mission 1 | Cyber World';
+    document.title = 'Mission Room — Mission ' + missionNum + ' | Cyber World';
     var h = document.querySelector('#titleCard h1');
     var t = document.querySelector('#titleCard p');
-    if (h) h.textContent = 'Mission Room — Mission 1';
-    if (t) t.textContent = 'Pre-setup lab: your desk, PC and Switch are ready. Follow the checklist.';
+    if (h) h.textContent = 'Mission Room — Mission ' + missionNum;
+    if (t) t.textContent = missionNum === '2'
+      ? 'Pre-setup lab: PC-01, the Switch and PC-02 are ready on the long desk. Follow the checklist.'
+      : 'Pre-setup lab: your desk, PC and Switch are ready. Follow the checklist.';
     var lh = document.querySelector('#loading h2');
     var lp = document.querySelector('#loading p');
     if (lh) lh.textContent = 'Mission Room';
-    if (lp) lp.textContent = 'Preparing your mission room... placing your desk, PC and Switch.';
-    var mb = document.getElementById('missionBtn');
+    if (lp) lp.textContent = missionNum === '2'
+      ? 'Preparing your mission room... placing the long desk, PC-01, the Switch and PC-02.'
+      : 'Preparing your mission room... placing your desk, PC and Switch.';
+    var mb = document.getElementById(missionNum === '2' ? 'mission2Btn' : 'missionBtn');
     if (mb) mb.style.display = 'none';
   } else {
     var banner = document.getElementById('roomBanner');
@@ -346,7 +353,7 @@ function onHallLoaded(gltf){
   window.__cwHallReady = true;
   if (IS_MISSION){
     const lp = loading.querySelector('p');
-    if (lp) lp.textContent = 'Preparing your mission room... placing your desk, PC and Switch.';
+    if (lp) lp.textContent = window.__cwMissionNum === '2' ? 'Preparing your mission room... placing the long desk, PC-01, the Switch and PC-02.' : 'Preparing your mission room... placing your desk, PC and Switch.';
     if (window.__cwMissionReady) loading.style.display = 'none';
   } else {
     setTimeout(()=>{ loading.style.display = 'none'; }, 250);
@@ -727,7 +734,7 @@ async function loadDeviceModel(dev){
   if (deviceCache.has(dev.id)) return deviceCache.get(dev.id);
   const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error('Device load timed out: '+dev.id)), 9000));
   const work = (async ()=>{
-    const res = await fetch('assets/devices/' + dev.id + '.glb.b64?v=20261227b');
+    const res = await fetch('assets/devices/' + dev.id + '.glb.b64?v=20261227c');
     if (!res.ok) throw new Error('Device request failed: ' + res.status);
     const b64 = (await res.text()).replace(/\s+/g,'');
     const bin = atob(b64);
@@ -2284,7 +2291,7 @@ function animate(){
 }
 animate();
 </script>
-<script src="cyberos.js?v=20261227b"></script>
-<script src="mission1.js?v=20261227b"></script>
+<script src="cyberos.js?v=20261227c"></script>
+<script src="mission1.js?v=20261227c"></script>
 </body>
 </html>
