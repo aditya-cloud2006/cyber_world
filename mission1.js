@@ -197,7 +197,7 @@
       storageKey: 'cyberworld_mission1',
       title: 'Mission 1 — Connect Your First PC',
       subtitle: 'Your desk, PC and Switch are already placed. You only connect the cable and use the PC.',
-      preparing: 'Preparing your mission room... placing your desk, PC and Switch.',
+      preparing: 'Preparing your Part A mission lab... placing your desk, PC and Switch.',
       spawn: { x: 0, z: 4.7, pitch: 0.52 },
       marker: { x: 0, z: 4.35 },
       preset: [
@@ -207,15 +207,15 @@
       ],
       steps: STEPS,
       totalXp: TOTAL_XP,
-      nextLabel: 'Next: Mission 2 — Connect Two PCs',
-      nextHref: 'open-world.html?mission=2&v=20261227d'
+      nextLabel: 'Open Mission 2 Now',
+      nextHref: 'open-world.html?mission=2&v=20261227e'
     },
     mission2: {
       id: 'mission2', num: 2,
       storageKey: 'cyberworld_mission2',
       title: 'Mission 2 — Connect Two PCs',
       subtitle: 'PC-01, the Switch and PC-02 are already placed on the long desk. You only connect the cables and use PC-01.',
-      preparing: 'Preparing your mission room... placing the long desk, PC-01, the Switch and PC-02.',
+      preparing: 'Preparing your Part A mission lab... placing the long desk, PC-01, the Switch and PC-02.',
       spawn: { x: 0, z: 5.3, pitch: 0.45 },
       marker: { x: 0, z: 4.7 },
       preset: [
@@ -228,7 +228,7 @@
       steps: STEPS2,
       totalXp: TOTAL_XP2,
       nextLabel: 'Practise in Open World',
-      nextHref: 'open-world.html?v=20261227d'
+      nextHref: 'open-world.html?v=20261227e'
     }
   };
 
@@ -581,6 +581,9 @@
   var desktopMini = false;
   var lastRenderedStep = -1;
   var celebratedThisLoad = false;
+  var autoOpenTimer = null;
+  var autoOpenLeft = 0;
+  var missionLocked = false;
 
   function params() {
     try {
@@ -601,6 +604,19 @@
       try { api.showToast(message); return; } catch (e) { /* fall through */ }
     }
     if (ui && ui.status) ui.status.textContent = message;
+  }
+
+  /* Sequential unlock: Mission 2 opens only after Mission 1 is complete.
+     Pure helper so the rule is unit-testable without a browser. */
+  function missionUnlocked(num, storage) {
+    if (num <= 1) return true;
+    try {
+      var prev = MISSIONS['mission' + (num - 1)];
+      if (!prev || !storage || !storage.getItem) return false;
+      var saved = JSON.parse(storage.getItem(prev.storageKey) || 'null');
+      return !!saved && (!!saved.completed ||
+        (typeof saved.step === 'number' && saved.step >= prev.steps.length));
+    } catch (e) { return false; }
   }
 
   /* ---- persistence ---- */
@@ -965,6 +981,9 @@
     card.appendChild(summary);
     var celebNextText = el('p', '', '');
     card.appendChild(celebNextText);
+    var celebCountdown = el('p', '', '');
+    celebCountdown.setAttribute('aria-live', 'polite');
+    card.appendChild(celebCountdown);
     var celebActions = el('div', 'm1-actions');
     var exploreBtn = el('button', 'm1-btn m1-btn-primary', 'Explore freely');
     exploreBtn.type = 'button';
@@ -977,7 +996,11 @@
     nextBtn.style.textDecoration = 'none';
     nextBtn.style.display = 'inline-flex';
     nextBtn.style.alignItems = 'center';
+    var stayBtn = el('button', 'm1-btn', 'Stay Here');
+    stayBtn.type = 'button';
+    stayBtn.addEventListener('click', function () { cancelAutoOpen('Auto-open cancelled. Mission 2 stays unlocked in Part A, Module A1.'); });
     celebActions.appendChild(nextBtn);
+    celebActions.appendChild(stayBtn);
     celebActions.appendChild(exploreBtn);
     celebActions.appendChild(celebRestartBtn);
     card.appendChild(celebActions);
@@ -990,7 +1013,8 @@
       status: status, checklist: checklist, skipBtn: skipBtn,
       restartBtn: restartBtn, retryBtn: retryBtn,
       celebration: celebration, celebText: celebText, summary: summary,
-      celebHeading: celebHeading, celebNextText: celebNextText, nextBtn: nextBtn
+      celebHeading: celebHeading, celebNextText: celebNextText, nextBtn: nextBtn,
+      celebCountdown: celebCountdown, stayBtn: stayBtn
     };
   }
 
@@ -1065,6 +1089,36 @@
     lastRenderedStep = state.step;
   }
 
+  function cancelAutoOpen(message) {
+    if (autoOpenTimer) { clearInterval(autoOpenTimer); autoOpenTimer = null; }
+    autoOpenLeft = 0;
+    if (ui && ui.celebCountdown) ui.celebCountdown.textContent = message || '';
+  }
+
+  /* Completing Mission 1 unlocks Mission 2 and opens it automatically
+     after a short countdown, unless the student chooses Stay Here. */
+  function startAutoOpen() {
+    cancelAutoOpen('');
+    if (mission.num !== 1 || testMode) return;
+    autoOpenLeft = 5;
+    var tick = function () {
+      if (!ui || !ui.celebCountdown) return;
+      ui.celebCountdown.textContent = 'Mission 2 unlocked — opening in ' +
+        autoOpenLeft + 's. Choose Stay Here to remain in Mission 1.';
+    };
+    tick();
+    autoOpenTimer = setInterval(function () {
+      autoOpenLeft -= 1;
+      if (autoOpenLeft <= 0) {
+        cancelAutoOpen('Opening Mission 2...');
+        try { root.location.href = mission.nextHref; } catch (e) { /* link stays */ }
+        return;
+      }
+      tick();
+    }, 1000);
+    if (autoOpenTimer && typeof autoOpenTimer.unref === 'function') autoOpenTimer.unref();
+  }
+
   function showCelebration() {
     if (!ui) return;
     var doneCount = state.done.length;
@@ -1080,7 +1134,7 @@
     } else {
       ui.celebText.textContent = 'You earned ' + state.xp + ' of ' + totalXp() + ' XP. ' +
         'Your PC (' + PC_IP + ') is connected to the Switch (' + SWITCH_IP + ') and answered your ping.';
-      ui.celebNextText.textContent = 'Next, Mission 2 connects two PCs through the Switch. ' +
+      ui.celebNextText.textContent = 'Mission 2 unlocked. Next, Mission 2 connects two PCs through the Switch. ' +
         'Picking and placing devices yourself is Open World free design.';
     }
     var lines = mission.num === 2 ? [
@@ -1103,9 +1157,12 @@
     desktopMini = !!osState().open;
     syncDesktopHosts();
     ui.celebration.className = 'm1-show' + (desktopMini ? ' m1-above-desktop' : '');
+    if (ui.stayBtn) ui.stayBtn.style.display = mission.num === 1 ? '' : 'none';
+    startAutoOpen();
   }
 
   function hideCelebration() {
+    cancelAutoOpen('');
     if (ui) ui.celebration.className = '';
   }
 
@@ -1118,7 +1175,7 @@
 
   function updateTitleCard() {
     if (typeof document === 'undefined') return;
-    try { document.title = 'Mission Room — Mission ' + mission.num + ' | Cyber World'; } catch (e) { /* ignore */ }
+    try { document.title = 'Part A · Mission ' + mission.num + ' | Cyber World'; } catch (e) { /* ignore */ }
     var card = document.getElementById && document.getElementById('titleCard');
     if (!card) return;
     var heading = null;
@@ -1129,7 +1186,7 @@
     }
     if (!heading && card.children && card.children[0]) heading = card.children[0];
     if (!text && card.children && card.children[1]) text = card.children[1];
-    if (heading) heading.textContent = 'Mission Room — Mission ' + mission.num;
+    if (heading) heading.textContent = 'Part A · Mission ' + mission.num;
     if (text) text.textContent = mission.subtitle + ' Follow the mission checklist on the right.';
   }
 
@@ -1248,9 +1305,9 @@
     var h = loading.querySelector && loading.querySelector('h2');
     var t = loading.querySelector && loading.querySelector('p');
     var err = document.getElementById('loadErr');
-    if (h) h.textContent = 'Mission Room';
+    if (h) h.textContent = 'Part A · Mission ' + mission.num;
     if (t) t.textContent = message || mission.preparing;
-    if (err) err.textContent = mode === 'error' ? (message || 'The mission room could not be prepared.') : '';
+    if (err) err.textContent = mode === 'error' ? (message || 'The mission lab could not be prepared.') : '';
     var retry = document.getElementById('loadRetry');
     if (retry && !retry.__cwMissionRetry) {
       retry.__cwMissionRetry = true;
@@ -1294,9 +1351,9 @@
     state.preparing = true;
     render();
     setLoadingOverlay('show', mission.preparing);
-    toast('Preparing your mission room...');
+    toast('Preparing your Part A mission lab...');
     return placePreset().then(function () {
-      if (!presetVerified()) throw new Error('Mission preset was not verified in the room');
+      if (!presetVerified()) throw new Error('Mission preset was not verified in the lab');
       prepareIdentities();
       root.__cwMissionReady = true;
       setLoadingOverlay('hide');
@@ -1362,7 +1419,24 @@
 
     loadSaved();
     if (state.completed) celebratedThisLoad = true; /* no surprise overlay on reload */
+    missionLocked = !testMode && !missionUnlocked(mission.num, root.localStorage);
     buildUI();
+    if (missionLocked) {
+      state.error = 'Mission ' + mission.num + ' is locked. Complete Mission ' +
+        (mission.num - 1) + ' in Part A, Module A1 to unlock it — it will then open automatically.';
+      state.preparing = false;
+      updateTitleCard();
+      render();
+      setLoadingOverlay('error', state.error);
+      var retryLocked = document.getElementById && document.getElementById('loadRetry');
+      if (retryLocked) {
+        retryLocked.textContent = 'Start Mission ' + (mission.num - 1);
+        retryLocked.onclick = function () {
+          root.location.href = 'open-world.html?mission=' + (mission.num - 1) + '&v=20261227e';
+        };
+      }
+      return;
+    }
     updateTitleCard();
     render();
 
@@ -1395,6 +1469,8 @@
     startPreset: startPreset,
     presetVerified: presetVerified,
     restart: restart,
+    missionUnlocked: missionUnlocked,
+    cancelAutoOpen: cancelAutoOpen,
     checkNow: pollOnce,
     stop: stop,
     get presetObjects() { return presetObjects; }
@@ -1413,6 +1489,7 @@
       resetState: resetState,
       DETECTORS: DETECTORS,
       dynamicHint: dynamicHint,
+      missionUnlocked: missionUnlocked,
       Mission1: api
     };
   }

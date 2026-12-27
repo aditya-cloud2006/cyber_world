@@ -96,6 +96,12 @@ footer{border-top:1px solid var(--line);padding:44px 0 36px;background:#fff}
 .foot p{color:var(--ink-3);font-size:14px;max-width:340px;margin-top:10px}
 .foot-links{display:flex;gap:8px;flex-wrap:wrap}.foot-links a{padding:10px 12px;font-weight:600;color:var(--ink-2);min-height:44px;display:flex;align-items:center;border-radius:10px}
 .copy{margin-top:30px;padding-top:20px;border-top:1px solid var(--bg-soft);color:var(--ink-3);font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.lesson.mission-next{border:2px solid var(--accent);box-shadow:0 14px 36px rgba(79,70,229,.14)}
+.lesson.mission-done{border-color:#86efac;background:#f0fdf4}
+.lesson.mission-done .lesson-num{background:#dcfce7;color:#166534}
+.btn-disabled{opacity:.55;pointer-events:none}
+.missions-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:baseline;margin:34px 0 8px}
+.missions-summary{font-weight:800;color:var(--accent-dark)}
 @media(max-width:980px){.grid3{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.nav-links,.nav-cta{display:none}.hamburger{display:flex}.outcomes{grid-template-columns:1fr}}
 @media(max-width:680px){.section{padding:48px 0}.module,.lesson{grid-template-columns:52px 1fr}.module .btn,.lesson .btn,.module .status,.lesson .status{grid-column:2;justify-self:start}.steps{grid-template-columns:repeat(2,1fr)}.lesson-section{padding:24px 20px}.term-form{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -119,13 +125,26 @@ footer{border-top:1px solid var(--line);padding:44px 0 36px;background:#fff}
 complete networks step by step. Start with Module A1.</p>
 <div class="progress-wrap"><div class="progress-head"><span>Your progress</span><span>0%</span></div>
 <div class="bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Part A progress"><i style="width:0%"></i></div>
-<p class="note" style="text-align:left">10 modules • about 78 lessons • Beginner to Intermediate</p></div>
+<p class="note" style="text-align:left">10 modules • about 78 lessons • Beginner to Intermediate</p>
+<p class="missions-summary" data-missions-summary style="margin-top:8px">0 of 2 missions completed · 0 / 350 XP · Next: Mission 1</p></div>
 </div></section>
 <section class="section" style="padding-top:24px"><div class="wrap">
-<h2 style="margin-bottom:26px">Modules</h2>
+<div class="missions-head"><h2>Module A1 Missions</h2><span class="missions-summary" data-missions-summary>0 of 2 missions completed · 0 / 350 XP · Next: Mission 1</span></div>
+<p style="color:var(--ink-2);margin-bottom:18px">Missions are part of Part A. They sit inside Module A1, in sequence with the lessons. Finish one mission and the next unlocks and opens automatically.</p>
+<div class="lesson-list" id="missions">
+<article class="lesson unlocked mission-next" data-mission-card="1"><div class="lesson-num" aria-hidden="true">M1</div>
+<div><h3 style="font-size:18px">Mission 1: Connect Your First PC</h3><p style="color:var(--ink-2);font-size:14.5px">Your desk, PC and Switch are already placed. Connect the cable, open the PC desktop, and check the network with PowerShell and CMD.</p>
+<div class="type-chips"><span>Part A Mission</span><span>Pre-Setup Lab</span><span data-mission-status>Unlocked · 180 XP</span></div></div>
+<a class="btn btn-primary" data-mission-action href="open-world.html?mission=1&amp;v=20261227e">Start Mission 1</a></article>
+<article class="lesson locked" data-mission-card="2"><div class="lesson-num" aria-hidden="true">M2</div>
+<div><h3 style="font-size:18px">Mission 2: Connect Two PCs</h3><p style="color:var(--ink-2);font-size:14.5px">PC-01, the Switch and PC-02 are already placed on the long desk. Connect both PCs and prove they can talk with ping and arp.</p>
+<div class="type-chips"><span>Part A Mission</span><span>Pre-Setup Lab</span><span data-mission-status>Locked — complete Mission 1 to unlock</span></div></div>
+<a class="btn btn-primary btn-disabled" data-mission-action aria-disabled="true">Locked</a></article>
+</div>
+<h2 style="margin:38px 0 26px">Modules</h2>
 <div class="module-list"><article class="module unlocked"><div class="mod-num" aria-hidden="true">A1</div>
 <div><h3>A1. Network Foundations</h3><p>What networks are, network types, topologies, and how the Internet works.</p>
-<div class="meta"><span>7 lessons</span><span>Beginner</span><span>Lab mission</span><span>Quiz</span></div></div>
+<div class="meta"><span>7 lessons</span><span>Beginner</span><span>Mission 1</span><span>Mission 2</span><span>Quiz</span></div></div>
 <a class="btn btn-primary" href="module-a1.html">Start <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></article>
 <article class="module locked"><div class="mod-num" aria-hidden="true">A2</div>
 <div><h3>A2. Network Devices — Know and Use Every Device</h3><p>Hub, switch, router, access point, firewall, server and every common device.</p>
@@ -137,7 +156,7 @@ complete networks step by step. Start with Module A1.</p>
 <span class="status soon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg> Locked</span></article>
 <article class="module locked"><div class="mod-num" aria-hidden="true">A4</div>
 <div><h3>A4. Models, Protocols and Data Link Layer</h3><p>OSI and TCP/IP models, Ethernet, MAC addresses and switching basics.</p>
-<div class="meta"><span>7 lessons</span><span>Beginner</span><span>Lab mission</span><span>Quiz</span></div><p class="note" style="text-align:left;margin-top:8px">Complete the previous module to unlock.</p></div>
+<div class="meta"><span>7 lessons</span><span>Beginner</span><span>Mission 1</span><span>Mission 2</span><span>Quiz</span></div><p class="note" style="text-align:left;margin-top:8px">Complete the previous module to unlock.</p></div>
 <span class="status soon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg> Locked</span></article>
 <article class="module locked"><div class="mod-num" aria-hidden="true">A5</div>
 <div><h3>A5. IP Addressing and Subnetting</h3><p>IPv4, IPv6, subnetting, VLSM, NAT, ARP and IP planning.</p>
@@ -178,5 +197,6 @@ menuBtn.addEventListener('click',function(){var open=mobileMenu.classList.toggle
 mobileMenu.querySelectorAll('a').forEach(function(link){link.addEventListener('click',function(){mobileMenu.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');});});
 </script>
 
+<script src="missions-progress.js?v=20261227e"></script>
 </body>
 </html>
