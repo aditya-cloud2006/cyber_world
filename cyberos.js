@@ -332,6 +332,29 @@
     return { ok: true, settings: s };
   }
 
+
+  /* ---------------- Part A lab simulation state ----------------
+     Missions set a scenario (VLANs, routes, DNS/DHCP faults, Wi-Fi).
+     The `lab` command changes it; ping/nslookup read it, so the
+     simulation stays truthful inside the mission. */
+  function getLabState() {
+    return loadJSON('cyberworld_lab_state', null) || {};
+  }
+  function setLabState(patch) {
+    var cur = patch && patch.__replace ? {} : getLabState();
+    if (patch) for (var k in patch) if (k !== '__replace') cur[k] = patch[k];
+    saveJSON('cyberworld_lab_state', cur);
+    return cur;
+  }
+  function labKey(name) {
+    return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+  function subnetOf(ip, mask) {
+    if (!validIp(ip || '') || !validIp(mask || '')) return '';
+    var a = ip.split('.'), m = mask.split('.');
+    return a.map(function (v, i) { return String(Number(v) & Number(m[i])); }).join('.');
+  }
+
   /* ---------------- virtual file system ---------------- */
   var HOME = 'C:\\Users\\Student';
   var fsCache = {};
@@ -796,6 +819,30 @@
       for (var d = 0; d < count; d++) lines.push('Request timed out.');
       lines.push('No path to ' + target.name + ' (' + target.ip + '). Check the cables and switches between the devices.');
       return lines.concat(stats(count, 0)).join('\r\n');
+    }
+    var lab = getLabState();
+    if (lab.vlan) {
+      var vFrom = lab.vlan[labKey(id.name)], vTo = lab.vlan[labKey(identityFor(target.obj).name)];
+      if (vFrom && vTo && String(vFrom) !== String(vTo)) {
+        for (var v = 0; v < count; v++) lines.push('Request timed out.');
+        lines.push(target.name + ' is in VLAN ' + vTo + ' and this PC is in VLAN ' + vFrom +
+          '. Different VLANs cannot talk without inter-VLAN routing. This is correct VLAN separation.');
+        return lines.concat(stats(count, 0)).join('\r\n');
+      }
+    }
+    if (lab.requireRoute) {
+      var fromNet = subnetOf(getSettings(from).ip, getSettings(from).mask);
+      var toNet = subnetOf(target.ip, '255.255.255.0');
+      var hasRoute = (lab.routes || []).some(function (r) {
+        return String(r.network || '').indexOf(toNet) === 0;
+      });
+      if (fromNet && toNet && fromNet !== toNet && !hasRoute) {
+        for (var r2 = 0; r2 < count; r2++) lines.push('Request timed out.');
+        lines.push('No route to network ' + toNet + '/24. Add a route through the gateway ' +
+          getSettings(from).gateway + ' first (Mission 7: lab route add ' + toNet + '/24 via ' +
+          getSettings(from).gateway + ').');
+        return lines.concat(stats(count, 0)).join('\r\n');
+      }
     }
     var tSettings = getSettings(target.obj);
     var tId = identityFor(target.obj);
@@ -1521,7 +1568,8 @@
     if (!host) return 'Usage: nslookup <name>';
     var s = getSettings(ctx.pc);
     var gw = gatewayObj();
-    var dnsReachable = isConnected(ctx.pc) && gw && reachable(ctx.pc, gw);
+    var dnsReachable = isConnected(ctx.pc) && gw && reachable(ctx.pc, gw) &&
+      !(getLabState().dnsBroken && s.dns !== (getLabState().dnsCorrect || '192.168.1.1'));
     var result = dnsLookup(ctx, host);
     if (ctx.shell === 'ps' && ctx.cmdName === 'resolve-dnsname') {
       return 'Name                                     Type   TTL   Section    IPAddress\r\n' +
@@ -1644,7 +1692,11 @@
         'Enabled        ' + pad(isConnected(ctx.pc) ? 'Connected' : 'Disconnected', 15) +
         'Dedicated        Ethernet0';
     }
-    if (/wlan show/.test(low)) return 'There is no wireless interface on this PC. It uses an Ethernet cable.';
+    if (/wlan show/.test(low)) {
+      var wifi = getLabState().wifi || {};
+      if (wifi.ssid) return 'There is 1 interface on the system:\r\n\r\n    Name                   : Wi-Fi\r\n    State                  : connected\r\n    SSID                   : ' + wifi.ssid + '\r\n    Band                   : ' + (wifi.band || '5 GHz') + '\r\n    Channel                : ' + (wifi.channel || 36) + '\r\n    Signal                 : 92%';
+      return 'There is no wireless interface on this PC. It uses an Ethernet cable.';
+    }
     return 'The following commands are available:\r\n' +
       'netsh interface ip show config\r\nnetsh interface show interface\r\n' +
       'netsh advfirewall show allprofiles\r\nnetsh advfirewall set allprofiles state off';
@@ -1775,6 +1827,134 @@
     lines.push('', 'Try: ipconfig, ping 192.168.1.1, dir, Get-Process, help ping');
     return lines.join('\r\n');
   }
+
+  def(['lab'], 'Part A lab console. Try: lab show vlan | lab vlan assign pc-01 10 | lab route add 192.168.2.0/24 via 192.168.1.1 | lab dns set 192.168.1.1 | lab dhcp renew | lab wifi set ssid CyberWorld channel 36 | lab frame show | lab show mac', function (ctx, args, raw) {
+    var lab = getLabState();
+    var a = args.map(function (x) { return String(x).toLowerCase(); });
+    function save(patch) { lab = setLabState(patch); }
+    if (a[0] === 'show' && a[1] === 'vlan' || a[0] === 'vlan' && a[1] === 'show') {
+      var v = lab.vlan || {};
+      var rows = Object.keys(v).sort().map(function (k) {
+        return pad(k.toUpperCase(), 16) + 'VLAN ' + v[k];
+      });
+      return ['VLAN Name                 Status    Ports',
+        '---- -------------------- --------- -------------------------------',
+        '1    default              active    (unassigned ports)',
+        '10   Students             active',
+        '20   Teachers             active', ''].concat(
+        rows.length ? ['Assignments:'].concat(rows) : ['No PC is assigned to a VLAN yet. Try: lab vlan assign pc-01 10']).join('\r\n');
+    }
+    if (a[0] === 'vlan' && a[1] === 'assign' && a[2] && a[3]) {
+      var vlan = lab.vlan || {}; vlan[labKey(a[2])] = a[3]; save({ vlan: vlan });
+      return a[2].toUpperCase() + ' is now in VLAN ' + a[3] + '. Run lab show vlan to verify.';
+    }
+    if (a[0] === 'show' && (a[1] === 'mac' || a[1] === 'mac-address-table')) {
+      var lines = ['          Mac Address Table', '-------------------------------------------',
+        'Vlan    Mac Address       Type        Ports', '----    -----------       --------    -----'];
+      allIdentities().forEach(function (n, i) {
+        if (n.obj && n.obj !== ctx.pc && reachable(ctx.pc, n.obj)) {
+          lines.push(pad(String((lab.vlan || {})[labKey(n.name)] || 1), 8) +
+            pad(n.mac.toLowerCase(), 18) + pad('DYNAMIC', 12) + 'Fa0/' + (i + 1));
+        }
+      });
+      if (lines.length === 4) lines.push('No MAC addresses learned yet. Connect a cable and ping first.');
+      return lines.join('\r\n');
+    }
+    if (a[0] === 'frame' && a[1] === 'show') {
+      var gw2 = gatewayObj(); var dst = gw2 ? identityFor(gw2).mac : 'FF:FF:FF:FF:FF:FF';
+      return ['Ethernet II frame (this PC to the gateway):',
+        '  Preamble        : 7 bytes + Start Frame Delimiter',
+        '  Destination MAC : ' + dst,
+        '  Source MAC      : ' + ctx.id.mac,
+        '  EtherType       : 0x0800 (IPv4)',
+        '  Payload         : IP packet (46 to 1500 bytes)',
+        '  FCS             : CRC-32 error check',
+        'Switches forward this frame by Destination MAC. Routers read the IP packet inside.'].join('\r\n');
+    }
+    if (a[0] === 'route' && a[1] === 'add' && a[2]) {
+      var via = a[3] === 'via' ? a[4] : getSettings(ctx.pc).gateway;
+      var routes = lab.routes || [];
+      if (!routes.some(function (r) { return r.network === a[2]; })) routes.push({ network: a[2], via: via });
+      save({ routes: routes });
+      return 'Route added: ' + a[2] + ' via ' + via + '. Run route print or ping the other network.';
+    }
+    if (a[0] === 'show' && a[1] === 'route') {
+      var rl = ['Routing table (lab):', '  ' + subnetOf(getSettings(ctx.pc).ip, getSettings(ctx.pc).mask) + '/24  directly connected',
+        '  0.0.0.0/0  via ' + getSettings(ctx.pc).gateway + ' (default route)'];
+      (lab.routes || []).forEach(function (r) { rl.push('  ' + r.network + '  via ' + r.via); });
+      return rl.join('\r\n');
+    }
+    if (a[0] === 'dns' && a[1] === 'set' && a[2]) {
+      updateSettings(ctx.pc, { dns: a[2] });
+      if (a[2] === (lab.dnsCorrect || '192.168.1.1')) save({ dnsBroken: false });
+      return 'DNS server set to ' + a[2] + '. Test it: nslookup cyberworld.local';
+    }
+    if (a[0] === 'dhcp' && a[1] === 'renew') {
+      if (!isConnected(ctx.pc)) return 'DHCP failed: no cable is connected. Connect the PC to the Switch first.';
+      var offer = lab.dhcpOffer || { ip: '192.168.1.10', mask: '255.255.255.0', gateway: '192.168.1.1', dns: '192.168.1.1' };
+      updateSettings(ctx.pc, offer); ctx.id.released = false;
+      save({ dhcpBroken: false, dnsBroken: false });
+      return ['DHCP Discover -> Offer -> Request -> Acknowledge (DORA) complete.',
+        '  IPv4 Address : ' + offer.ip, '  Subnet Mask  : ' + offer.mask,
+        '  Gateway      : ' + offer.gateway, '  DNS Server   : ' + offer.dns].join('\r\n');
+    }
+    if (a[0] === 'wifi' && a[1] === 'set') {
+      var wifi = lab.wifi || {};
+      for (var i = 2; i < a.length; i++) {
+        if (a[i] === 'ssid' && a[i + 1]) wifi.ssid = args[i + 1];
+        if (a[i] === 'channel' && a[i + 1]) wifi.channel = a[i + 1];
+        if (a[i] === 'band' && a[i + 1]) wifi.band = args[i + 1] + ' GHz';
+      }
+      if (!wifi.ssid) wifi.ssid = 'CyberWorld';
+      if (!wifi.channel) wifi.channel = 36;
+      if (!wifi.band) wifi.band = Number(wifi.channel) > 14 ? '5 GHz' : '2.4 GHz';
+      save({ wifi: wifi });
+      return 'Access point configured: SSID ' + wifi.ssid + ', ' + wifi.band + ', channel ' + wifi.channel +
+        '. Verify: netsh wlan show interfaces';
+    }
+    if (a[0] === 'show' && a[1] === 'wifi') {
+      var w = lab.wifi || {};
+      return w.ssid ? 'SSID: ' + w.ssid + '\r\nBand: ' + (w.band || '5 GHz') + '\r\nChannel: ' + (w.channel || 36)
+        : 'Wi-Fi is not configured yet. Try: lab wifi set ssid CyberWorld channel 36';
+    }
+    return 'Part A lab console commands:\r\n  lab show vlan\r\n  lab vlan assign pc-01 10\r\n  lab show mac\r\n  lab frame show\r\n  lab route add 192.168.2.0/24 via 192.168.1.1\r\n  lab show route\r\n  lab dns set 192.168.1.1\r\n  lab dhcp renew\r\n  lab wifi set ssid CyberWorld channel 36\r\n  lab show wifi';
+  });
+  def(['show'], 'Switch/router style show commands (lab). Try: show vlan | show mac address-table | show ip route', function (ctx, args, raw) {
+    var low = raw.toLowerCase();
+    if (/vlan/.test(low)) return runLabShow(ctx, 'vlan');
+    if (/mac/.test(low)) return runLabShow(ctx, 'mac');
+    if (/route/.test(low)) return runLabShow(ctx, 'route');
+    return 'Try: show vlan | show mac address-table | show ip route';
+  });
+  function runLabShow(ctx, what) {
+    var lab = getLabState();
+    if (what === 'vlan') {
+      var v = lab.vlan || {};
+      var rows = Object.keys(v).sort().map(function (k) { return pad(k.toUpperCase(), 16) + 'VLAN ' + v[k]; });
+      return ['VLAN Name                 Status    Ports',
+        '---- -------------------- --------- -------------------------------',
+        '1    default              active', '10   Students             active',
+        '20   Teachers             active', ''].concat(
+        rows.length ? ['Assignments:'].concat(rows) : ['No assignments yet.']).join('\r\n');
+    }
+    if (what === 'route') {
+      var rl = ['Codes: C - connected, S - static, O - OSPF, * - default',
+        'C    ' + subnetOf(getSettings(ctx.pc).ip, getSettings(ctx.pc).mask) + '/24 is directly connected, Ethernet0',
+        'S*   0.0.0.0/0 via ' + getSettings(ctx.pc).gateway];
+      (lab.routes || []).forEach(function (r) { rl.push('S    ' + r.network + ' via ' + r.via); });
+      return rl.join('\r\n');
+    }
+    var lines = ['          Mac Address Table', '-------------------------------------------',
+      'Vlan    Mac Address       Type        Ports'];
+    allIdentities().forEach(function (n, i) {
+      if (n.obj && n.obj !== ctx.pc && reachable(ctx.pc, n.obj)) {
+        lines.push(pad(String((lab.vlan || {})[labKey(n.name)] || 1), 8) +
+          pad(n.mac.toLowerCase(), 18) + pad('DYNAMIC', 12) + 'Fa0/' + (i + 1));
+      }
+    });
+    return lines.join('\r\n');
+  }
+
   def(['help', 'Get-Help', 'man'], 'Shows help. Usage: help [command]', function (ctx, args) {
     var pos = positional(args);
     return helpText(ctx, pos[0]);
@@ -3541,6 +3721,7 @@
     runCommand: runCommand, completeCommand: completeCommand,
     commandNames: commandNames, commands: COMMANDS,
     fs: fsApi, getSettings: getSettings, updateSettings: updateSettings,
+    getLabState: getLabState, setLabState: setLabState,
     openApp: openApp, state: state, version: VERSION,
     isEnd: isEnd, isSwitch: isSwitch, isRouter: isRouter,
     _resetForTests: function () {

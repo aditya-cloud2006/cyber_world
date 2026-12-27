@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="cyberos.css?v=20261227e" />
+<link rel="stylesheet" href="cyberos.css?v=20261227f" />
 <style>
 :root{--ink:#0f1b2d;--ink-2:#43536b;--line:#e3e9f4;--accent:#4f46e5;--accent-2:#0891b2;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -180,11 +180,10 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
   <button class="chip" id="wireBtn" type="button">Connect Wire (C)</button>
   <button class="chip" id="connBtn" type="button">Connections (L)</button>
   <button class="chip" id="wireViewBtn" type="button">Wire: Visible (V)</button>
-  <a class="chip" id="missionBtn" href="open-world.html?mission=1&v=20261227e" style="text-decoration:none;display:inline-flex;align-items:center">Mission 1</a>
-  <a class="chip" id="mission2Btn" href="open-world.html?mission=2&v=20261227e" style="text-decoration:none;display:inline-flex;align-items:center">Mission 2</a>
+  <a class="chip" id="missionBtn" href="part-a.html?v=20261227f" style="text-decoration:none;display:inline-flex;align-items:center">Part A Missions</a>
 </div>
 <div class="hud panel" id="toast" role="status"></div>
-<div class="hud panel" id="roomBanner" role="status"><span>Open World is an empty hall by design. Press <b>Tab</b> to place devices yourself. Missions are inside Part A, Module A1.</span><a href="module-a1.html#missions">Part A Missions</a><button id="roomBannerClose" type="button" aria-label="Close banner">&times;</button></div>
+<div class="hud panel" id="roomBanner" role="status"><span>Open World is an empty hall by design. Press <b>Tab</b> to place devices yourself. Missions are inside Part A modules.</span><a href="part-a.html">Part A Missions</a><button id="roomBannerClose" type="button" aria-label="Close banner">&times;</button></div>
 <div class="hud panel" id="pcHint" role="status">Click the PC to open its desktop (or press E)</div>
 
 <div id="library" role="dialog" aria-modal="true" aria-label="Asset Library">
@@ -225,7 +224,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 (function(){
   var q = new URLSearchParams(location.search);
   var missionNum = q.get('mission') || q.get('missiontest');
-  var mission = missionNum === '1' || missionNum === '2';
+  var mission = /^([1-9]|10)$/.test(missionNum || '');
   window.__cwMissionMode = mission;
   window.__cwMissionNum = mission ? missionNum : '';
   if (mission){
@@ -233,35 +232,19 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
     var h = document.querySelector('#titleCard h1');
     var t = document.querySelector('#titleCard p');
     if (h) h.textContent = 'Part A · Mission ' + missionNum;
-    if (t) t.textContent = missionNum === '2'
-      ? 'Part A, Module A1 mission. PC-01, the Switch and PC-02 are ready on the long desk. Follow the checklist.'
-      : 'Part A, Module A1 mission. Your desk, PC and Switch are ready. Follow the checklist.';
+    if (t) t.textContent = 'Part A mission. Your pre-setup lab is ready, computers straight on the desk. Follow the checklist.';
     var lh = document.querySelector('#loading h2');
     var lp = document.querySelector('#loading p');
     if (lh) lh.textContent = 'Part A · Mission ' + missionNum;
-    if (lp) lp.textContent = missionNum === '2'
-      ? 'Preparing your Part A mission lab... placing the long desk, PC-01, the Switch and PC-02.'
-      : 'Preparing your Part A mission lab... placing your desk, PC and Switch.';
-    var mb = document.getElementById(missionNum === '2' ? 'mission2Btn' : 'missionBtn');
+    if (lp) lp.textContent = 'Preparing your Part A mission lab... placing your pre-setup lab.';
+    var mb = document.getElementById('missionBtn');
     if (mb) mb.style.display = 'none';
     var back = document.getElementById('backBtn');
-    if (back) { back.href = 'module-a1.html#missions'; back.innerHTML = '&#8592; Back to Part A · Module A1'; }
+    if (back) { back.href = 'part-a.html'; back.innerHTML = '&#8592; Back to Part A'; }
   } else {
     var banner = document.getElementById('roomBanner');
     if (banner) banner.classList.add('show');
   }
-  try {
-    var m1 = JSON.parse(localStorage.getItem('cyberworld_mission1') || 'null');
-    var m1Done = !!m1 && (!!m1.completed || m1.step >= 13);
-    var m2chip = document.getElementById('mission2Btn');
-    if (m2chip && !m1Done) {
-      m2chip.removeAttribute('href');
-      m2chip.textContent = 'Mission 2 · Locked';
-      m2chip.title = 'Complete Mission 1 in Part A to unlock Mission 2';
-      m2chip.style.opacity = '.55';
-      m2chip.style.pointerEvents = 'none';
-    }
-  } catch (e) { /* chip stays as a link; mission guard still applies */ }
   var close = document.getElementById('roomBannerClose');
   if (close) close.addEventListener('click', function(){ document.getElementById('roomBanner').classList.remove('show'); });
   var retry = document.getElementById('loadRetry');
@@ -367,11 +350,11 @@ function onHallLoaded(gltf){
   window.__cwHallReady = true;
   if (IS_MISSION){
     const lp = loading.querySelector('p');
-    if (lp) lp.textContent = window.__cwMissionNum === '2' ? 'Preparing your Part A mission lab... placing the long desk, PC-01, the Switch and PC-02.' : 'Preparing your Part A mission lab... placing your desk, PC and Switch.';
+    if (lp) lp.textContent = 'Preparing your Part A mission lab... placing your pre-setup lab.';
     if (window.__cwMissionReady) loading.style.display = 'none';
   } else {
     setTimeout(()=>{ loading.style.display = 'none'; }, 250);
-    showToast('Open World is an empty hall by design. Press Tab to place devices yourself. Missions are inside Part A, Module A1.');
+    showToast('Open World is an empty hall by design. Press Tab to place devices yourself. Missions are inside Part A modules.');
   }
 }
 function onHallError(err){
@@ -748,7 +731,7 @@ async function loadDeviceModel(dev){
   if (deviceCache.has(dev.id)) return deviceCache.get(dev.id);
   const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error('Device load timed out: '+dev.id)), 9000));
   const work = (async ()=>{
-    const res = await fetch('assets/devices/' + dev.id + '.glb.b64?v=20261227e');
+    const res = await fetch('assets/devices/' + dev.id + '.glb.b64?v=20261227f');
     if (!res.ok) throw new Error('Device request failed: ' + res.status);
     const b64 = (await res.text()).replace(/\s+/g,'');
     const bin = atob(b64);
@@ -2428,7 +2411,7 @@ function animate(){
 }
 animate();
 </script>
-<script src="cyberos.js?v=20261227e"></script>
-<script src="mission1.js?v=20261227e"></script>
+<script src="cyberos.js?v=20261227f"></script>
+<script src="mission1.js?v=20261227f"></script>
 </body>
 </html>

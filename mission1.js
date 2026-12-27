@@ -47,7 +47,7 @@
     {
       id: 'connect-pc', xp: 15,
       title: 'Connect the first head to the PC',
-      instruction: 'The PC network port is on the BACK of the tower, like a real PC. Walk to the right side of the tower, look at the glowing port on its back panel, and walk close. The wire head plugs in by itself — no clicking and no keys.',
+      instruction: 'The PC network port is on the BACK of the tower, like a real PC. Walk around the right side of the desk to the back of the tower, look at the glowing port on its back panel, and walk close. The wire head plugs in by itself — no clicking and no keys.',
       hint: 'Aim at the glowing port on the back of the PC tower and keep walking closer until it slides in.'
     },
     {
@@ -130,7 +130,7 @@
     {
       id: 'connect-pc1-switch', xp: 15,
       title: 'Connect PC-01 to the Switch',
-      instruction: 'The network port is on the BACK of each PC tower, like a real PC. Walk to the right side of PC-01 (the left PC), look at the glowing back-panel port and walk close so the head plugs in by itself. Then take the other head to a free port in the FRONT row of the Switch and walk close again.',
+      instruction: 'The network port is on the BACK of each PC tower, like a real PC. Walk around the desk to the back of PC-01 (the left PC), look at the glowing back-panel port and walk close so the head plugs in by itself. Then take the other head to a free port in the FRONT row of the Switch and walk close again.',
       hint: 'No clicking and no keys: aim at the glowing port and walk closer until it slides in.'
     },
     {
@@ -202,13 +202,13 @@
       marker: { x: 0, z: 4.35 },
       preset: [
         { role: 'desk', id: 'desk', label: 'Desk', x: 0, z: 2.6, rot: 0 },
-        { role: 'pc', id: 'pc_pt', label: 'PC', x: -0.32, z: 2.55, rot: -0.65, on: 'desk' },
+        { role: 'pc', id: 'pc_pt', label: 'PC', x: -0.32, z: 2.55, rot: 0, on: 'desk' },
         { role: 'switch', id: 'switch_pt', label: 'Switch', x: 0.52, z: 2.48, rot: 0, on: 'desk' }
       ],
       steps: STEPS,
       totalXp: TOTAL_XP,
       nextLabel: 'Open Mission 2 Now',
-      nextHref: 'open-world.html?mission=2&v=20261227e'
+      nextHref: 'open-world.html?mission=2&v=20261227f'
     },
     mission2: {
       id: 'mission2', num: 2,
@@ -221,16 +221,258 @@
       preset: [
         { role: 'desk', id: 'desk', label: 'Desk', x: -0.85, z: 2.6, rot: 0 },
         { role: 'desk2', id: 'desk', label: 'Desk', x: 0.85, z: 2.6, rot: 0 },
-        { role: 'pc', id: 'pc_pt', label: 'PC-01', x: -1.05, z: 2.55, rot: -0.65, on: 'desk' },
+        { role: 'pc', id: 'pc_pt', label: 'PC-01', x: -1.05, z: 2.55, rot: 0, on: 'desk' },
         { role: 'switch', id: 'switch_pt', label: 'Switch', x: 0, z: 2.48, rot: 0, on: 'desk' },
-        { role: 'pc2', id: 'pc_pt', label: 'PC-02', x: 0.95, z: 2.55, rot: -0.65, on: 'desk2' }
+        { role: 'pc2', id: 'pc_pt', label: 'PC-02', x: 0.95, z: 2.55, rot: 0, on: 'desk2' }
       ],
       steps: STEPS2,
       totalXp: TOTAL_XP2,
-      nextLabel: 'Practise in Open World',
-      nextHref: 'open-world.html?v=20261227e'
+      nextLabel: 'Open Mission 3 Now',
+      nextHref: 'open-world.html?mission=3&v=20261227f'
     }
   };
+
+  /* ---- Missions 3-10 (one per Part A module A3-A10) ---- */
+  function S(id, xp, title, instruction, hint, detect) {
+    return { id: id, xp: xp, title: title, instruction: instruction, hint: hint, detect: detect };
+  }
+  function deskPreset(extra) {
+    return [{ role: 'desk', id: 'desk', label: 'Desk', x: -0.85, z: 2.6, rot: 0 },
+            { role: 'desk2', id: 'desk', label: 'Desk', x: 0.85, z: 2.6, rot: 0 }].concat(extra);
+  }
+  var PC_L = { role: 'pc', id: 'pc_pt', label: 'PC-01', x: -1.05, z: 2.55, rot: 0, on: 'desk' };
+  var PC_R = { role: 'pc2', id: 'pc_pt', label: 'PC-02', x: 0.95, z: 2.55, rot: 0, on: 'desk2' };
+  var SW_C = { role: 'switch', id: 'switch_pt', label: 'Switch', x: 0, z: 2.48, rot: 0, on: 'desk' };
+  function addMission(num, title, subtitle, preset, steps, identities, labState, spawnZ) {
+    var total = steps.reduce(function (a, x) { return a + x.xp; }, 0);
+    MISSIONS['mission' + num] = {
+      id: 'mission' + num, num: num, storageKey: 'cyberworld_mission' + num,
+      title: 'Mission ' + num + ' — ' + title, subtitle: subtitle,
+      preparing: 'Preparing your Part A mission lab... placing your pre-setup lab.',
+      spawn: { x: 0, z: spawnZ || 5.3, pitch: 0.45 }, marker: { x: 0, z: 4.7 },
+      preset: preset, steps: steps, totalXp: total,
+      identities: identities || {}, labState: labState || {},
+      nextLabel: num < 10 ? 'Open Mission ' + (num + 1) + ' Now' : 'View Part B — Network Security',
+      nextHref: num < 10 ? 'open-world.html?mission=' + (num + 1) + '&v=20261227f' : 'part-b.html?v=20261227f'
+    };
+  }
+  var WALK = S('walk-to-desk', 10, 'Walk to the desk',
+    'Your lab is already placed for you, with every computer straight on the desk. Walk to the glowing marker near the desk.',
+    'Use W A S D to walk and the mouse to look around.', { type: 'walk' });
+  var PICK = S('pick-wire', 10, 'Pick up the Copper Straight-Through wire',
+    'Press C, then choose Copper Straight-Through (the blue wire). Unlike devices (PC to Switch) use straight-through.',
+    'PC to Switch and Switch to Router use Copper Straight-Through.', { type: 'pick', wire: 'copper_straight' });
+  var DESKTOP = S('open-desktop', 10, 'Open the PC-01 desktop',
+    'Press Esc to put the wire down, then click PC-01 to open its desktop inside the monitor screen.',
+    'Click the PC, or aim at it and press E.', { type: 'desktop' });
+  var PS = S('open-powershell', 10, 'Open PowerShell',
+    'Open PowerShell from the Start menu or the taskbar.',
+    'PowerShell is where you will run the lab commands.', { type: 'app', names: ['powershell'] });
+  function connStep(id, title, a, b, what) {
+    return S(id, 15, title,
+      'Connect ' + what + '. PC ports are on the BACK of the tower — walk around the desk. Switch and Router ports are on the front. Look at the glowing port and walk close; the head plugs in by itself.',
+      'No clicking: aim at the glowing port and walk closer.', { type: 'connect', a: a, b: b });
+  }
+  function cmdStep(id, xp, title, instruction, hint, re, out) {
+    return S(id, xp, title, instruction, hint, { type: 'cmd', re: re, out: out || '' });
+  }
+  function pingStep(id, ip, who) {
+    return cmdStep(id, 20, 'Ping ' + who,
+      'In PowerShell, type ping ' + ip + ' and press Enter. Look for Reply from ' + ip + ' with bytes=32.',
+      'A reply proves the whole path works.', '^ping\\s.*' + ip.replace(/\./g, '\\.'),
+      'Reply from ' + ip + ': bytes=');
+  }
+  function createStep(name) {
+    return S('create-' + name.toLowerCase().replace(/[^a-z]+/g, '-'), 15,
+      'Create the ' + name + ' folder',
+      'Open File Explorer and create a new folder named ' + name + '. Write your lab notes inside it later.',
+      'New folder button, type ' + name + ', press Enter.', { type: 'create', name: name });
+  }
+  var DONE = S('mission-complete', 20, 'Mission complete',
+    'You finished this module mission. Great work.', 'Mission complete.', { type: 'complete' });
+
+  addMission(3, 'Choose and Connect the Right Cables',
+    'PC-01, Switch and Router are placed straight on the desk. Choose the right cable for each link.',
+    deskPreset([PC_L, SW_C, { role: 'router', id: 'router_pt', label: 'Router', x: 0.95, z: 2.5, rot: 0, on: 'desk2' }]),
+    [WALK, PICK,
+     connStep('connect-pc-switch', 'Connect PC-01 to the Switch', 'pc', 'switch', 'PC-01 to the Switch with Copper Straight-Through'),
+     connStep('connect-switch-router', 'Connect the Switch to the Router', 'switch', 'router', 'the Switch to the Router with a fresh Copper Straight-Through head'),
+     DESKTOP, PS,
+     cmdStep('adapter-speed', 15, 'Check the link speed',
+       'In PowerShell, type Get-NetAdapter and press Enter. The Status should be Up and LinkSpeed 1 Gbps — Cat5e or better gives gigabit up to 100 m.',
+       'Type exactly: Get-NetAdapter', '^get-netadapter', '1 Gbps'),
+     pingStep('ping-router', '192.168.1.1', 'the Router'),
+     createStep('Cable Plan'), DONE],
+    { pc: { ip: '192.168.1.10' }, switch: { ip: '192.168.1.2' }, router: { ip: '192.168.1.1', isGateway: true } }, {});
+
+  addMission(4, 'Follow a Frame Through the OSI Layers',
+    'PC-01, Switch and PC-02 are placed. First run the OSI simulator, then watch real frames with ARP and the MAC table.',
+    deskPreset([PC_L, SW_C, PC_R]),
+    [WALK,
+     S('osi-run', 20, 'Run the OSI Model Simulator',
+       'Press Esc, then click the OSI Simulator button in this panel (or press O). Send one message from Sender PC to Receiver PC and watch encapsulation, signals on the cable, Switch MAC reading, Router IP reading and decapsulation. Then come back to this tab.',
+       'Complete one full simulator run, then return here.', { type: 'osi' }),
+     PICK,
+     connStep('connect-pc1-switch', 'Connect PC-01 to the Switch', 'pc', 'switch', 'PC-01 to the Switch'),
+     connStep('connect-pc2-switch', 'Connect PC-02 to the Switch', 'pc2', 'switch', 'PC-02 to the Switch'),
+     DESKTOP, PS,
+     cmdStep('frame-show', 15, 'Read an Ethernet frame',
+       'In PowerShell, type lab frame show and press Enter. Read Destination MAC, Source MAC, EtherType and FCS.',
+       'Type exactly: lab frame show', '^lab frame show', 'Destination MAC'),
+     pingStep('ping-pc2', '192.168.1.11', 'PC-02'),
+     cmdStep('arp-table', 15, 'Check the ARP table',
+       'Type arp -a and press Enter. Find 192.168.1.11 matched to the MAC address of PC-02.',
+       'ARP maps IP addresses to MAC addresses.', '^arp\\s+-a', '192.168.1.11'),
+     cmdStep('mac-table', 15, 'Check the Switch MAC table',
+       'Type show mac address-table and press Enter. The Switch learned MAC addresses on its ports — that is Layer 2 forwarding.',
+       'Type exactly: show mac address-table', '^show mac', 'DYNAMIC'),
+     DONE],
+    { pc: { ip: '192.168.1.10' }, pc2: { ip: '192.168.1.11', firewallOn: false }, switch: { ip: '192.168.1.1', isGateway: true } }, {});
+
+  addMission(5, 'Fix the IP Address and Subnet',
+    'PC-01 has the wrong subnet. Connect the lab, find the fault, and fix the IP plan.',
+    deskPreset([PC_L, SW_C, PC_R]),
+    [WALK, PICK,
+     connStep('connect-pc1-switch', 'Connect PC-01 to the Switch', 'pc', 'switch', 'PC-01 to the Switch'),
+     connStep('connect-pc2-switch', 'Connect PC-02 to the Switch', 'pc2', 'switch', 'PC-02 to the Switch'),
+     DESKTOP, PS,
+     cmdStep('ipconfig-wrong', 15, 'Run ipconfig and find the fault',
+       'Type ipconfig and press Enter. PC-01 is 192.168.5.10 — the wrong subnet. PC-02 is 192.168.1.11/24, so they cannot talk directly.',
+       'Network part must match: 192.168.1.x with mask 255.255.255.0.', '^ipconfig', '192.168.5.10'),
+     S('fix-ip', 20, 'Set PC-01 to 192.168.1.10',
+       'Open Settings, then Network & Internet, and set IPv4 Address to 192.168.1.10, Subnet Mask 255.255.255.0, Gateway 192.168.1.1, DNS 192.168.1.1. Save.',
+       '192.168.1.10/24 gives network 192.168.1.0, broadcast 192.168.1.255, 254 usable hosts.',
+       { type: 'ip', role: 'pc', ip: '192.168.1.10' }),
+     pingStep('ping-pc2', '192.168.1.11', 'PC-02'),
+     createStep('IP Plan'), DONE],
+    { pc: { ip: '192.168.5.10', gateway: '192.168.5.1', dns: '192.168.5.1' },
+      pc2: { ip: '192.168.1.11', firewallOn: false }, switch: { ip: '192.168.1.1', isGateway: true } }, {});
+
+  addMission(6, 'Build a Two-VLAN Office',
+    'Students and Teachers share one Switch but must not see each other. Build VLAN 10 and VLAN 20.',
+    deskPreset([PC_L, SW_C, PC_R]),
+    [WALK, PICK,
+     connStep('connect-pc1-switch', 'Connect PC-01 (Students) to the Switch', 'pc', 'switch', 'PC-01 to the Switch'),
+     connStep('connect-pc2-switch', 'Connect PC-02 (Teachers) to the Switch', 'pc2', 'switch', 'PC-02 to the Switch'),
+     DESKTOP, PS,
+     cmdStep('vlan-assign-1', 15, 'Put PC-01 in VLAN 10 (Students)',
+       'In PowerShell, type lab vlan assign pc-01 10 and press Enter.',
+       'Type exactly: lab vlan assign pc-01 10', '^lab vlan assign pc-01 10', 'VLAN 10'),
+     cmdStep('vlan-assign-2', 15, 'Put PC-02 in VLAN 20 (Teachers)',
+       'Type lab vlan assign pc-02 20 and press Enter.',
+       'Type exactly: lab vlan assign pc-02 20', '^lab vlan assign pc-02 20', 'VLAN 20'),
+     cmdStep('vlan-show', 15, 'Verify with show vlan',
+       'Type show vlan and press Enter. Check both assignments.',
+       'Type exactly: show vlan', '^show vlan', 'VLAN 20'),
+     cmdStep('vlan-ping-blocked', 20, 'Prove the VLANs are separate',
+       'Type ping 192.168.1.11 and press Enter. It must time out: different VLANs cannot talk without inter-VLAN routing. That timeout is success here.',
+       'Timeout = correct separation.', '^ping\\s.*192\\.168\\.1\\.11', 'VLAN separation'),
+     createStep('VLAN Plan'), DONE],
+    { pc: { ip: '192.168.1.10' }, pc2: { ip: '192.168.1.11', firewallOn: false }, switch: { ip: '192.168.1.1', isGateway: true } },
+    { vlan: {} });
+
+  addMission(7, 'Route Between Two Networks',
+    'Head office 192.168.1.0/24 and branch 192.168.2.0/24, joined by a Router. Add the route and prove it.',
+    deskPreset([PC_L, SW_C,
+      { role: 'router', id: 'router_pt', label: 'Router', x: 0.55, z: 2.5, rot: 0, on: 'desk2' },
+      { role: 'switch2', id: 'switch_pt', label: 'Branch Switch', x: 1.15, z: 2.48, rot: 0, on: 'desk2' },
+      { role: 'pc2', id: 'pc_pt', label: 'PC-02', x: 1.55, z: 2.55, rot: 0, on: 'desk2' }]),
+    [WALK, PICK,
+     connStep('connect-pc-switch', 'Connect PC-01 to the Switch', 'pc', 'switch', 'PC-01 to the head-office Switch'),
+     connStep('connect-switch-router', 'Connect Switch to Router', 'switch', 'router', 'the head-office Switch to the Router'),
+     connStep('connect-router-branch', 'Connect Router to Branch Switch', 'router', 'switch2', 'the Router to the Branch Switch'),
+     connStep('connect-pc2-branch', 'Connect PC-02 to Branch Switch', 'pc2', 'switch2', 'PC-02 to the Branch Switch'),
+     DESKTOP, PS,
+     cmdStep('route-show', 15, 'Read the routing table',
+       'Type lab show route and press Enter. There is a default route via 192.168.1.1, but no route to 192.168.2.0/24 yet.',
+       'Type exactly: lab show route', '^lab show route', 'default route'),
+     cmdStep('route-add', 20, 'Add the route to the branch',
+       'Type lab route add 192.168.2.0/24 via 192.168.1.1 and press Enter.',
+       'Longest-prefix match will choose this route for branch addresses.',
+       '^lab route add 192\\.168\\.2\\.0/24 via 192\\.168\\.1\\.1', 'Route added'),
+     pingStep('ping-branch', '192.168.2.11', 'PC-02 in the branch'),
+     cmdStep('tracert-branch', 15, 'Trace the path',
+       'Type tracert 192.168.2.11 and press Enter. Watch the hops through the Router.',
+       'Type exactly: tracert 192.168.2.11', '^tracert\\s.*192\\.168\\.2\\.11', 'Trace complete'),
+     DONE],
+    { pc: { ip: '192.168.1.10' }, switch: { ip: '192.168.1.2' },
+      router: { ip: '192.168.1.1', isGateway: true }, switch2: { ip: '192.168.2.2' },
+      pc2: { ip: '192.168.2.11', gateway: '192.168.2.1', firewallOn: false } },
+    { requireRoute: true, routes: [] });
+
+  addMission(8, 'Set Up Office Wi-Fi',
+    'PC-01, Switch, Access Point and Laptop are placed. Configure the AP with no channel overlap.',
+    deskPreset([PC_L, SW_C,
+      { role: 'ap', id: 'ap_pt', label: 'Access Point', x: 0.55, z: 2.5, rot: 0, on: 'desk2' },
+      { role: 'laptop', id: 'laptop_pt', label: 'Laptop', x: 1.25, z: 2.55, rot: 0, on: 'desk2' }]),
+    [WALK, PICK,
+     connStep('connect-pc-switch', 'Connect PC-01 to the Switch', 'pc', 'switch', 'PC-01 to the Switch'),
+     connStep('connect-ap-switch', 'Connect the Access Point to the Switch', 'ap', 'switch', 'the Access Point to the Switch (PoE carries power and data on one cable)'),
+     DESKTOP, PS,
+     cmdStep('wifi-set', 20, 'Configure SSID and channel',
+       'In PowerShell, type lab wifi set ssid CyberWorld channel 36 and press Enter. Channel 36 is 5 GHz, away from crowded 2.4 GHz channels 1, 6 and 11.',
+       'Type exactly: lab wifi set ssid CyberWorld channel 36', '^lab wifi set', 'CyberWorld'),
+     cmdStep('wifi-verify', 15, 'Verify the wireless interface',
+       'Type netsh wlan show interfaces and press Enter. Check SSID, band, channel and signal.',
+       'Type exactly: netsh wlan show interfaces', '^netsh wlan show', 'CyberWorld'),
+     pingStep('ping-ap', '192.168.1.2', 'the Access Point'),
+     createStep('WiFi Plan'), DONE],
+    { pc: { ip: '192.168.1.10' }, switch: { ip: '192.168.1.1', isGateway: true },
+      ap: { ip: '192.168.1.2' }, laptop: { ip: '192.168.1.12', firewallOn: false } }, { wifi: {} });
+
+  addMission(9, 'Bring the Website Back: DNS and DHCP',
+    'The office PC lost its address and DNS is wrong. Fix DHCP first, then DNS, then prove the website name works.',
+    deskPreset([PC_L, SW_C,
+      { role: 'server', id: 'server_pt', label: 'Server', x: 0.95, z: 2.55, rot: 0, on: 'desk2' }]),
+    [WALK, PICK,
+     connStep('connect-pc-switch', 'Connect PC-01 to the Switch', 'pc', 'switch', 'PC-01 to the Switch'),
+     connStep('connect-server-switch', 'Connect the Server to the Switch', 'server', 'switch', 'the Server (DHCP + DNS) to the Switch'),
+     DESKTOP, PS,
+     cmdStep('ipconfig-apipa', 15, 'Diagnose with ipconfig',
+       'Type ipconfig and press Enter. PC-01 has an APIPA address 169.254.x.x — DHCP failed earlier.',
+       'APIPA means no DHCP server answered.', '^ipconfig', '169.254'),
+     cmdStep('dhcp-renew', 20, 'Renew the address with DHCP',
+       'Type lab dhcp renew and press Enter. Watch DORA: Discover, Offer, Request, Acknowledge.',
+       'Type exactly: lab dhcp renew', '^lab dhcp renew', 'DORA'),
+     cmdStep('dns-fix', 20, 'Fix the DNS server',
+       'Type lab dns set 192.168.1.1 and press Enter. The old DNS address was wrong.',
+       'Type exactly: lab dns set 192.168.1.1', '^lab dns set 192\\.168\\.1\\.1', 'DNS server set'),
+     cmdStep('nslookup-ok', 20, 'Prove the name resolves',
+       'Type nslookup cyberworld.local and press Enter. You should get an IP address answer.',
+       'DNS turns names into IP addresses.', '^nslookup\\s+cyberworld\\.local', 'Address:'),
+     pingStep('ping-server', '192.168.1.5', 'the Server'),
+     DONE],
+    { pc: { ip: '169.254.10.20', mask: '255.255.0.0', gateway: '169.254.1.1', dns: '10.0.0.99' },
+      switch: { ip: '192.168.1.1', isGateway: true }, server: { ip: '192.168.1.5', firewallOn: false } },
+    { dnsBroken: true, dnsCorrect: '192.168.1.1', dhcpBroken: true,
+      dhcpOffer: { ip: '192.168.1.10', mask: '255.255.255.0', gateway: '192.168.1.1', dns: '192.168.1.1' } });
+
+  addMission(10, 'Monday-Morning Outage: Fix Five Faults',
+    'Final Part A mission. Five faults, one office: cable, IP, gateway, DNS and firewall. Fix them in order and write the report.',
+    deskPreset([PC_L, SW_C, PC_R]),
+    [WALK, PICK,
+     connStep('fault1-cable', 'Fault 1: connect PC-01 to the Switch', 'pc', 'switch', 'PC-01 to the Switch — the cable was missing'),
+     connStep('fault1b-cable2', 'Connect PC-02 to the Switch', 'pc2', 'switch', 'PC-02 to the Switch'),
+     DESKTOP, PS,
+     cmdStep('diagnose', 15, 'Diagnose with ipconfig',
+       'Type ipconfig and press Enter. Note the faults: wrong subnet, wrong gateway and wrong DNS.',
+       'Identify first, theorise, then test — the 7-step method.', '^ipconfig', '192.168.9.10'),
+     cmdStep('fault2-dhcp', 20, 'Faults 2-4: renew IP, gateway and DNS',
+       'Type lab dhcp renew and press Enter. DHCP gives the correct IP, mask, gateway and DNS in one DORA exchange.',
+       'Type exactly: lab dhcp renew', '^lab dhcp renew', 'DORA'),
+     cmdStep('fault5-firewall', 20, 'Fault 5: check the firewall path',
+       'PC-02 blocks ping with its firewall. For this lab it is set to allow replies after you verify: type netsh advfirewall show allprofiles and press Enter to read the profile state.',
+       'Type exactly: netsh advfirewall show allprofiles', '^netsh advfirewall show', 'State'),
+     pingStep('ping-pc2', '192.168.1.11', 'PC-02'),
+     cmdStep('nslookup-ok', 15, 'Verify DNS works',
+       'Type nslookup cyberworld.local and press Enter.',
+       'Names must resolve after the fix.', '^nslookup\\s+cyberworld\\.local', 'Address:'),
+     createStep('Outage Report'), DONE],
+    { pc: { ip: '192.168.9.10', gateway: '192.168.9.1', dns: '10.0.0.99' },
+      pc2: { ip: '192.168.1.11', firewallOn: false }, switch: { ip: '192.168.1.1', isGateway: true } },
+    { dnsBroken: true, dnsCorrect: '192.168.1.1',
+      dhcpOffer: { ip: '192.168.1.10', mask: '255.255.255.0', gateway: '192.168.1.1', dns: '192.168.1.1' } });
+
 
   var mission = MISSIONS.mission1;
   function steps() { return mission.steps; }
@@ -261,7 +503,7 @@
       /* Counts of CyberOS activity that existed before this run, so a
          restart must be earned again instead of auto-completing from
          commands and apps left over from the previous run. */
-      baseline: { openedApps: 0, explorerCreated: 0, commandsRun: 0, settingsViewed: 0 }
+      baseline: { openedApps: 0, explorerCreated: 0, commandsRun: 0, settingsViewed: 0, osiRuns: 0 }
     };
   }
 
@@ -486,6 +728,39 @@
     'mission-complete': function () { return true; }
   };
 
+
+  function genericDetect(step, ctx) {
+    var d = step.detect; if (!d) return false;
+    var roles = ctx.roles || {};
+    switch (d.type) {
+      case 'walk': return DETECTORS['walk-to-desk'](ctx);
+      case 'pick':
+        if (ctx.connectMode && ctx.selectedWireId === d.wire) return true;
+        return !!ctx.firstPickObj || (ctx.connections || []).length > 0;
+      case 'connect': return !!connectionBetween(ctx, roles[d.a], roles[d.b]);
+      case 'desktop': return DETECTORS['open-desktop'](ctx);
+      case 'app': return appSeen(ctx, d.names);
+      case 'cmd': {
+        var re = new RegExp(d.re, 'i');
+        return commandSeen(ctx, null, function (l) { return re.test(l); },
+          d.out ? function (o) { return o.indexOf(d.out) >= 0; } : null);
+      }
+      case 'create': {
+        var base = (ctx.baseline && ctx.baseline.explorerCreated) || 0;
+        var fresh = afterBaseline(ctx.explorerCreated, base);
+        return fresh.some(function (e) { return norm(e && e.name) === norm(d.name); });
+      }
+      case 'settings': return DETECTORS['settings-network'](ctx);
+      case 'ip': return !!(ctx.roleIps && ctx.roleIps[d.role] === d.ip);
+      case 'osi': {
+        var base2 = (ctx.baseline && ctx.baseline.osiRuns) || 0;
+        return (ctx.osiRuns || 0) > base2;
+      }
+      case 'complete': return true;
+      default: return false;
+    }
+  }
+
   /* Gentle, specific hint for the current step, or '' for the default. */
   function dynamicHint(stepId, ctx) {
     switch (stepId) {
@@ -661,13 +936,20 @@
 
   /* ---- live context for the detectors ---- */
 
+  function osiRuns() {
+    try {
+      var n = parseInt(root.localStorage && root.localStorage.getItem('cyberworld_osi_runs'), 10);
+      return isNaN(n) ? 0 : n;
+    } catch (e) { return 0; }
+  }
   function captureBaseline() {
     var s = osState();
     return {
       openedApps: Array.isArray(s.openedApps) ? s.openedApps.length : 0,
       explorerCreated: Array.isArray(s.explorerCreated) ? s.explorerCreated.length : 0,
       commandsRun: Array.isArray(s.commandsRun) ? s.commandsRun.length : 0,
-      settingsViewed: Array.isArray(s.settingsViewed) ? s.settingsViewed.length : 0
+      settingsViewed: Array.isArray(s.settingsViewed) ? s.settingsViewed.length : 0,
+      osiRuns: osiRuns()
     };
   }
 
@@ -690,7 +972,7 @@
     return {
       playerPos: playerPos ? { x: playerPos.x, z: playerPos.z } : null,
       deskPos: desk && desk.position
-        ? { x: mission.num === 2 ? 0 : desk.position.x, z: desk.position.z }
+        ? { x: mission.num >= 2 ? 0 : desk.position.x, z: desk.position.z }
         : { x: mission.marker.x, z: mission.preset[0].z },
       connectMode: !!api.connectMode,
       selectedWireId: typeof selectedWire === 'string'
@@ -710,8 +992,26 @@
       commandsRun: s.commandsRun,
       settingsViewed: s.settingsViewed,
       lastApp: s.lastApp || '',
+      roles: presetObjects,
+      roleIps: roleIps(),
+      osiRuns: osiRuns(),
       baseline: state.baseline
     };
+  }
+
+  function roleIps() {
+    var out = {}; var os = cyberOS();
+    if (!os || typeof os.identityFor !== 'function') return out;
+    Object.keys(presetObjects).forEach(function (role) {
+      if (role === 'list') return;
+      try {
+        var obj = presetObjects[role];
+        var id = obj && os.identityFor(obj);
+        var st = obj && typeof os.getSettings === 'function' ? os.getSettings(obj) : null;
+        out[role] = (st && st.ip) || (id && id.ip) || '';
+      } catch (e) { out[role] = ''; }
+    });
+    return out;
   }
 
   /* ---- preset placement ---- */
@@ -960,6 +1260,13 @@
     retryBtn.type = 'button';
     retryBtn.style.display = 'none';
     retryBtn.addEventListener('click', function () { startPreset(); });
+    var osiBtn = el('button', 'm1-btn', 'OSI Simulator');
+    osiBtn.type = 'button';
+    osiBtn.style.display = mission.num === 4 ? '' : 'none';
+    osiBtn.addEventListener('click', function () {
+      try { root.open('osi-simulator.html?v=20261227f', '_blank'); } catch (e) { /* ignore */ }
+    });
+    actions.appendChild(osiBtn);
     actions.appendChild(skipBtn);
     actions.appendChild(restartBtn);
     actions.appendChild(retryBtn);
@@ -998,7 +1305,7 @@
     nextBtn.style.alignItems = 'center';
     var stayBtn = el('button', 'm1-btn', 'Stay Here');
     stayBtn.type = 'button';
-    stayBtn.addEventListener('click', function () { cancelAutoOpen('Auto-open cancelled. Mission 2 stays unlocked in Part A, Module A1.'); });
+    stayBtn.addEventListener('click', function () { cancelAutoOpen('Auto-open cancelled. The next mission stays unlocked in Part A.'); });
     celebActions.appendChild(nextBtn);
     celebActions.appendChild(stayBtn);
     celebActions.appendChild(exploreBtn);
@@ -1055,9 +1362,9 @@
       ui.hint.textContent = 'One moment — no need to place anything yourself.';
     } else if (state.completed) {
       ui.currentTitle.textContent = 'Mission ' + mission.num + ' complete — ' + state.xp + ' XP earned';
-      ui.instruction.textContent = (mission.num === 2
-        ? 'You connected two PCs through the Switch and proved they can talk with ping. Mission 3 is coming soon. '
-        : 'You connected the PC to the Switch and proved it works with ping. ') +
+      ui.instruction.textContent = (mission.num >= 10
+        ? 'Part A complete. You fixed the Monday-morning outage. Your Part A certificate is ready and Part B is unlocked. '
+        : 'Mission ' + (mission.num + 1) + ' is unlocked. ') +
         'Explore freely, or restart the mission to practise again. Picking and placing devices is Open World free design.';
       ui.hint.textContent = '';
     } else {
@@ -1099,18 +1406,18 @@
      after a short countdown, unless the student chooses Stay Here. */
   function startAutoOpen() {
     cancelAutoOpen('');
-    if (mission.num !== 1 || testMode) return;
+    if (mission.num >= 10 || testMode) return;
     autoOpenLeft = 5;
     var tick = function () {
       if (!ui || !ui.celebCountdown) return;
-      ui.celebCountdown.textContent = 'Mission 2 unlocked — opening in ' +
-        autoOpenLeft + 's. Choose Stay Here to remain in Mission 1.';
+      ui.celebCountdown.textContent = 'Mission ' + (mission.num + 1) + ' unlocked — opening in ' +
+        autoOpenLeft + 's. Choose Stay Here to remain in this mission.';
     };
     tick();
     autoOpenTimer = setInterval(function () {
       autoOpenLeft -= 1;
       if (autoOpenLeft <= 0) {
-        cancelAutoOpen('Opening Mission 2...');
+        cancelAutoOpen('Opening Mission ' + (mission.num + 1) + '...');
         try { root.location.href = mission.nextHref; } catch (e) { /* link stays */ }
         return;
       }
@@ -1126,16 +1433,24 @@
     ui.celebHeading.textContent = 'Mission ' + mission.num + ' complete';
     ui.nextBtn.textContent = mission.nextLabel;
     ui.nextBtn.href = mission.nextHref;
-    if (mission.num === 2) {
+    if (mission.num >= 10) {
+      ui.celebHeading.textContent = 'Part A Complete — Certificate Earned';
+      ui.celebText.textContent = 'You earned ' + state.xp + ' of ' + totalXp() + ' XP in the final mission. ' +
+        'Certificate: Cyber World Part A — Computer Networks. You can identify and connect devices, cable a lab, ' +
+        'read frames, subnet, build VLANs, route between networks, set up Wi-Fi, fix DNS/DHCP and troubleshoot methodically.';
+      ui.celebNextText.textContent = 'Part B — Network Security is now unlocked. ' +
+        'Ready for Network+ / CCNA study and Cyber World security domains.';
+    } else if (mission.num === 2) {
       ui.celebText.textContent = 'You earned ' + state.xp + ' of ' + totalXp() + ' XP. ' +
         'PC-01 (' + PC_IP + ') and PC-02 (' + PC2_IP + ') are connected through the Switch and answered your ping.';
-      ui.celebNextText.textContent = 'Mission 3 is coming soon. Until then, practise in Open World: ' +
-        'pick and place devices yourself and design your own lab in the empty hall.';
-    } else {
+      ui.celebNextText.textContent = 'Mission 3 unlocked. Next: choose and connect the right cables (Module A3).';
+    } else if (mission.num === 1) {
       ui.celebText.textContent = 'You earned ' + state.xp + ' of ' + totalXp() + ' XP. ' +
         'Your PC (' + PC_IP + ') is connected to the Switch (' + SWITCH_IP + ') and answered your ping.';
-      ui.celebNextText.textContent = 'Mission 2 unlocked. Next, Mission 2 connects two PCs through the Switch. ' +
-        'Picking and placing devices yourself is Open World free design.';
+      ui.celebNextText.textContent = 'Mission 2 unlocked. Next, Mission 2 connects two PCs through the Switch.';
+    } else {
+      ui.celebText.textContent = 'You earned ' + state.xp + ' of ' + totalXp() + ' XP. ' + mission.subtitle;
+      ui.celebNextText.textContent = 'Mission ' + (mission.num + 1) + ' unlocked. It opens automatically, or start it from Part A.';
     }
     var lines = mission.num === 2 ? [
       'Steps completed: ' + doneCount + ' of ' + steps().length +
@@ -1157,7 +1472,7 @@
     desktopMini = !!osState().open;
     syncDesktopHosts();
     ui.celebration.className = 'm1-show' + (desktopMini ? ' m1-above-desktop' : '');
-    if (ui.stayBtn) ui.stayBtn.style.display = mission.num === 1 ? '' : 'none';
+    if (ui.stayBtn) ui.stayBtn.style.display = mission.num < 10 ? '' : 'none';
     startAutoOpen();
   }
 
@@ -1227,8 +1542,9 @@
     while (!state.completed && state.step < steps().length && guard < steps().length) {
       guard += 1;
       var step = steps()[state.step];
-      var detector = DETECTORS[step.id];
-      if (!detector || !detector(ctx)) break;
+      var okStep = step.detect ? genericDetect(step, ctx)
+        : (DETECTORS[step.id] && DETECTORS[step.id](ctx));
+      if (!okStep) break;
       completedNow.push(finishStep(false, true));
     }
     if (completedNow.length) {
@@ -1285,6 +1601,7 @@
       try { os.close(); } catch (e) { /* ignore */ }
     }
 
+    prepareIdentities();
     resetState(state, captureBaseline());
     state.hint = steps()[0].hint;
     save();
@@ -1330,18 +1647,41 @@
     var os = cyberOS();
     if (!os || typeof os.identityFor !== 'function') return;
     try {
-      var pcId = presetObjects.pc ? os.identityFor(presetObjects.pc) : null;
-      var pc2Id = presetObjects.pc2 ? os.identityFor(presetObjects.pc2) : null;
-      var swId = presetObjects.switch ? os.identityFor(presetObjects.switch) : null;
-      if (typeof os.updateSettings === 'function') {
-        if (presetObjects.pc) os.updateSettings(presetObjects.pc, { ip: PC_IP });
-        if (presetObjects.pc2) {
-          os.updateSettings(presetObjects.pc2, { ip: PC2_IP, firewallOn: false });
-        }
+      if (mission.labState && typeof os.setLabState === 'function') {
+        var labPatch = { __replace: true };
+        Object.keys(mission.labState).forEach(function (k) { labPatch[k] = mission.labState[k]; });
+        os.setLabState(labPatch);
       }
-      if (pcId) pcId.ip = PC_IP;
-      if (pc2Id) { pc2Id.ip = PC2_IP; pc2Id.firewallOn = false; }
-      if (swId && mission.num === 1) { swId.ip = SWITCH_IP; swId.isGateway = true; }
+      var conf = mission.identities || {};
+      Object.keys(presetObjects).forEach(function (role) {
+        if (role === 'list') return;
+        var obj = presetObjects[role];
+        if (!obj) return;
+        var id = os.identityFor(obj);
+        var patch = conf[role];
+        if (!patch) {
+          if (role === 'pc') patch = { ip: PC_IP };
+          else if (role === 'pc2') patch = { ip: PC2_IP, firewallOn: false };
+          else if (role === 'switch' && mission.num === 1) patch = { ip: SWITCH_IP, isGateway: true };
+          else return;
+        }
+        if (typeof os.updateSettings === 'function') {
+          var sp = {};
+          ['ip', 'mask', 'gateway', 'dns', 'firewallOn'].forEach(function (f) {
+            if (patch[f] !== undefined) sp[f] = patch[f];
+          });
+          os.updateSettings(obj, sp);
+        }
+        if (id) {
+          if (patch.ip) id.ip = patch.ip;
+          if (patch.mask) id.mask = patch.mask;
+          if (patch.gateway) id.gateway = patch.gateway;
+          if (patch.dns) id.dns = patch.dns;
+          if (patch.firewallOn !== undefined) id.firewallOn = !!patch.firewallOn;
+          id.isGateway = patch.isGateway !== undefined ? !!patch.isGateway : id.ip === '192.168.1.1';
+          id.released = false;
+        }
+      });
     } catch (e) { /* identities still assigned by CyberOS defaults */ }
   }
 
@@ -1409,8 +1749,8 @@
   function init() {
     var search = params();
     var wanted = search.get('mission') || search.get('missiontest');
-    testMode = search.get('missiontest') === '1' || search.get('missiontest') === '2';
-    active = wanted === '1' || wanted === '2';
+    testMode = /^([1-9]|10)$/.test(search.get('missiontest') || '');
+    active = /^([1-9]|10)$/.test(wanted || '');
     if (!active || typeof document === 'undefined') return;
     mission = missionDef('mission' + wanted);
     var freshState = createState(mission.id);
@@ -1432,7 +1772,7 @@
       if (retryLocked) {
         retryLocked.textContent = 'Start Mission ' + (mission.num - 1);
         retryLocked.onclick = function () {
-          root.location.href = 'open-world.html?mission=' + (mission.num - 1) + '&v=20261227e';
+          root.location.href = 'open-world.html?mission=' + (mission.num - 1) + '&v=20261227f';
         };
       }
       return;
@@ -1454,6 +1794,13 @@
     }, 200);
     if (waitTimer && typeof waitTimer.unref === 'function') waitTimer.unref();
 
+    if (mission.num === 4 && document.addEventListener) {
+      document.addEventListener('keydown', function (e) {
+        if ((e.key === 'o' || e.key === 'O') && !osState().open) {
+          try { root.open('osi-simulator.html?v=20261227f', '_blank'); } catch (err) { /* ignore */ }
+        }
+      });
+    }
     pollTimer = setInterval(pollOnce, 300);
     if (pollTimer && typeof pollTimer.unref === 'function') pollTimer.unref();
   }
@@ -1490,6 +1837,7 @@
       DETECTORS: DETECTORS,
       dynamicHint: dynamicHint,
       missionUnlocked: missionUnlocked,
+      genericDetect: genericDetect,
       Mission1: api
     };
   }
