@@ -70,9 +70,10 @@ Each module is one path: **3D room → lessons → hands-on labs → mission**.
 |---|---|
 | `part-a.html`, `academy-ui.js` | Dashboard: rank, level, XP, skills, career path |
 | `academy-core.js` | XP, level, rank and skill rules |
-| `lab.html`, `lab.js`, `labs-data.js` | Hands-on labs |
+| `academy-world.js` | Puts rooms and labs inside the Open World Blender hall |
+| `lab.js`, `labs-data.js` | Hands-on labs (`open-world.html?lab=<id>`) |
 | `netsim.js` | Switch / router / PC / server simulator used by CLI labs |
-| `room.html`, `room-ui.js`, `room-3d.js`, `rooms-data.js` | 3D rooms built from `assets/devices` |
+| `room-ui.js`, `rooms-data.js` | Module rooms (`open-world.html?room=a1`), devices from `assets/devices` |
 
 Add a lab by adding an entry to `labs-data.js`; add a room item in `rooms-data.js`.
 Progress is saved in the browser (localStorage) only.

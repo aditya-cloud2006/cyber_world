@@ -3725,6 +3725,7 @@
     return best;
   }
   function onHallClick(e) {
+    if (window.__cwAcademyMode) return; /* academy rooms and labs handle clicks */
     if (state.open || ui.zooming) return;
     var c = cw();
     if (!c || typeof c.lookedAtPlaced !== 'function') return;

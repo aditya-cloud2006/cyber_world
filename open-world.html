@@ -154,6 +154,16 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
 .connRow .status.up{background:#22c55e}.connRow .status.check{background:#f59e0b}
 .connRow .ends{font-size:12.5px;color:var(--ink-2);font-weight:700;line-height:1.5;margin-top:4px}
 .connRow .del{margin-top:8px;border:1px solid #fecdd3;background:#fff1f2;color:#be123c;border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+/* Academy rooms and labs inside the hall */
+.academy #titleCard,.academy #backBtn,.academy #modes,.academy #hint,.academy #pcHint,.academy #roomBanner,.academy #crosshair + #hint{display:none!important}
+#awPanel{position:fixed;z-index:15;top:0;right:0;bottom:0;width:min(400px,40vw);overflow:auto;padding:12px;background:rgba(246,248,252,.96);display:none;overscroll-behavior:contain}
+.aw-open #awPanel{display:block}
+#awToggle{position:fixed;z-index:16;left:12px;top:12px}
+#awPanel .ac-card{padding:14px;margin-top:10px}
+#awPanel h1{font-size:21px}
+#awPanel .ac-term{height:220px}
+#awPanel .ac-two{grid-template-columns:1fr 1fr}
+@media(max-width:760px){#awPanel{top:auto;left:0;width:auto;height:58vh}.aw-open #joystick{bottom:calc(58vh + 12px)!important}}
 </style>
 <script type="importmap">
 {"imports":{
@@ -227,6 +237,12 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
   var mission = /^([1-9]|10)$/.test(missionNum || '');
   window.__cwMissionMode = mission;
   window.__cwMissionNum = mission ? missionNum : '';
+  window.__cwAcademyMode = !mission && (q.has('room') || q.has('lab'));
+  if (window.__cwAcademyMode){
+    document.documentElement.classList.add('academy');
+    var lh2 = document.querySelector('#loading h2');
+    if (lh2) lh2.textContent = q.has('lab') ? 'Hands-on Lab' : '3D Room';
+  }
   if (mission){
     document.title = 'Part A · Mission ' + missionNum + ' | Cyber World';
     var h = document.querySelector('#titleCard h1');
@@ -241,7 +257,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
     if (mb) mb.style.display = 'none';
     var back = document.getElementById('backBtn');
     if (back) { back.href = 'part-a.html'; back.innerHTML = '&#8592; Back to Part A'; }
-  } else {
+  } else if (!window.__cwAcademyMode) {
     var banner = document.getElementById('roomBanner');
     if (banner) banner.classList.add('show');
   }
@@ -2411,7 +2427,8 @@ function animate(){
 }
 animate();
 </script>
-<script src="cyberos.js?v=20261227h"></script>
+<script src="cyberos.js?v=20261227j"></script>
 <script src="mission1.js?v=20261227h"></script>
+<script src="academy-world.js?v=20261227j"></script>
 </body>
 </html>

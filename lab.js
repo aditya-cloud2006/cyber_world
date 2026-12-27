@@ -3,7 +3,7 @@
   'use strict';
   var A = window.CWAcademy, S = window.CWNetSim, LABS = window.ACADEMY_LABS;
   var host = document.getElementById('labHost');
-  var id = new URLSearchParams(location.search).get('id');
+  var id = new URLSearchParams(location.search).get('lab');
   var lab = LABS.filter(function (l) { return l.id === id; })[0];
   var mistakes, hintsUsed, finished;
 
@@ -68,7 +68,7 @@
     var others = LABS.filter(function (l) { return l.mod === lab.mod; });
     var next = others[others.indexOf(lab) + 1];
     var a = el('a', 'ac-btn primary', next ? 'Next lab: ' + next.title : 'Back to the Academy');
-    a.href = next ? 'lab.html?id=' + next.id : 'part-a.html';
+    a.href = next ? 'open-world.html?lab=' + next.id : 'part-a.html';
     row.appendChild(a);
     box.appendChild(row);
     host.appendChild(box);

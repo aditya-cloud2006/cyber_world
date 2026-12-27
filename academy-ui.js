@@ -20,11 +20,11 @@
     var mod = window.PARTA_MODULES.filter(function (x) { return x.id === id; })[0];
     var items = ROOMS[id].items.length, seen = m.room.seen.length;
     var first = mod.lessons.filter(function (l) { return !(lessons[l.id] && lessons[l.id].done); })[0];
-    var html = step(seen >= items && m.room.challenge, open && 'room.html?m=' + id, '1. 3D room: ' + ROOMS[id].name, seen + '/' + items + (m.room.challenge ? ' • passed' : ''));
+    var html = step(seen >= items && m.room.challenge, open && 'open-world.html?room=' + id, '1. 3D room: ' + ROOMS[id].name, seen + '/' + items + (m.room.challenge ? ' • passed' : ''));
     html += step(m.lessonsDone === m.lessons, open && (first ? 'lesson.html?l=' + first.id : 'module.html?m=' + id), '2. Lessons', m.lessonsDone + '/' + m.lessons);
     LABS.filter(function (l) { return l.mod === m.num; }).forEach(function (l) {
       var s = (labP[l.id] && labP[l.id].stars) || 0;
-      html += step(!!s, open && 'lab.html?id=' + l.id, '3. Lab: ' + l.title, s ? '★★★'.slice(0, s) : l.xp + ' XP');
+      html += step(!!s, open && 'open-world.html?lab=' + l.id, '3. Lab: ' + l.title, s ? '★★★'.slice(0, s) : l.xp + ' XP');
     });
     m.missions.forEach(function (n) {
       var saved = A.read(localStorage, 'cyberworld_mission' + n);
@@ -41,11 +41,11 @@
     if (!m) return null;
     var lessons = A.read(localStorage, 'cyberworld_parta_lessons'), labP = A.read(localStorage, A.LAB_KEY);
     var mod = window.PARTA_MODULES.filter(function (x) { return x.id === m.id; })[0];
-    if (!m.room.challenge) return { href: 'room.html?m=' + m.id, text: 'Explore the ' + ROOMS[m.id].name };
+    if (!m.room.challenge) return { href: 'open-world.html?room=' + m.id, text: 'Explore the ' + ROOMS[m.id].name };
     var l = mod.lessons.filter(function (x) { return !(lessons[x.id] && lessons[x.id].done); })[0];
     if (l) return { href: 'lesson.html?l=' + l.id, text: 'Lesson: ' + l.title };
     var lab = LABS.filter(function (x) { return x.mod === m.num && !(labP[x.id] && labP[x.id].stars); })[0];
-    if (lab) return { href: 'lab.html?id=' + lab.id, text: 'Lab: ' + lab.title };
+    if (lab) return { href: 'open-world.html?lab=' + lab.id, text: 'Lab: ' + lab.title };
     var n = m.missions.filter(function (x) { var s = A.read(localStorage, 'cyberworld_mission' + x); return !(s.completed || s.everCompleted); })[0];
     return n ? { href: 'open-world.html?mission=' + n, text: 'Mission ' + n + ': ' + MT[n] } : null;
   }
