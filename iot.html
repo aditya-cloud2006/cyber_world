@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>IoT Domain — Build and Test Your Own Devices | Prayoglok</title><meta name="description" content="Prayoglok IoT roadmap: 20 modules zero to hero, Device Builder with free virtual parts, smart lock/CCTV/tracker templates, and a pass/fail Test Environment." />
+<meta property="og:title" content="IoT Domain — Build and Test Your Own Devices | Prayoglok" /><meta property="og:description" content="Prayoglok IoT roadmap: 20 modules zero to hero, Device Builder with free virtual parts, smart lock/CCTV/tracker templates, and a pass/fail Test Environment." />
+<meta property="og:type" content="website" /><meta name="theme-color" content="#4f46e5" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#fff;--soft:#f6f8fc;--tint:#eef2ff;--ink:#0f1b2d;--ink2:#43536b;--ink3:#71809a;--line:#e3e9f4;--acc:#4f46e5;--acc2:#0891b2;--green:#059669;--amber:#d97706;--r:18px;--sh:0 10px 30px rgba(15,27,45,.08);--font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:inherit;text-decoration:none}.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:24px;height:68px}.brand{display:flex;gap:11px;align-items:center}
+.mark{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.bname{font-weight:800;font-size:19px;line-height:1.1}.btag{font-size:11px;color:var(--ink3);font-weight:600}
+.links{display:flex;gap:6px;margin-left:auto}.links a{padding:10px 14px;border-radius:10px;font-weight:600;color:var(--ink2)}
+.links a:hover{background:var(--soft);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 24px;border-radius:12px;font-weight:700;border:1px solid transparent}
+.pri{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;box-shadow:0 10px 24px rgba(79,70,229,.28)}
+.ghost{background:#fff;border-color:var(--line)}
+.hero{padding:84px 0 64px;background:linear-gradient(180deg,var(--tint),#fff)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:clamp(34px,5.6vw,56px);line-height:1.12;letter-spacing:-.02em;margin:14px 0}
+h2{font-size:clamp(27px,4.2vw,38px);line-height:1.18}
+.lead{font-size:18px;color:var(--ink2);max-width:720px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.stat b{font-size:28px;display:block}.stat span{color:var(--ink2);font-size:14px}
+.section{padding:76px 0}.alt{background:var(--soft)}
+.head{max-width:700px;margin:0 auto 40px;text-align:center}.head p{color:var(--ink2);margin-top:12px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--sh)}
+.card h3{font-size:19px;margin:10px 0 8px}.card p{color:var(--ink2);font-size:15px}
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
+.live{background:#d1fae5;color:#065f46}.next{background:#fef3c7;color:#92400e}.soon{background:var(--soft);color:var(--ink3);border:1px solid var(--line)}
+.card a.go{display:inline-block;margin-top:16px;font-weight:700;color:var(--acc)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.num{width:38px;height:38px;border-radius:50%;background:var(--tint);color:var(--acc);font-weight:800;display:flex;align-items:center;justify-content:center}
+ul.tick{list-style:none;margin-top:14px}ul.tick li{padding:7px 0 7px 28px;position:relative;color:var(--ink2)}
+ul.tick li:before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:800}
+footer{border-top:1px solid var(--line);padding:40px 0;color:var(--ink2);font-size:14px}
+.foot{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+.mod{display:flex;gap:16px;padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:12px}
+.mod b{color:var(--acc);white-space:nowrap}.mod p{color:var(--ink2);font-size:15px}
+@media(max-width:900px){.grid,.steps{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}.links{display:none}}
+@media(max-width:560px){.grid,.steps,.stats{grid-template-columns:1fr}.hero{padding:52px 0 40px}.section{padding:52px 0}}
+</style></head><body><header><div class="wrap nav">
+<a class="brand" href="index.html"><span class="mark">P</span><span><span class="bname">Prayoglok</span><br><span class="btag">Learn by building. Free.</span></span></a>
+<nav class="links"><a href="index.html#about">About</a><a href="index.html#domains">Domains</a><a href="index.html#how">How it works</a><a href="iot.html">IoT</a></nav>
+<a class="btn pri" href="networking.html">Start Networking — Free</a></div></header>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow">Next domain — In preparation</span>
+<h1>IoT: build any device.<br>Test it. Prove it works.</h1>
+<p class="lead">A full zero-to-hero IoT domain. Build cybersecurity devices — smart lock, CCTV, alarm, tracker — or invent your own device from free virtual boards, sensors and actuators. Program it, connect it, then test it in a simulated environment and get a pass/fail report. Real feel, no hardware cost.</p>
+<div class="cta"><a class="btn pri" href="networking.html">Start Networking while IoT is built</a><a class="btn ghost" href="docs/IOT_SYLLABUS.md">Read the full syllabus</a></div>
+<div class="stats">
+<div class="stat"><b>20</b><span>Modules planned (Part A + B)</span></div>
+<div class="stat"><b>120</b><span>Lessons planned</span></div>
+<div class="stat"><b>40+</b><span>Virtual parts and device templates</span></div>
+<div class="stat"><b>₹0</b><span>Hardware needed</span></div>
+</div></div></section>
+
+<section class="section"><div class="wrap">
+<div class="head"><span class="eyebrow">Device Builder + Test Environment</span><h2>From idea to tested device</h2>
+<p>Honest status: this is the researched design being built next. It is not live yet — Networking is the live domain today.</p></div>
+<div class="steps">
+<div class="card"><span class="num">1</span><h3>Build</h3><p>Pick a template or a blank bench. Drag boards, sensors and actuators, wire the pins.</p></div>
+<div class="card"><span class="num">2</span><h3>Program</h3><p>Blocks, Arduino C++ or MicroPython. Run it and watch LEDs, motors and the serial monitor.</p></div>
+<div class="card"><span class="num">3</span><h3>Connect</h3><p>Virtual Wi-Fi and MQTT broker, live dashboard, commands from the cloud.</p></div>
+<div class="card"><span class="num">4</span><h3>Test</h3><p>Power, wiring, function, connectivity, reliability and security checks — PASS/FAIL with fix hints.</p></div>
+</div>
+<ul class="tick">
+<li>Security devices: smart lock, CCTV, motion alarm, GPS tracker, RFID access, smoke/gas alarm</li>
+<li>Smart home, agriculture, health, city and industrial templates</li>
+<li>Your own device: any parts, your name, your logic — tested the same way</li>
+<li>A device earns “Pro” only when function and security tests both pass</li>
+</ul>
+</div></section>
+
+<section class="section alt"><div class="wrap">
+<div class="head"><span class="eyebrow">Roadmap</span><h2>Part A — IoT Devices and Building</h2><p>10 modules, 70 lessons. Each module: 3D room → lessons → labs → mission.</p></div>
+<div class="mod"><b>A1</b><div><h3>IoT Foundations</h3><p>Things, data, edge and cloud — and where IoT is used.</p></div></div><div class="mod"><b>A2</b><div><h3>Electronics Basics</h3><p>Voltage, current, resistors, batteries and the multimeter.</p></div></div><div class="mod"><b>A3</b><div><h3>Boards and Microcontrollers</h3><p>Arduino, ESP32, Raspberry Pi Pico — GPIO and choosing a board. Device Builder unlocks.</p></div></div><div class="mod"><b>A4</b><div><h3>Sensors</h3><p>Temperature, motion, distance, gas, GPS — reading clean data.</p></div></div><div class="mod"><b>A5</b><div><h3>Actuators and Outputs</h3><p>Relays, motors, locks, pumps and displays, controlled safely.</p></div></div><div class="mod"><b>A6</b><div><h3>Programming Devices</h3><p>Arduino C++ and MicroPython firmware that does not block.</p></div></div><div class="mod"><b>A7</b><div><h3>Connectivity</h3><p>Wi-Fi, BLE, Zigbee/Thread, LoRaWAN — range, power and data trade-offs.</p></div></div><div class="mod"><b>A8</b><div><h3>IoT Protocols and Cloud</h3><p>MQTT, CoAP, dashboards, device twin and cloud data.</p></div></div><div class="mod"><b>A9</b><div><h3>Building Complete Devices</h3><p>Design, PCB basics, power, OTA updates and QA. Mission: build a smart lock.</p></div></div><div class="mod"><b>A10</b><div><h3>IoT Projects Capstone</h3><p>Home, farm, health, city and security projects. Final: ship your device.</p></div></div>
+</div></section>
+
+<section class="section"><div class="wrap">
+<div class="head"><span class="eyebrow">Roadmap</span><h2>Part B — IoT Security</h2><p>10 modules, 50 lessons, built on the OWASP IoT Top 10. Defence only, own/simulated devices only.</p></div>
+<div class="mod"><b>B1</b><div><h3>IoT Threats and OWASP Top 10</h3><p>The ten ways connected devices fail — and the fix for each.</p></div></div><div class="mod"><b>B2</b><div><h3>Secure Device Design</h3><p>Secure by default, unique passwords, threat modelling.</p></div></div><div class="mod"><b>B3</b><div><h3>Identity and Certificates</h3><p>X.509 identity, mutual TLS, provisioning and revocation.</p></div></div><div class="mod"><b>B4</b><div><h3>Secure Communication</h3><p>TLS/DTLS, MQTT over TLS, radio security.</p></div></div><div class="mod"><b>B5</b><div><h3>Firmware and OTA Security</h3><p>Signed firmware, secure boot, flash encryption.</p></div></div><div class="mod"><b>B6</b><div><h3>Hardware Security</h3><p>UART/JTAG debug ports, flash extraction, physical hardening.</p></div></div><div class="mod"><b>B7</b><div><h3>Network Defence for IoT</h3><p>Segmentation, monitoring, rogue-device detection.</p></div></div><div class="mod"><b>B8</b><div><h3>Privacy and Data Protection</h3><p>Personal data, consent and location privacy.</p></div></div><div class="mod"><b>B9</b><div><h3>Testing IoT Security</h3><p>Test your own device and write a full security report.</p></div></div><div class="mod"><b>B10</b><div><h3>Secure IoT Capstone</h3><p>Defend a whole device fleet. Final exam.</p></div></div>
+<div class="cta" style="justify-content:center"><a class="btn pri" href="docs/IOT_SYLLABUS.md">Full syllabus and build order</a><a class="btn ghost" href="index.html#domains">All domains</a></div>
+</div></section>
+</main><footer><div class="wrap foot"><div><b>Prayoglok</b> — a world where anyone can learn technology by building it.</div>
+<div><a href="networking.html">Networking</a> · <a href="iot.html">IoT</a> · <a href="open-world.html">Open World</a></div>
+<div>All attack content is for recognition and defence only. Practise only on your own or simulated systems.</div></div></footer></body></html>
