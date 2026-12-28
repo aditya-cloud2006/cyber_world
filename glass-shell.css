@@ -1,0 +1,66 @@
+/* Prayoglok glass shell — every page opens like the homepage:
+   dark #050507, nav glass bar + Voronoi glass panel, Inter, green hover.
+   The WebGL panel is drawn by glass-shell.js (extracted from index.html);
+   this file is the layout + static/no-WebGL fallback + CSS shell (Open World). */
+.glass-shell{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#050507;color:#e9e9ec;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.glass-shell canvas.gs-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glass-shell .gs-layer{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;color:transparent;z-index:3}
+.glass-shell .gs-layer *{position:absolute;white-space:pre;line-height:1;pointer-events:auto}
+.glass-shell .gs-layer ::selection{background:rgba(64,128,255,.42);color:transparent}
+.glass-shell .gs-layer a,.glass-shell .gs-layer button{background:none;border:0;color:transparent;font:inherit;cursor:pointer;text-decoration:none;min-height:44px}
+.glass-shell .gs-layer .sel{cursor:text}
+.glass-shell .gs-layer a:focus-visible,.glass-shell .gs-layer button:focus-visible{outline:2px solid #36d67e;outline-offset:3px;border-radius:6px;color:#fff}
+.glass-shell .gs-enter{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;min-height:48px;padding:12px 26px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));backdrop-filter:blur(10px);color:#fff;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;transition:border-color .18s,background .18s,color .18s}
+.glass-shell .gs-enter:hover{border-color:#36d67e;background:#36d67e;color:#04140a}
+.glass-shell .gs-back{position:absolute;left:5.5vw;top:17vh;z-index:5;display:none;min-height:48px;padding:12px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(160deg,rgba(23,23,27,.85),rgba(11,11,14,.85));backdrop-filter:blur(10px);color:#fff;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;transform:rotate(-3deg)}
+.glass-shell .gs-back:hover{color:#b9abff;border-color:rgba(185,171,255,.6)}
+.glass-shell.gs-shattered .gs-back{display:block}
+.glass-shell.gs-shattered .gs-enter{display:none}
+/* no-WebGL / reduced-motion / import-failure fallback: same layout, static glass */
+.glass-shell.gs-nogl canvas.gs-gl{display:none}
+.glass-shell.gs-nogl .gs-layer{color:#e9e9ec}
+.glass-shell.gs-nogl .gs-nav,.glass-shell.gs-nogl .gs-panel{background:linear-gradient(160deg,#16161a,#0b0b0e);border:1px solid rgba(255,255,255,.12);border-radius:20px}
+.glass-shell.gs-nogl .gs-layer a,.glass-shell.gs-nogl .gs-layer button{color:#e9e9ec}
+.glass-shell.gs-nogl .gs-primary{background:#d9d9dd!important;color:#111114!important;border-radius:8px}
+.glass-shell.gs-nogl .gs-primary:hover{background:#36d67e!important;color:#04140a!important}
+/* CSS-only shell (Open World entry — no second WebGL context over the hall) */
+.glass-shell.gs-css{position:fixed;inset:0;z-index:60;height:100dvh;transition:opacity .45s ease}
+.glass-shell.gs-css.gs-gone{opacity:0;pointer-events:none}
+.glass-shell .gs-cells{position:absolute;inset:8.5vh 5.5vw;display:block}
+.glass-shell .gs-cell{position:absolute;inset:0;background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(23,23,27,.88) 45%,rgba(11,11,14,.94));border:1px solid rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 60px rgba(143,134,184,.12)}
+.glass-shell .gs-cell:nth-child(1){clip-path:polygon(0 13%,22% 13%,38.5% 72%,34% 100%,0 100%)}
+.glass-shell .gs-cell:nth-child(2){clip-path:polygon(22.6% 13%,51.5% 13%,48% 62%,38.5% 72%)}
+.glass-shell .gs-cell:nth-child(3){clip-path:polygon(52.1% 13%,84% 13%,71.6% 49%,48% 62%)}
+.glass-shell .gs-cell:nth-child(4){clip-path:polygon(38.5% 73%,48% 63%,71.6% 50%,86.5% 100%,34.6% 100%)}
+.glass-shell .gs-cell:nth-child(5){clip-path:polygon(84.6% 13%,100% 13%,100% 100%,87.1% 100%,71.6% 49%)}
+.glass-shell .gs-navbar{position:absolute;left:5.5vw;right:5.5vw;top:8.5vh;height:64px;display:flex;align-items:center;gap:26px;padding:0 34px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(23,23,27,.9));border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px);z-index:3}
+.glass-shell .gs-navbar a{color:rgba(255,255,255,.62);text-decoration:none;font-size:14px;font-weight:500;min-height:44px;display:inline-flex;align-items:center}
+.glass-shell .gs-navbar a:hover{color:#fff}
+.glass-shell .gs-navbar .gs-logo{color:#f2f2f4;font-weight:600;font-size:15px}
+.glass-shell .gs-navbar .gs-logo::before{content:"";width:9px;height:9px;border-radius:2px;background:rgba(255,255,255,.85);margin-right:10px}
+.glass-shell .gs-navbar .gs-sign{margin-left:auto;color:rgba(255,255,255,.78)}
+.glass-shell .gs-hero-text{position:absolute;left:calc(5.5vw + 70px);top:31vh;z-index:3;max-width:min(760px,86vw)}
+.glass-shell .gs-eyebrow{font-size:11px;font-weight:500;letter-spacing:.2em;color:rgba(255,255,255,.38);margin-bottom:22px}
+.glass-shell .gs-h1{font-size:clamp(44px,7.8vw,128px);line-height:.97;font-weight:500;letter-spacing:-.045em;background:linear-gradient(180deg,#dcdce0,#bdbdc3);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glass-shell .gs-sub{margin-top:26px;font-size:15.5px;line-height:1.55;color:rgba(255,255,255,.56);max-width:560px}
+.glass-shell .gs-actions{display:flex;align-items:center;gap:28px;margin-top:38px;flex-wrap:wrap}
+.glass-shell .gs-btn-primary{min-height:48px;padding:12px 24px;border:0;border-radius:8px;background:#d9d9dd;color:#111114;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.glass-shell .gs-btn-primary:hover{background:#36d67e;color:#04140a}
+.glass-shell .gs-btn-secondary{color:rgba(255,255,255,.88);font:500 14px Inter,system-ui,sans-serif;text-decoration:none;min-height:48px;display:inline-flex;align-items:center;background:none;border:0;cursor:pointer}
+.glass-shell .gs-btn-secondary:hover{color:#fff;text-decoration:underline}
+.glass-shell .gs-foot{position:absolute;left:calc(5.5vw + 88px);bottom:11vh;font-size:11px;color:rgba(255,255,255,.34);z-index:3}
+.glass-shell .gs-label{position:absolute;right:calc(5.5vw + 64px);bottom:11vh;font-size:11px;color:rgba(255,255,255,.34);z-index:3}
+@media (max-width:760px){
+  .glass-shell{min-height:520px}
+  .glass-shell .gs-cells{inset:6vh 16px}
+  .glass-shell .gs-navbar{left:16px;right:16px;top:6vh;padding:0 20px;gap:16px}
+  .glass-shell .gs-navbar a:not(.gs-logo):not(.gs-sign){display:none}
+  .glass-shell .gs-hero-text{left:44px;top:27vh}
+  .glass-shell .gs-foot{left:62px;bottom:9vh}
+  .glass-shell .gs-label{right:40px;bottom:9vh}
+  .glass-shell .gs-back{left:16px;top:15vh}
+}
+@media (prefers-reduced-motion:reduce){
+  .glass-shell.gs-css{transition:none}
+  .glass-shell .gs-enter,.glass-shell .gs-back{transition:none}
+}
