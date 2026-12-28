@@ -1,200 +1,488 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Prayoglok — Learn by Doing, Inside the World</title>
-<meta name="description" content="Prayoglok is a hands-on learning universe. Walk into 3D rooms, build real devices, connect real networks and master cybersecurity, IoT, chemistry and software — free, with zero hardware."/>
-<meta property="og:title" content="Prayoglok — Learn by Doing, Inside the World"/>
-<meta property="og:description" content="Networking is live. IoT is next. Chemistry is one part of a much bigger universe."/>
-<meta property="og:type" content="website"/>
-<meta name="theme-color" content="#070b1a"/>
-<link rel="icon" href="favicon.svg"/>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prayoglok — Learn in real worlds</title>
+<meta name="description" content="Prayoglok is a hands-on 3D learning platform. Networking is live, IoT is next, and Chemistry is one part of a much bigger universe. Free to start, no hardware needed.">
+<meta property="og:title" content="Prayoglok — Learn in real worlds">
+<meta property="og:description" content="Walk into Networking, build IoT devices, and master every domain hands-on. Live labs, real feel.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#050507">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#070b1a;--bg2:#0b1230;--ink:#eef2ff;--mut:#9fb0d8;--acc:#5eead4;--acc2:#818cf8;--acc3:#f0abfc;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.12)}
-html{scroll-behavior:smooth}
-body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
-h1,h2,h3,.brand{font-family:'Space Grotesk','Plus Jakarta Sans',sans-serif}
-a{color:inherit;text-decoration:none}
-nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(18px,5vw,56px);background:linear-gradient(180deg,rgba(7,11,26,.85),transparent);backdrop-filter:blur(6px)}
-.brand{font-size:24px;font-weight:700;letter-spacing:.5px}
-.brand span{color:var(--acc)}
-.navlinks{display:flex;gap:26px;font-weight:600;color:var(--mut);font-size:15px}
-.navlinks a:hover{color:#fff}
-.cta{display:inline-block;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#06121f;font-weight:800;padding:13px 26px;border-radius:999px;box-shadow:0 8px 32px rgba(94,234,212,.35);transition:transform .25s}
-.cta:hover{transform:translateY(-2px) scale(1.02)}
-.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
-.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:120px 20px 80px;overflow:hidden}
-#net{position:absolute;inset:0;width:100%;height:100%}
-.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none}
-.orb.a{width:520px;height:520px;background:#134e4a;top:-160px;left:-120px}
-.orb.b{width:460px;height:460px;background:#312e81;bottom:-180px;right:-100px}
-.orb.c{width:300px;height:300px;background:#701a75;top:38%;right:14%;opacity:.32}
-.hero>*{position:relative;z-index:2}
-.eyebrow{letter-spacing:4px;font-size:12px;font-weight:800;color:var(--acc);text-transform:uppercase;margin-bottom:20px}
-.hero h1{font-size:clamp(44px,9vw,104px);line-height:1.02;font-weight:700}
-.hero h1 .grad{background:linear-gradient(92deg,var(--acc),var(--acc2),var(--acc3));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{max-width:720px;margin:26px auto 36px;color:var(--mut);font-size:clamp(16px,2.4vw,20px);line-height:1.65}
-.btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.scrollcue{margin-top:64px;color:var(--mut);font-size:13px;letter-spacing:3px;text-transform:uppercase;animation:bob 2.2s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
-section{padding:110px clamp(18px,6vw,72px);max-width:1240px;margin:0 auto;position:relative}
-.kicker{color:var(--acc);letter-spacing:3px;font-size:12px;font-weight:800;text-transform:uppercase;margin-bottom:14px}
-h2{font-size:clamp(32px,5.4vw,56px);line-height:1.12;margin-bottom:18px}
-.lead{color:var(--mut);font-size:18px;line-height:1.7;max-width:760px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-top:48px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 22px}
-.stat b{font-size:42px;font-family:'Space Grotesk';display:block;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat span{color:var(--mut);font-weight:600}
-.domains{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:48px}
-.domain{position:relative;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:30px 26px;overflow:hidden;transition:transform .3s,border-color .3s}
-.domain:hover{transform:translateY(-6px);border-color:rgba(94,234,212,.55)}
-.domain::before{content:"";position:absolute;inset:auto -30% -55% -30%;height:70%;background:radial-gradient(closest-side,rgba(94,234,212,.22),transparent);opacity:0;transition:opacity .3s}
-.domain:hover::before{opacity:1}
-.domain .ico{font-size:34px;margin-bottom:16px}
-.domain h3{font-size:23px;margin-bottom:10px}
-.domain p{color:var(--mut);line-height:1.6;font-size:15px}
-.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:2px;padding:5px 12px;border-radius:999px;margin-bottom:16px;text-transform:uppercase}
-.live{background:rgba(94,234,212,.16);color:var(--acc);border:1px solid rgba(94,234,212,.5)}
-.next{background:rgba(240,171,252,.14);color:var(--acc3);border:1px solid rgba(240,171,252,.5)}
-.soon{background:rgba(255,255,255,.07);color:var(--mut);border:1px solid var(--line)}
-.domain .go{margin-top:20px;font-weight:800;color:var(--acc)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:48px}
-.step{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:24px;padding:30px 26px}
-.step i{font-style:normal;font-family:'Space Grotesk';font-size:15px;color:var(--acc);border:1px solid rgba(94,234,212,.5);border-radius:999px;padding:4px 13px}
-.step h3{margin:18px 0 10px;font-size:21px}
-.step p{color:var(--mut);line-height:1.65}
-.bigcta{text-align:center;background:radial-gradient(600px 300px at 50% 0%,rgba(129,140,248,.28),transparent),var(--card);border:1px solid var(--line);border-radius:32px;padding:70px 26px}
-footer{padding:44px clamp(18px,6vw,72px);border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;color:var(--mut)}
-.reveal{opacity:0;transform:translateY(42px);transition:opacity .9s ease,transform .9s ease}
-.reveal.in{opacity:1;transform:none}
-@media(max-width:720px){.navlinks{display:none}section{padding:76px 20px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}html{scroll-behavior:auto}}
+:root{--bg:#050507;--ink:#e9e9ec}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.layer{position:fixed;left:0;top:0;transform-origin:0 0;pointer-events:none;color:transparent}
+.layer *{position:absolute;white-space:pre;line-height:1;pointer-events:auto}
+.layer ::selection{background:rgba(64,128,255,.42);color:transparent}
+.layer a,.layer button{background:none;border:0;color:transparent;font:inherit;cursor:pointer;text-decoration:none}
+.layer .sel{cursor:text}
+/* second view: marketing details + domain selector */
+#terms{position:fixed;inset:0;pointer-events:none;opacity:0}
+#terms.on{opacity:1;pointer-events:auto}
+#terms .wrap{position:absolute;left:27vw;top:12vh;width:46vw;max-height:80vh;overflow:auto;scrollbar-width:thin;padding-right:10px}
+#terms h2{font-size:1.6vw;line-height:1.05;font-weight:650;letter-spacing:-.022em;color:#fff;margin-bottom:.7vw}
+#terms h3{font-size:.82vw;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.45);margin:1.1vw 0 .55vw;font-weight:600}
+#terms p{font-size:.78vw;line-height:1.65;color:rgba(255,255,255,.62);margin-bottom:.7vw}
+#terms b{color:#fff;font-weight:600}
+#terms ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:.35vw 1.2vw;margin-bottom:.4vw}
+#terms li{font-size:.76vw;line-height:1.5;color:rgba(255,255,255,.62);padding-left:1em;position:relative}
+#terms li::before{content:"—";position:absolute;left:0;color:#7ee2a8}
+#terms .domains{display:grid;grid-template-columns:1fr 1fr;gap:.6vw;margin-top:.4vw}
+#terms .domain{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px 16px;border:1px solid rgba(255,255,255,.14);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:#fff;text-decoration:none;transition:border-color .18s,background .18s,transform .18s}
+#terms a.domain:hover{border-color:rgba(126,226,168,.65);background:linear-gradient(160deg,rgba(126,226,168,.14),rgba(255,255,255,.03));transform:translateY(-1px)}
+#terms .domain .name{font-size:.85vw;font-weight:600}
+#terms .domain .sub{display:block;font-size:.68vw;font-weight:400;color:rgba(255,255,255,.55);margin-top:3px;line-height:1.4}
+#terms .tag{flex:none;font-size:.62vw;font-weight:700;letter-spacing:.12em;padding:5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.65)}
+#terms .tag.live{color:#04140a;background:#36d67e;border-color:#36d67e}
+#terms .tag.next{color:#b9abff;border-color:rgba(185,171,255,.55)}
+#terms .domain.soon{opacity:.45;cursor:default}
+@media (max-width:760px){
+  #terms .wrap{left:6vw;top:20vh;width:88vw;max-height:74vh}
+  #terms h2{font-size:22px;margin-bottom:10px}
+  #terms h3{font-size:11px;margin:18px 0 8px}
+  #terms p,#terms li{font-size:13px}
+  #terms ul{grid-template-columns:1fr}
+  #terms .domains{grid-template-columns:1fr;gap:8px}
+  #terms .domain{min-height:56px;padding:12px 14px}
+  #terms .domain .name{font-size:15px}
+  #terms .domain .sub{font-size:12px}
+  #terms .tag{font-size:10px}
+}
+#back{position:fixed;background:none;border:0;cursor:pointer;color:transparent;display:none;z-index:5}
+#back.on{display:block}
+.nogl #gl{display:none}
+.nogl .layer{color:var(--ink)}
+.nogl #panelL,.nogl #navL{background:linear-gradient(160deg,#16161a,#0b0b0e);border:1px solid rgba(255,255,255,.12);border-radius:20px}
+.nogl .layer a,.nogl .layer button{color:var(--ink)}
 </style>
 </head>
 <body>
-<nav>
-  <a class="brand" href="index.html">Prayog<span>lok</span></a>
-  <div class="navlinks"><a href="#about">About</a><a href="#domains">Domains</a><a href="#how">How it works</a><a href="iot.html">IoT</a></div>
-  <a class="cta" href="networking.html">Start Networking</a>
-</nav>
+<canvas id="gl" aria-hidden="true"></canvas>
 
-<header class="hero">
-  <canvas id="net" aria-hidden="true"></canvas>
-  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
-  <div class="eyebrow">Welcome to Prayoglok</div>
-  <h1>Learn by doing,<br/><span class="grad">inside the world.</span></h1>
-  <p>Walk into 3D rooms. Connect real networks. Build real devices. Test them, break them, secure them. Prayoglok is a hands-on learning universe — free for every student, with zero hardware to buy.</p>
-  <div class="btns">
-    <a class="cta" href="networking.html">Start Networking — Free</a>
-    <a class="cta ghost" href="#domains">Explore Domains</a>
-  </div>
-  <div class="scrollcue">Scroll to enter ↓</div>
-</header>
+<div class="layer" id="navL" aria-label="Main navigation">
+  <a class="sel" id="n-logo" href="#">Prayoglok</a>
+  <a id="n-networking" href="networking.html">Networking</a>
+  <a id="n-iot" href="iot.html">IoT</a>
+  <a id="n-domains" href="#">Domains</a>
+  <a id="n-sign" href="networking.html">Start free</a>
+</div>
+<main class="layer" id="panelL">
+  <p class="sel" id="t-eyebrow">REAL-TIME 3D LEARNING WORLDS</p>
+  <h1 class="sel" id="t-h1">Learn in
+real worlds.</h1>
+  <p class="sel" id="t-sub">Walk into Networking, build IoT devices, and master every
+domain hands-on. Live labs, real feel.</p>
+  <button id="b-open" type="button">Start Networking</button>
+  <button id="b-read" type="button">Explore domains →</button>
+  <p class="sel" id="t-foot">© Prayoglok</p>
+  <p class="sel" id="t-label">NETWORKING_LIVE · IOT_NEXT</p>
+</main>
 
-<section id="about" class="reveal">
-  <div class="kicker">About Prayoglok</div>
-  <h2>One universe.<br/>Every world of technology.</h2>
-  <p class="lead">Prayoglok is not one subject — it is a growing universe of domains. Chemistry was one part of it. Now Networking is fully live, IoT is next, and software, security and advanced worlds will join the map one by one, each built to the same standard: zero to hero, by doing.</p>
-  <div class="stats">
-    <div class="stat"><b data-count="120">0</b><span>Networking lessons live</span></div>
-    <div class="stat"><b data-count="41">0</b><span>Hands-on labs</span></div>
-    <div class="stat"><b data-count="20">0</b><span>3D learning rooms</span></div>
-    <div class="stat"><b>₹0</b><span>Hardware you must buy</span></div>
-  </div>
-</section>
+<section id="terms" aria-hidden="true">
+  <div class="wrap">
+    <h2>One platform. Every world.</h2>
+    <p><b>Prayoglok</b> is a hands-on learning platform. You do not just read about a subject — you walk into its 3D world, learn the lessons, do the labs, and clear real missions, right in your browser.</p>
 
-<section id="domains" class="reveal">
-  <div class="kicker">Choose your domain</div>
-  <h2>Pick a world.<br/>Master it by doing.</h2>
-  <p class="lead">Domains open one by one, each complete before the next begins. Start where the door is open.</p>
-  <div class="domains">
-    <a class="domain" href="networking.html"><span class="badge live">● Live now</span><div class="ico">🌐</div><h3>Networking</h3><p>Part A Computer Networks + Part B Network Security. 120 lessons, 41 labs, 20 3D rooms, missions and ranks — zero to hero.</p><div class="go">Enter Networking →</div></a>
-    <a class="domain" href="iot.html"><span class="badge next">Next domain</span><div class="ico">📡</div><h3>IoT — Build Devices</h3><p>Build smart locks, alarms, trackers and your own cybersecurity devices, then test them in a virtual environment. Pro level, free.</p><div class="go">See the IoT roadmap →</div></a>
-    <div class="domain"><span class="badge soon">One part of Prayoglok</span><div class="ico">🧪</div><h3>Chemistry Lab</h3><p>The virtual chemistry lab where Prayoglok began — experiments for Classes 9–12, beyond the classroom.</p></div>
-    <div class="domain"><span class="badge soon">Coming soon</span><div class="ico">🐧</div><h3>Linux</h3><p>Command line to system administration, inside a working terminal world.</p></div>
-    <div class="domain"><span class="badge soon">Coming soon</span><div class="ico">🔎</div><h3>Recon &amp; OSINT</h3><p>Find what the internet already knows — ethically, and only with permission.</p></div>
-    <div class="domain"><span class="badge soon">Coming soon</span><div class="ico">🕸️</div><h3>Web Security</h3><p>How websites are attacked and defended, in safe practice labs.</p></div>
-    <div class="domain"><span class="badge soon">Coming soon</span><div class="ico">🔐</div><h3>Cryptography</h3><p>Codes, keys and the maths that keeps secrets secret.</p></div>
-    <div class="domain"><span class="badge soon">Coming soon</span><div class="ico">🧬</div><h3>Forensics</h3><p>Recover evidence, read timelines, solve digital cases.</p></div>
-    <div class="domain"><span class="badge soon">Coming soon</span><div class="ico">🛡️</div><h3>SOC / Blue Team</h3><p>Watch, detect and respond like a security operations analyst.</p></div>
-    <div class="domain"><span class="badge soon">Coming soon</span><div class="ico">⚔️</div><h3>Red Team</h3><p>Think like an attacker to build stronger defence — permission first, always.</p></div>
-    <div class="domain"><span class="badge soon">Coming soon</span><div class="ico">☁️</div><h3>Cloud &amp; Mobile</h3><p>Secure the apps and clouds the world now runs on.</p></div>
-    <div class="domain"><span class="badge soon">Coming soon</span><div class="ico">🤖</div><h3>AI Security &amp; Software</h3><p>Build software, and defend the AI systems inside it.</p></div>
-  </div>
-</section>
+    <h3>What we provide</h3>
+    <ul>
+      <li>3D learning worlds and rooms you walk into</li>
+      <li>Structured lessons, zero to hero</li>
+      <li>Hands-on labs with real feel</li>
+      <li>Pre-setup missions with a final challenge</li>
+      <li>XP, levels and ranks as you progress</li>
+      <li>Networking certificate on completion</li>
+      <li>Free to start</li>
+      <li>No hardware needed — learn by doing in the browser</li>
+    </ul>
+    <p><b>Networking is live:</b> Part A Computer Networks + Part B Network Security — 120 lessons, 41 labs, 20 3D rooms, missions and a certificate. <b>IoT is next:</b> build real devices zero-to-hero with a device builder and test environment, now in preparation. <b>Chemistry Lab</b> is one part of Prayoglok — an interactive virtual chemistry lab, beyond the classroom.</p>
 
-<section id="how" class="reveal">
-  <div class="kicker">How it works</div>
-  <h2>Not videos.<br/>A world you walk in.</h2>
-  <div class="steps">
-    <div class="step"><i>Step 1</i><h3>Enter the 3D room</h3><p>Every module is a place — a server room, a SOC, a fortress gate. Walk in, look around, touch the devices.</p></div>
-    <div class="step"><i>Step 2</i><h3>Learn the concept</h3><p>Short, clear lessons in simple English with real examples. No boring walls of text.</p></div>
-    <div class="step"><i>Step 3</i><h3>Do the lab</h3><p>Connect cables by hand, type real commands, write firewall rules. The world reacts truthfully.</p></div>
-    <div class="step"><i>Step 4</i><h3>Complete the mission</h3><p>Pre-setup missions, a hidden key to find, XP and ranks that grow with you.</p></div>
-  </div>
-</section>
+    <h3>Honest limits — not yet</h3>
+    <ul>
+      <li>IoT is not live yet; it is in preparation</li>
+      <li>Other domains are coming soon, one by one</li>
+      <li>Progress is saved on your device; no account or cloud sync yet</li>
+      <li>No physical hardware is shipped</li>
+      <li>No job or placement guarantee</li>
+    </ul>
 
-<section class="reveal">
-  <div class="bigcta">
-    <div class="kicker">Your first world is open</div>
-    <h2>Networking is live.<br/>Your rank is waiting.</h2>
-    <p class="lead" style="margin:0 auto 34px">Start free today. No hardware, no fees — just you, a browser, and a world to master.</p>
-    <div class="btns"><a class="cta" href="networking.html">Start Networking — Free</a><a class="cta ghost" href="open-world.html">Enter Open World</a></div>
+    <h3>Choose your domain</h3>
+    <div class="domains">
+      <a class="domain" href="networking.html"><span><span class="name">Networking</span><span class="sub">Part A + Part B · 120 lessons · 41 labs · 20 rooms</span></span><span class="tag live">LIVE</span></a>
+      <a class="domain" href="iot.html"><span><span class="name">IoT</span><span class="sub">Build devices, wire, code and test them</span></span><span class="tag next">NEXT</span></a>
+      <a class="domain" href="https://prayoglok-chemistry-lab.pages.dev/" target="_blank" rel="noopener"><span><span class="name">Chemistry Lab</span><span class="sub">One part of Prayoglok · virtual chemistry lab</span></span><span class="tag">OPEN</span></a>
+      <div class="domain soon" aria-disabled="true"><span><span class="name">Linux</span><span class="sub">Coming soon</span></span><span class="tag">SOON</span></div>
+      <div class="domain soon" aria-disabled="true"><span><span class="name">Recon &amp; OSINT</span><span class="sub">Coming soon</span></span><span class="tag">SOON</span></div>
+      <div class="domain soon" aria-disabled="true"><span><span class="name">Web Security</span><span class="sub">Coming soon</span></span><span class="tag">SOON</span></div>
+      <div class="domain soon" aria-disabled="true"><span><span class="name">Cryptography</span><span class="sub">Coming soon</span></span><span class="tag">SOON</span></div>
+      <div class="domain soon" aria-disabled="true"><span><span class="name">Forensics</span><span class="sub">Coming soon</span></span><span class="tag">SOON</span></div>
+      <div class="domain soon" aria-disabled="true"><span><span class="name">SOC / Blue Team</span><span class="sub">Coming soon</span></span><span class="tag">SOON</span></div>
+      <div class="domain soon" aria-disabled="true"><span><span class="name">Red Team</span><span class="sub">Coming soon</span></span><span class="tag">SOON</span></div>
+      <div class="domain soon" aria-disabled="true"><span><span class="name">Cloud &amp; Mobile</span><span class="sub">Coming soon</span></span><span class="tag">SOON</span></div>
+      <div class="domain soon" aria-disabled="true"><span><span class="name">AI Security</span><span class="sub">Coming soon</span></span><span class="tag">SOON</span></div>
+    </div>
+    <p style="margin-top:1vw">How it works: 3D room → lessons → labs → mission. Earn XP, climb ranks, earn your certificate.</p>
   </div>
 </section>
+<button id="back" type="button" aria-label="Back">← Back</button>
 
-<footer>
-  <div><span class="brand" style="font-size:19px">Prayog<span>lok</span></span><br/>Learn by doing, inside the world.</div>
-  <div><a href="#domains">Domains</a> · <a href="networking.html">Networking</a> · <a href="iot.html">IoT</a> · <a href="open-world.html">Open World</a></div>
-</footer>
-
-<script>
-(function(){
-'use strict';
-var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* particle network hero */
-var cv=document.getElementById('net'),ctx=cv.getContext('2d'),W,H,pts=[],mouse={x:-999,y:-999};
-function resize(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;
-  var n=Math.min(110,Math.floor(W*H/16000));pts=[];
-  for(var i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,r:Math.random()*1.8+.7});}
-resize();addEventListener('resize',resize);
-addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;});
-function frame(){
-  ctx.clearRect(0,0,W,H);
-  for(var i=0;i<pts.length;i++){var p=pts[i];
-    p.x+=p.vx;p.y+=p.vy;
-    if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1;
-    var dx=p.x-mouse.x,dy=p.y-mouse.y,d=Math.hypot(dx,dy);
-    if(d<130&&d>0){p.x+=dx/d*.7;p.y+=dy/d*.7;}
-    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fillStyle='rgba(94,234,212,.85)';ctx.fill();
-    for(var j=i+1;j<pts.length;j++){var q=pts[j],dd=Math.hypot(p.x-q.x,p.y-q.y);
-      if(dd<125){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
-        ctx.strokeStyle='rgba(129,140,248,'+(0.32*(1-dd/125))+')';ctx.lineWidth=1;ctx.stroke();}}
-  }
-  if(!reduced)requestAnimationFrame(frame);
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: false }); }
+catch (e) { document.documentElement.classList.add('nogl'); }
+if (!renderer || RM) document.documentElement.classList.add('nogl');
+await document.fonts.ready;
+try { await document.fonts.load('600 100px Inter'); await document.fonts.load('400 16px Inter'); } catch (e) {}
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050507);
+const camera = new THREE.PerspectiveCamera(30, 1, 10, 20000);
+let VW = innerWidth, VH = innerHeight, S = 1;
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture;
 }
-frame();
-/* parallax orbs */
-if(!reduced){addEventListener('scroll',function(){var y=scrollY;
-  document.querySelector('.orb.a').style.transform='translateY('+(y*.18)+'px)';
-  document.querySelector('.orb.b').style.transform='translateY('+(y*-.12)+'px)';
-},{passive:true});}
-/* reveal + counters */
-var io=new IntersectionObserver(function(es){es.forEach(function(e){
-  if(!e.isIntersecting)return;e.target.classList.add('in');
-  e.target.querySelectorAll('[data-count]').forEach(function(el){
-    var target=+el.dataset.count,t0=performance.now();
-    (function tick(t){var k=Math.min(1,(t-t0)/1400);el.textContent=Math.round(target*k);
-      if(k<1)requestAnimationFrame(tick);})(t0);
+scene.environmentIntensity = 0.42;
+const key = new THREE.DirectionalLight(0xe6eeff, .55); key.position.set(-900, 1400, 1600); scene.add(key);
+const glow = new THREE.PointLight(0x8f86b8, 0, 0, 1.6); scene.add(glow);
+const root = new THREE.Group(); scene.add(root);
+let BW, NH, GAP, PW, PH, R, T, BEV, blockTop, panelTop;
+function layout() {
+  VW = innerWidth; VH = innerHeight;
+  const mx = VW < 760 ? 16 : Math.max(16, VW * .055), my = VW < 760 ? VH * .06 : VH * .085;
+  BW = VW - 2 * mx; const BH = VH - 2 * my;
+  S = BW / 1730;
+  NH = Math.round(Math.max(56, BH * .108)); GAP = Math.max(8, 14 * S);
+  PW = BW; PH = BH - NH - GAP;
+  R = Math.max(10, 20 * S); T = Math.max(8, 13 * S); BEV = Math.max(2, 2.6 * S);
+  blockTop = BH / 2; panelTop = blockTop - NH - GAP;
+  const dist = (VH / 2) / Math.tan(THREE.MathUtils.degToRad(15));
+  camera.aspect = VW / VH; camera.position.set(0, 0, dist); camera.near = dist / 20; camera.far = dist * 10; camera.updateProjectionMatrix();
+  if (renderer) renderer.setSize(VW, VH, false);
+}
+const DPR = Math.min(2, Math.max(1.5, devicePixelRatio));
+const pageCv = document.createElement('canvas'), navCv = document.createElement('canvas');
+const pageTex = new THREE.CanvasTexture(pageCv), navTex = new THREE.CanvasTexture(navCv);
+for (const t of [pageTex, navTex]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; }
+const hov = { open: false, read: false, nav: '' };
+function L() {
+  const M = VW < 760, f = M ? PW / 620 : PW / 1730, x0 = (M ? 28 : 70) * f;
+  const h1 = Math.round(Math.min(PW * (M ? .2 : .078), PH * .2));
+  return {
+    eyebrow: { x: x0, y: PH * .135, s: Math.max(9, 11 * f), ls: .2 },
+    h1: { x: x0 - h1 * .04, y: PH * .2, s: h1, lh: h1 * .97 },
+    sub: { x: x0, y: PH * .2 + h1 * .97 * 2 + h1 * .3, s: Math.max(11, 15.5 * f), lh: Math.max(15, 24 * f), lines: M ? ['Walk into Networking, build IoT', 'devices, and master every domain', 'hands-on. Live labs, real feel.'] : ['Walk into Networking, build IoT devices, and master every', 'domain hands-on. Live labs, real feel.'] },
+    btn: { x: x0 + 12 * f, y: PH * .2 + h1 * 1.94 + h1 * .3 + Math.max(15, 24 * f) * (M ? 3 : 2) + 44 * f, w: Math.max(132, 154 * f), h: Math.max(30, 40 * f), s: Math.max(11, 13.5 * f) },
+    foot: { x: x0 + 18 * f, y: PH - (M ? 30 : 34) * f, s: Math.max(9, 11 * f) },
+    label: { x: PW - (M ? 24 : 64) * f, y: PH - (M ? 30 : 34) * f, s: Math.max(9, 11 * f) },
+  };
+}
+const bl = (y, s, Lh = s) => y + (Lh - 1.2109 * s) / 2 + .96875 * s;
+function drawPage() {
+  pageCv.width = Math.round(PW * DPR); pageCv.height = Math.round(PH * DPR);
+  const c = pageCv.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, PW, PH);
+  const l = L(); c.textBaseline = 'alphabetic';
+  c.font = `500 ${l.eyebrow.s}px Inter`; c.letterSpacing = `${l.eyebrow.s * l.eyebrow.ls}px`; c.fillStyle = 'rgba(255,255,255,.38)'; c.fillText('REAL-TIME 3D LEARNING WORLDS', l.eyebrow.x, bl(l.eyebrow.y, l.eyebrow.s));
+  c.font = `500 ${l.h1.s}px Inter`; c.letterSpacing = `${-l.h1.s * .045}px`;
+  const g = c.createLinearGradient(0, l.h1.y, 0, l.h1.y + l.h1.lh * 2); g.addColorStop(0, '#dcdce0'); g.addColorStop(1, '#bdbdc3'); c.fillStyle = g;
+  c.fillText('Learn in', l.h1.x, bl(l.h1.y, l.h1.s, l.h1.lh)); c.fillText('real worlds.', l.h1.x, bl(l.h1.y + l.h1.lh, l.h1.s, l.h1.lh));
+  c.font = `400 ${l.sub.s}px Inter`; c.letterSpacing = '0px'; c.fillStyle = 'rgba(255,255,255,.56)';
+  l.sub.lines.forEach((t, i) => c.fillText(t, l.sub.x, bl(l.sub.y + l.sub.lh * i, l.sub.s, l.sub.lh)));
+  const b = l.btn; c.fillStyle = hov.open ? '#36d67e' : '#d9d9dd'; rr(c, b.x, b.y, b.w, b.h, 6 * PW / 1730); c.fill();
+  c.font = `500 ${b.s}px Inter`; c.fillStyle = hov.open ? '#04140a' : '#111114'; c.textBaseline = 'middle'; c.textAlign = 'center';
+  c.fillText('Start Networking', b.x + b.w / 2, b.y + b.h / 2 + .5);
+  c.textAlign = 'left'; c.fillStyle = hov.read ? '#ffffff' : 'rgba(255,255,255,.88)';
+  c.fillText('Explore domains →', b.x + b.w + 28 * PW / 1730, b.y + b.h / 2 + .5);
+  if (hov.read) { const w = c.measureText('Explore domains →').width; c.fillRect(b.x + b.w + 28 * PW / 1730, b.y + b.h / 2 + b.s * .72, w, 1); }
+  c.textBaseline = 'alphabetic'; c.font = `400 ${l.foot.s}px Inter`; c.fillStyle = 'rgba(255,255,255,.34)';
+  c.fillText('© Prayoglok', l.foot.x, bl(l.foot.y, l.foot.s));
+  c.textAlign = 'right'; c.fillText('NETWORKING_LIVE · IOT_NEXT', l.label.x, bl(l.label.y, l.label.s)); c.textAlign = 'left';
+  pageTex.needsUpdate = true;
+}
+function navL() {
+  const M = VW < 760, f = M ? PW / 620 : PW / 1730, s = Math.max(11, 14 * f), y = NH / 2;
+  const x = 58 * f; const items = [['n-logo', 'Prayoglok', x + 18 * f], ['n-networking', 'Networking', x + 140 * f], ['n-iot', 'IoT', x + 238 * f], ['n-domains', 'Domains', x + 282 * f]].filter(it => !M || it[0] === 'n-logo');
+  return { s, y, x, items, sign: PW - 62 * f };
+}
+function drawNav() {
+  navCv.width = Math.round(PW * DPR); navCv.height = Math.round(NH * DPR);
+  const c = navCv.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, PW, NH);
+  const n = navL(); c.textBaseline = 'middle';
+  c.fillStyle = 'rgba(255,255,255,.85)'; rr(c, n.x, n.y - n.s * .3, n.s * .6, n.s * .6, 1.5); c.fill();
+  for (const [id, txt, x] of n.items) {
+    c.font = `${id === 'n-logo' ? 550 : 450} ${id === 'n-logo' ? n.s * 1.06 : n.s * .95}px Inter`;
+    c.fillStyle = id === 'n-logo' ? '#f2f2f4' : (hov.nav === id ? '#ffffff' : 'rgba(255,255,255,.6)'); c.fillText(txt, x, n.y + .5);
+  }
+  c.font = `450 ${n.s * .95}px Inter`; c.textAlign = 'right'; c.fillStyle = hov.nav === 'n-sign' ? '#fff' : 'rgba(255,255,255,.75)'; c.fillText('Start free', n.sign, n.y + .5); c.textAlign = 'left';
+  navTex.needsUpdate = true;
+}
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function placeDom() {
+  const l = L(), set = (id, o, w, h) => { const e = $(id); e.style.left = o.x + 'px'; e.style.top = o.y + 'px'; e.style.fontSize = o.s + 'px'; if (w) e.style.width = w + 'px'; if (h) e.style.height = h + 'px'; };
+  const P = $('panelL'); P.style.width = PW + 'px'; P.style.height = PH + 'px';
+  set('t-eyebrow', l.eyebrow); $('t-eyebrow').style.letterSpacing = l.eyebrow.ls + 'em'; $('t-eyebrow').style.fontWeight = 500;
+  set('t-h1', l.h1); Object.assign($('t-h1').style, { lineHeight: l.h1.lh + 'px', letterSpacing: -l.h1.s * .045 + 'px', fontWeight: 500 });
+  set('t-sub', l.sub); $('t-sub').style.lineHeight = l.sub.lh + 'px'; $('t-sub').textContent = l.sub.lines.join('\n');
+  set('b-open', l.btn, l.btn.w, l.btn.h); $('b-open').style.fontSize = l.btn.s + 'px';
+  const rx = l.btn.x + l.btn.w + 28 * PW / 1730; Object.assign($('b-read').style, { left: rx - 6 + 'px', top: l.btn.y + 'px', height: l.btn.h + 'px', width: l.btn.s * 9.6 + 'px', fontSize: l.btn.s + 'px' });
+  set('t-foot', l.foot); set('t-label', { ...l.label, x: l.label.x - l.label.s * 15.5 });
+  const N = $('navL'); N.style.width = PW + 'px'; N.style.height = NH + 'px'; const n = navL();
+  ['n-networking', 'n-iot', 'n-domains'].forEach(id => $(id).style.display = n.items.some(it => it[0] === id) ? '' : 'none');
+  for (const [id, , x] of n.items) Object.assign($(id).style, { left: x + 'px', top: n.y - n.s * .6 + 'px', fontSize: n.s + 'px', height: n.s * 1.2 + 'px' });
+  Object.assign($('n-sign').style, { left: n.sign - n.s * 4.2 + 'px', top: n.y - n.s * .6 + 'px', fontSize: n.s + 'px' });
+}
+function mapLayer(el, w, h, P) {
+  const [p0, p1, p2, p3] = P;
+  const dx1 = p1.x - p2.x, dx2 = p3.x - p2.x, dx3 = p0.x - p1.x + p2.x - p3.x, dy1 = p1.y - p2.y, dy2 = p3.y - p2.y, dy3 = p0.y - p1.y + p2.y - p3.y;
+  const den = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / den, hh = (dx1 * dy3 - dx3 * dy1) / den;
+  const a = p1.x - p0.x + g * p1.x, b = p3.x - p0.x + hh * p3.x, d = p1.y - p0.y + g * p1.y, e = p3.y - p0.y + hh * p3.y;
+  el.style.transform = `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${hh / h},0,0,1,0,${p0.x},${p0.y},0,1)`;
+}
+const _v = new THREE.Vector3();
+function toScreen(x, y, z, obj) { _v.set(x, y, z); obj.localToWorld(_v); _v.project(camera); return { x: (_v.x + 1) / 2 * VW, y: (1 - _v.y) / 2 * VH }; }
+const PTS = {
+  tAB: [.22, 0, 'x'], tBC: [.515, 0, 'x'], tCE: [.84, 0, 'x'], bAD: [.34, 1, 'x'], bDE: [.865, 1, 'x'],
+  J0: [.385, .72, 'xy'], J1: [.48, .62, 'xy'], J2: [.716, .49, 'xy'],
+};
+const pts = Object.fromEntries(Object.entries(PTS).map(([k, [x, y, m]], i) => [k, { bx: x, by: y, x, y, m, ph: i * 1.37, f: .05 + i * .011 }]));
+const CELLS = [
+  ['00', 'tAB', 'J0', 'bAD', '01'],
+  ['tAB', 'tBC', 'J1', 'J0'],
+  ['tBC', 'tCE', 'J2', 'J1'],
+  ['J0', 'J1', 'J2', 'bDE', 'bAD'],
+  ['tCE', '10', '11', 'bDE', 'J2'],
+];
+function cellPolys() {
+  const W = PW, H = PH, tr = H > W;
+  const P = k => { const [u, v] = k.length === 2 && !pts[k] ? [+k[0], +k[1]] : [pts[k].x, pts[k].y]; return tr ? [v * W, u * H] : [u * W, v * H]; };
+  return CELLS.map(c => { let q = c.map(P); if (tr) q = q.reverse(); return inset(q, GAP / 2); });
+}
+function clip(poly, ux, uy, c) {
+  const out = [];
+  for (let k = 0; k < poly.length; k++) {
+    const a = poly[k], b = poly[(k + 1) % poly.length], da = a[0] * ux + a[1] * uy - c, db = b[0] * ux + b[1] * uy - c;
+    if (da <= 0) out.push(a);
+    if (da * db < 0) { const t = da / (da - db); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+  }
+  return out;
+}
+function roundedShape(poly, cx, cy, r) {
+  let P = poly.slice();
+  for (let changed = true; changed && P.length > 2;) { changed = false; for (let i = 0; i < P.length; i++) { const q = P[(i + 1) % P.length]; if (Math.hypot(P[i][0] - q[0], P[i][1] - q[1]) < 1) { P.splice(i, 1); changed = true; break; } } }
+  const sh = new THREE.Shape(), n = P.length, v = p => [p[0] - cx, -(p[1] - cy)];
+  for (let i = 0; i < n; i++) {
+    const p0 = v(P[(i - 1 + n) % n]), p1 = v(P[i]), p2 = v(P[(i + 1) % n]);
+    const l1 = Math.hypot(p0[0] - p1[0], p0[1] - p1[1]), l2 = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+    const rr2 = Math.min(r, l1 * .45, l2 * .45);
+    const a = [p1[0] + (p0[0] - p1[0]) / l1 * rr2, p1[1] + (p0[1] - p1[1]) / l1 * rr2], b = [p1[0] + (p2[0] - p1[0]) / l2 * rr2, p1[1] + (p2[1] - p1[1]) / l2 * rr2];
+    if (i === 0) sh.moveTo(a[0], a[1]); else sh.lineTo(a[0], a[1]);
+    sh.quadraticCurveTo(p1[0], p1[1], b[0], b[1]);
+  }
+  sh.closePath(); return sh;
+}
+function inset(poly, d) {
+  const c = poly.reduce((a, p) => [a[0] + p[0] / poly.length, a[1] + p[1] / poly.length], [0, 0]);
+  let out = poly;
+  for (let k = 0; k < poly.length; k++) {
+    const a = poly[k], b = poly[(k + 1) % poly.length]; let nx = b[1] - a[1], ny = -(b[0] - a[0]); const l = Math.hypot(nx, ny); if (l < 1e-6) continue; nx /= l; ny /= l;
+    if ((c[0] - a[0]) * nx + (c[1] - a[1]) * ny > 0) { nx = -nx; ny = -ny; }
+    out = clip(out, nx, ny, a[0] * nx + a[1] * ny - d);
+  }
+  return out;
+}
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: 0x17171b, roughness: .36, metalness: 0, clearcoat: .7, clearcoatRoughness: .12,
+  iridescence: .55, iridescenceIOR: 1.3, iridescenceThicknessRange: [250, 650], specularIntensity: .7, envMapIntensity: 1,
+});
+const glowU = { uGlowPos: { value: new THREE.Vector3() }, uGlowI: { value: 0 }, uGlowR: { value: 300 } };
+glassMat.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, glowU);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos; uniform vec3 uGlowPos; uniform float uGlowI; uniform float uGlowR;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat gd = length(vWPos.xy - uGlowPos.xy) / uGlowR; totalEmissiveRadiance += vec3(.42,.37,.62) * uGlowI * exp(-gd * gd * 1.6);');
+};
+const printMat = new THREE.MeshBasicMaterial({ map: pageTex, transparent: true, depthWrite: false, toneMapped: false });
+const navPrintMat = new THREE.MeshBasicMaterial({ map: navTex, transparent: true, depthWrite: false, toneMapped: false });
+const cells = CELLS.map(() => mkPiece(printMat));
+const nav = mkPiece(navPrintMat);
+const backPiece = mkPiece(null);
+function mkPiece(mat) {
+  const g = new THREE.Group(); const m = glassMat.clone(); m.onBeforeCompile = glassMat.onBeforeCompile; m.customProgramCacheKey = () => 'glass'; const glass = new THREE.Mesh(new THREE.BufferGeometry(), m); g.add(glass);
+  let print = null; if (mat) { print = new THREE.Mesh(new THREE.BufferGeometry(), mat); print.renderOrder = 2; g.add(print); }
+  root.add(g);
+  return { g, glass, print, cx: 0, cy: 0, lift: 0, liftv: 0, rx: 0, rxv: 0, ry: 0, ryv: 0, ex: null };
+}
+function setGeom(p, poly, uvW, uvH, oy) {
+  const ins = inset(poly, BEV);
+  const c = ins.reduce((a, q) => [a[0] + q[0] / ins.length, a[1] + q[1] / ins.length], [0, 0]);
+  p.cx = c[0]; p.cy = c[1];
+  const sh = roundedShape(ins, c[0], c[1], Math.max(2, R - BEV));
+  p.glass.geometry.dispose();
+  p.glass.geometry = new THREE.ExtrudeGeometry(sh, { depth: T, bevelEnabled: true, bevelThickness: BEV * 1.1, bevelSize: BEV, bevelSegments: 3, curveSegments: 5 });
+  if (p.print) {
+    const sh2 = roundedShape(inset(poly, Math.max(1, BEV * .6)), c[0], c[1], Math.max(2, R - BEV * .6));
+    const pg = new THREE.ShapeGeometry(sh2, 5), pos = pg.attributes.position, uv = pg.attributes.uv;
+    for (let i = 0; i < pos.count; i++) { const X = pos.getX(i) + c[0], Y = -pos.getY(i) + c[1]; uv.setXY(i, X / uvW, 1 - Y / uvH); }
+    uv.needsUpdate = true; p.print.geometry.dispose(); p.print.geometry = pg; p.print.position.z = T + BEV * 1.1 + .4;
+  }
+  p.base = { x: -PW / 2 + c[0], y: oy - c[1] };
+}
+let mode = 'in', modeT = 0;
+const ptr = { has: false, sx: VW / 2, sy: VH / 2 };
+let tilt = { x: 0, y: 0 }, hovered = -1, time = 0, glowI = 0, termsO = 0; const hitPt = new THREE.Vector3();
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function seedExplode() {
+  [...cells, nav].forEach((p, i) => {
+    const dx = p.base.x / (PW / 2), dy = p.base.y / (PH / 2);
+    p.ex = { vx: dx * 760 * S + (Math.random() - .5) * 360 * S, vy: dy * 380 * S - 260 * S - Math.random() * 260 * S, vz: (420 + Math.random() * 380) * S,
+      ax: new THREE.Vector3(Math.random() - .5, Math.random() - .5, (Math.random() - .5) * .4).normalize(), ang: (2.0 + Math.random() * 1.6) * (Math.random() < .5 ? -1 : 1), delay: p === nav ? 0 : .03 * i };
   });
-  io.unobserve(e.target);
-});},{threshold:.15});
-document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
-})();
+}
+function rebuild() {
+  const polys = cellPolys();
+  cells.forEach((p, i) => setGeom(p, polys[i], PW, PH, panelTop));
+  setGeom(nav, [[0, 0], [PW, 0], [PW, NH], [0, NH]], PW, NH, blockTop);
+}
+const BACK = [[.147, .243], [.252, .169], [.287, .277], [.151, .258]];
+let backHover = false;
+function drawBackLabel() {
+  const fs = Math.max(10, VW * .0066), w = fs * 6, h = fs * 2, cv = backPiece.labelCv || (backPiece.labelCv = document.createElement('canvas'));
+  cv.width = Math.round(w * 2); cv.height = Math.round(h * 2); const c = cv.getContext('2d'); c.scale(2, 2);
+  c.font = `500 ${fs}px Inter`; c.fillStyle = backHover ? '#b9abff' : '#ffffff'; c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillText('← Back', w / 2, h / 2 + .5);
+  if (!backPiece.label) {
+    backPiece.labelTex = new THREE.CanvasTexture(cv); backPiece.labelTex.colorSpace = THREE.SRGBColorSpace;
+    backPiece.label = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: backPiece.labelTex, transparent: true, depthWrite: false, toneMapped: false }));
+    backPiece.label.renderOrder = 3; backPiece.g.add(backPiece.label);
+  }
+  backPiece.label.scale.set(w, h, 1); backPiece.labelTex.needsUpdate = true;
+}
+function rebuildBack() {
+  const poly = BACK.map(([x, y]) => [x * VW, y * VH]);
+  const k = VW / 1918, bev = Math.max(1.5, 2.4 * k);
+  const ins = inset(poly, bev), c = ins.reduce((a, q) => [a[0] + q[0] / ins.length, a[1] + q[1] / ins.length], [0, 0]);
+  backPiece.glass.geometry.dispose();
+  backPiece.glass.geometry = new THREE.ExtrudeGeometry(roundedShape(ins, c[0], c[1], Math.max(6, 16 * k)), { depth: Math.max(6, 11 * k), bevelEnabled: true, bevelThickness: bev * 1.1, bevelSize: bev, bevelSegments: 3, curveSegments: 6 });
+  backPiece.glass.material.iridescence = .35; backPiece.glass.material.envMapIntensity = .8;
+  backPiece.c = c; backPiece.k = k;
+  drawBackLabel();
+  backPiece.label.position.set(.219 * VW - c[0], -(.238 * VH - c[1]), Math.max(6, 11 * k) + bev * 1.1 + .6);
+  const B = $('back'); Object.assign(B.style, { left: .148 * VW + 'px', top: .174 * VH + 'px', width: (.286 - .148) * VW + 'px', height: (.280 - .174) * VH + 'px' });
+}
+function resize() { layout(); drawPage(); drawNav(); placeDom(); rebuild(); rebuildBack(); }
+resize(); seedExplode(); addEventListener('resize', resize);
+function setPtr(x, y) { ptr.sx = x; ptr.sy = y; ptr.has = true; }
+addEventListener('pointermove', e => setPtr(e.clientX, e.clientY), { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { ptr.has = false; });
+const hoverOn = (id, k, v) => { $(id).addEventListener('pointerenter', () => { hov[k] = v === undefined ? true : v; k === 'nav' ? drawNav() : drawPage(); }); $(id).addEventListener('pointerleave', () => { hov[k] = k === 'nav' ? '' : false; k === 'nav' ? drawNav() : drawPage(); }); };
+hoverOn('b-open', 'open'); hoverOn('b-read', 'read');
+['n-networking', 'n-iot', 'n-domains', 'n-sign'].forEach(id => hoverOn(id, 'nav', id));
+$('b-open').addEventListener('click', () => { location.href = 'networking.html'; });
+$('b-read').addEventListener('click', () => go('out'));
+$('n-domains').addEventListener('click', e => { e.preventDefault(); go('out'); });
+$('n-logo').addEventListener('click', e => e.preventDefault());
+$('back').addEventListener('click', () => go('back'));
+function go(m) {
+  if (m === 'out' && mode !== 'idle') return; if (m === 'back' && mode !== 'terms') return;
+  mode = m; modeT = 0;
+  if (m === 'out') { seedExplode(); hov.read = false; drawPage(); $('terms').classList.add('on'); $('terms').setAttribute('aria-hidden', 'false'); }
+  if (m === 'back') { $('terms').classList.remove('on'); $('terms').setAttribute('aria-hidden', 'true'); $('back').classList.remove('on'); }
+}
+const ease = { inCubic: t => t * t * t, outBack: t => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }, outCubic: t => 1 - Math.pow(1 - t, 3) };
+function spring(p, k, target, dt, stiff = 170, damp = 19) { const v = k + 'v'; p[v] += (-(p[k] - target) * stiff - p[v] * damp) * dt; p[k] += p[v] * dt; }
+let lastRebuild = -1;
+function step(dt) {
+  time += dt; modeT += dt;
+  const pn = ptr.has && (mode === 'idle') ? panelPoint() : null;
+  for (const q of Object.values(pts)) {
+    let tx = q.bx + Math.sin(time * q.f * 6.283 + q.ph) * .03, ty = q.by + (q.m === 'xy' ? Math.cos(time * q.f * 5.1 + q.ph * 1.3) * .05 : 0);
+    if (pn) { const dx = (q.bx - pn.x) * PW / PH, dy = q.by - pn.y, d = Math.hypot(dx, dy); if (d < .6) { const f = .05 * (1 - d / .6); tx += dx / (d + 1e-3) * f * PH / PW; if (q.m === 'xy') ty += dy / (d + 1e-3) * f; } }
+    q.x += (tx - q.x) * Math.min(1, dt * 2.5); q.y += (ty - q.y) * Math.min(1, dt * 2.5);
+  }
+  if (time - lastRebuild > 1 / 45) { const polys = cellPolys(); cells.forEach((p, i) => setGeom(p, polys[i], PW, PH, panelTop)); lastRebuild = time; }
+  const nx = ptr.has ? ptr.sx / VW * 2 - 1 : 0, ny = ptr.has ? -(ptr.sy / VH * 2 - 1) : 0;
+  const k = 1 - Math.exp(-dt / .3);
+  tilt.y += ((nx * 7 - 1.2) * Math.PI / 180 - tilt.y) * k; tilt.x += ((-ny * 5.5 + .8) * Math.PI / 180 - tilt.x) * k;
+  root.rotation.set(tilt.x, tilt.y, 0);
+  hovered = -1;
+  if (ptr.has && mode === 'idle') {
+    ndc.set(ptr.sx / VW * 2 - 1, -(ptr.sy / VH * 2 - 1)); ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects([...cells.map(c => c.glass), nav.glass], false)[0];
+    if (hit) { hovered = [...cells, nav].findIndex(p => p.glass === hit.object); hitPt.copy(hit.point); }
+  }
+  const all = [...cells, nav];
+  all.forEach((p, i) => {
+    let lift = 0, rx = 0, ry = 0;
+    if (i === hovered) {
+      lift = (i === all.length - 1 ? 32 : 50) * S;
+      const lp = root.worldToLocal(hitPt.clone()); lp.x -= p.base.x; lp.y -= p.base.y;
+      const hx = THREE.MathUtils.clamp(lp.x / (PW * .14), -1, 1), hy = THREE.MathUtils.clamp(lp.y / (PH * .22), -1, 1);
+      ry = -hx * .24; rx = hy * .24;
+    }
+    spring(p, 'lift', lift, dt); p.hv = (p.hv || 0) + ((i === hovered ? 1 : 0) - (p.hv || 0)) * Math.min(1, dt * 7); p.glass.material.iridescence = .5 + p.hv * .5; p.glass.material.envMapIntensity = 1 + p.hv * .9; spring(p, 'rx', rx, dt, 150, 17); spring(p, 'ry', ry, dt, 150, 17);
+    let ox = 0, oy = 0, oz = 0, ang = 0, vis = true;
+    if (p.ex && (mode === 'out' || mode === 'terms' || mode === 'in' || mode === 'back')) {
+      let u;
+      if (mode === 'out') u = ease.inCubic(THREE.MathUtils.clamp((modeT - p.ex.delay) / .72, 0, 1));
+      else if (mode === 'terms') u = 1;
+      else { const d = (i === all.length - 1 ? 0 : .05 + .03 * i) + (mode === 'back' ? .02 : .1); u = 1 - ease.outBack(THREE.MathUtils.clamp((modeT - d) / .72, 0, 1)); }
+      const tt = u * 1.4; ox = p.ex.vx * tt; oy = p.ex.vy * tt - 420 * S * tt * tt; oz = p.ex.vz * tt; ang = p.ex.ang * u; vis = u < .999;
+    }
+    p.g.visible = vis;
+    p.g.position.set(p.base.x + ox, p.base.y + oy, p.lift + oz);
+    p.g.quaternion.setFromAxisAngle(p.ex ? p.ex.ax : new THREE.Vector3(0, 0, 1), ang);
+    p.g.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(p.rx, p.ry, 0)));
+  });
+  if (mode === 'out' && modeT > 1.0) { mode = 'terms'; modeT = 0; $('back').classList.add('on'); }
+  if ((mode === 'in' || mode === 'back') && modeT > 1.12) { mode = 'idle'; modeT = 0; }
+  const showBack = mode === 'terms' || (mode === 'out' && modeT > .3) || (mode === 'back' && modeT < .3);
+  const bs = mode === 'back' ? 1 - ease.outCubic(Math.min(1, modeT / .3)) : mode === 'out' ? ease.outCubic(Math.min(1, (modeT - .3) / .45)) : 1;
+  backPiece.g.visible = !!(showBack && renderer);
+  if (showBack) {
+    if (backPiece.g.parent !== scene) scene.attach(backPiece.g);
+    backPiece.g.position.set(backPiece.c[0] - VW / 2, VH / 2 - backPiece.c[1], 0);
+    backPiece.g.scale.setScalar(Math.max(.001, .55 + .45 * bs));
+    const bx = .219 * VW, by = .228 * VH, hw = .07 * VW, hh = .055 * VH;
+    const bh = mode === 'terms' && ptr.has && Math.abs(ptr.sx - bx) < hw && Math.abs(ptr.sy - by) < hh;
+    if (bh !== backHover) { backHover = bh; drawBackLabel(); }
+    spring(backPiece, 'rx', bh ? (ptr.sy - by) / hh * .12 : 0, dt, 120, 14); spring(backPiece, 'ry', bh ? (ptr.sx - bx) / hw * .14 : 0, dt, 120, 14);
+    const wob = mode === 'out' ? (1 - bs) * 1.2 : 0;
+    backPiece.g.rotation.set(.08 + Math.sin(time * 1.3) * .03 + backPiece.rx + wob * .6, -.16 + Math.cos(time * 1.05) * .04 + backPiece.ry - wob, Math.sin(time * .9) * .012);
+  }
+  const tTarget = mode === 'terms' ? 1 : mode === 'out' ? THREE.MathUtils.clamp((modeT - .28) / .4, 0, 1) : 0;
+  termsO = mode === 'back' ? Math.max(0, termsO - dt / .25) : tTarget; $('terms').style.opacity = termsO.toFixed(3);
+  glowI += (((ptr.has && mode === 'idle') ? 1 : 0) - glowI) * k;
+  const gp = screenToWorld(ptr.sx, ptr.sy); glow.position.set(gp.x, gp.y, 260 * S); glow.intensity = 0; glowU.uGlowPos.value.copy(gp); glowU.uGlowI.value = glowI * .16; glowU.uGlowR.value = 300 * S; glow.distance = 0;
+  mapLayer($('panelL'), PW, PH, [toScreen(-PW / 2, panelTop, T, root), toScreen(PW / 2, panelTop, T, root), toScreen(PW / 2, panelTop - PH, T, root), toScreen(-PW / 2, panelTop - PH, T, root)]);
+  mapLayer($('navL'), PW, NH, [toScreen(-PW / 2, blockTop, T, root), toScreen(PW / 2, blockTop, T, root), toScreen(PW / 2, blockTop - NH, T, root), toScreen(-PW / 2, blockTop - NH, T, root)]);
+  const dimDom = mode !== 'idle'; $('panelL').style.visibility = $('navL').style.visibility = dimDom ? 'hidden' : 'visible';
+}
+function panelPoint() {
+  ndc.set(ptr.sx / VW * 2 - 1, -(ptr.sy / VH * 2 - 1)); ray.setFromCamera(ndc, camera);
+  const pl = new THREE.Plane(new THREE.Vector3(0, 0, 1), -T).applyMatrix4(root.matrixWorld); const hit = new THREE.Vector3();
+  if (!ray.ray.intersectPlane(pl, hit)) return null; root.worldToLocal(hit);
+  return { x: (hit.x + PW / 2) / PW, y: (panelTop - hit.y) / PH };
+}
+function screenToWorld(x, y) { ndc.set(x / VW * 2 - 1, -(y / VH * 2 - 1)); ray.setFromCamera(ndc, camera); const t = -camera.position.z / ray.ray.direction.z; return camera.position.clone().add(ray.ray.direction.clone().multiplyScalar(t)); }
+function render() { if (renderer) renderer.render(scene, camera); }
+if (!renderer || RM) { mode = 'idle'; [...cells, nav].forEach(p => p.ex = null); step(0); render(); }
+else {
+  let last = performance.now();
+  const loop = now => { const dt = Math.min(1 / 30, (now - last) / 1000); last = now; if (!document.hidden) { step(dt); render(); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
 </script>
 </body>
 </html>
