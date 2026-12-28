@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="cyberos.css?v=20261228g" />
+<link rel="stylesheet" href="cyberos.css?v=20261228h" />
 <style>
 :root{--ink:#0f1b2d;--ink-2:#43536b;--line:#e3e9f4;--accent:#4f46e5;--accent-2:#0891b2;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -177,9 +177,12 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
   "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 }}
 </script>
-<link rel="stylesheet" href="glass-theme.css?v=20261228g" />
+<link rel="stylesheet" href="glass-theme.css?v=20261228h" />
+<link rel="stylesheet" href="glass-shell.css?v=20261228h" />
 </head>
 <body>
+<div class="glass-shell" data-glass-shell data-glass-mode="css" data-skip-params="mission,room,lab" data-eyebrow="OPEN WORLD · RESPAWN HALL" data-h1a="Walk in." data-h1b="Build it." data-sub="Design your own network lab in the 3D hall — place devices, connect real cables and test your setup." data-primary="Enter the hall" data-primary-action="enter" data-secondary="Part A Missions →" data-secondary-href="part-a.html" data-label="OPEN_WORLD · 3D_HALL"></div>
+
 <canvas id="scene" aria-label="Cyber World Open World 3D Respawn Hall"></canvas>
 
 <div class="hud panel" id="titleCard">
@@ -197,7 +200,7 @@ body{font-family:var(--font);color:var(--ink);background:#eef2ff;-webkit-font-sm
   <button class="chip" id="wireBtn" type="button">Connect Wire (C)</button>
   <button class="chip" id="connBtn" type="button">Connections (L)</button>
   <button class="chip" id="wireViewBtn" type="button">Wire: Visible (V)</button>
-  <a class="chip" id="missionBtn" href="part-a.html?v=20261228g" style="text-decoration:none;display:inline-flex;align-items:center">Part A Missions</a>
+  <a class="chip" id="missionBtn" href="part-a.html?v=20261228h" style="text-decoration:none;display:inline-flex;align-items:center">Part A Missions</a>
 </div>
 <div class="hud panel" id="toast" role="status"></div>
 <div class="hud panel" id="roomBanner" role="status"><span>Open World is an empty hall by design. Press <b>Tab</b> to place devices yourself. Missions are inside Part A modules.</span><a href="part-a.html">Part A Missions</a><button id="roomBannerClose" type="button" aria-label="Close banner">&times;</button></div>
@@ -754,7 +757,7 @@ async function loadDeviceModel(dev){
   if (deviceCache.has(dev.id)) return deviceCache.get(dev.id);
   const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error('Device load timed out: '+dev.id)), 9000));
   const work = (async ()=>{
-    const res = await fetch('assets/devices/' + dev.id + '.glb.b64?v=20261228g');
+    const res = await fetch('assets/devices/' + dev.id + '.glb.b64?v=20261228h');
     if (!res.ok) throw new Error('Device request failed: ' + res.status);
     const b64 = (await res.text()).replace(/\s+/g,'');
     const bin = atob(b64);
@@ -2434,9 +2437,10 @@ function animate(){
 }
 animate();
 </script>
-<script src="cyberos.js?v=20261228g"></script>
-<script src="mission1.js?v=20261228g"></script>
-<script src="academy-world.js?v=20261228g"></script>
-<script src="glass-theme.js?v=20261228g" defer></script>
+<script src="cyberos.js?v=20261228h"></script>
+<script src="mission1.js?v=20261228h"></script>
+<script src="academy-world.js?v=20261228h"></script>
+<script src="glass-theme.js?v=20261228h" defer></script>
+<script type="module" src="glass-shell.js?v=20261228h"></script>
 </body>
 </html>
