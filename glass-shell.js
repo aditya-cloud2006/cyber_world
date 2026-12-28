@@ -415,7 +415,7 @@ async function initWebgl(shell, cfg) {
   });
   const ease = { inCubic: t => t * t * t, outBack: t => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); } };
   function spring(p, k, target, dt, stiff = 170, damp = 19) { const v = k + 'v'; p[v] += (-(p[k] - target) * stiff - p[v] * damp) * dt; p[k] += p[v] * dt; }
-  let lastRebuild = -1;
+  let lastRebuild = -1, sc = 0;
   function panelPoint() {
     ndc.set(ptr.sx / VW * 2 - 1, -(ptr.sy / VH * 2 - 1)); ray.setFromCamera(ndc, camera);
     const pl = new THREE.Plane(new THREE.Vector3(0, 0, 1), -T).applyMatrix4(root.matrixWorld); const hit = new THREE.Vector3();
@@ -425,7 +425,11 @@ async function initWebgl(shell, cfg) {
   function screenToWorld(x, y) { ndc.set(x / VW * 2 - 1, -(y / VH * 2 - 1)); ray.setFromCamera(ndc, camera); const t = -camera.position.z / ray.ray.direction.z; return camera.position.clone().add(ray.ray.direction.clone().multiplyScalar(t)); }
   function step(dt) {
     time += dt; modeT += dt;
-    const pn = ptr.has && mode === 'idle' ? panelPoint() : null;
+    /* same as the homepage: scrolling past the opening breaks the glass apart */
+    const amount = Math.min(1, Math.max(0, -shell.getBoundingClientRect().top / (VH * .9)));
+    sc += (amount - sc) * Math.min(1, dt * 9);
+    const scrolled = mode === 'idle' && sc > .02;
+    const pn = ptr.has && mode === 'idle' && !scrolled ? panelPoint() : null;
     for (const q of Object.values(pts)) {
       let tx = q.bx + Math.sin(time * q.f * 6.283 + q.ph) * .03, ty = q.by + (q.m === 'xy' ? Math.cos(time * q.f * 5.1 + q.ph * 1.3) * .05 : 0);
       if (pn) { const dx = (q.bx - pn.x) * PW / PH, dy = q.by - pn.y, dd = Math.hypot(dx, dy); if (dd < .6) { const f = .05 * (1 - dd / .6); tx += dx / (dd + 1e-3) * f * PH / PW; if (q.m === 'xy') ty += dy / (dd + 1e-3) * f; } }
@@ -437,7 +441,7 @@ async function initWebgl(shell, cfg) {
     tilt.y += ((nx * 7 - 1.2) * Math.PI / 180 - tilt.y) * k; tilt.x += ((-ny * 5.5 + .8) * Math.PI / 180 - tilt.x) * k;
     root.rotation.set(tilt.x, tilt.y, 0);
     hovered = -1;
-    if (ptr.has && mode === 'idle') {
+    if (ptr.has && mode === 'idle' && !scrolled) {
       ndc.set(ptr.sx / VW * 2 - 1, -(ptr.sy / VH * 2 - 1)); ray.setFromCamera(ndc, camera);
       const hit = ray.intersectObjects([...cells.map(c => c.glass), nav.glass], false)[0];
       if (hit) { hovered = [...cells, nav].findIndex(p => p.glass === hit.object); hitPt.copy(hit.point); }
@@ -456,9 +460,10 @@ async function initWebgl(shell, cfg) {
       p.glass.material.iridescence = .5 + p.hv * .5; p.glass.material.envMapIntensity = 1 + p.hv * .9;
       spring(p, 'rx', rx, dt, 150, 17); spring(p, 'ry', ry, dt, 150, 17);
       let ox = 0, oy = 0, oz = 0, ang = 0, vis = true;
-      if (p.ex && (mode === 'out' || mode === 'shattered' || mode === 'in' || mode === 'back')) {
+      if (p.ex && (mode === 'out' || mode === 'shattered' || mode === 'in' || mode === 'back' || scrolled)) {
         let u;
-        if (mode === 'out') u = ease.inCubic(THREE.MathUtils.clamp((modeT - p.ex.delay) / .72, 0, 1));
+        if (scrolled) u = ease.inCubic(THREE.MathUtils.clamp((sc - p.ex.delay) / .82, 0, 1));
+        else if (mode === 'out') u = ease.inCubic(THREE.MathUtils.clamp((modeT - p.ex.delay) / .72, 0, 1));
         else if (mode === 'shattered') u = 1;
         else { const dd = (i === all.length - 1 ? 0 : .05 + .03 * i) + (mode === 'back' ? .02 : .1); u = 1 - ease.outBack(THREE.MathUtils.clamp((modeT - dd) / .72, 0, 1)); }
         const tt = u * 1.4; ox = p.ex.vx * tt; oy = p.ex.vy * tt - 420 * S * tt * tt; oz = p.ex.vz * tt; ang = p.ex.ang * u; vis = u < .999;
@@ -475,7 +480,7 @@ async function initWebgl(shell, cfg) {
     glowU.uGlowPos.value.copy(gp); glowU.uGlowI.value = glowI * .16; glowU.uGlowR.value = 300 * S;
     mapLayer($('.gs-panel'), PW, PH, [toScreen(-PW / 2, panelTop, T, root), toScreen(PW / 2, panelTop, T, root), toScreen(PW / 2, panelTop - PH, T, root), toScreen(-PW / 2, panelTop - PH, T, root)]);
     mapLayer($('.gs-nav'), PW, NH, [toScreen(-PW / 2, blockTop, T, root), toScreen(PW / 2, blockTop, T, root), toScreen(PW / 2, blockTop - NH, T, root), toScreen(-PW / 2, blockTop - NH, T, root)]);
-    const dim = mode !== 'idle';
+    const dim = mode !== 'idle' || scrolled;
     $('.gs-panel').style.visibility = $('.gs-nav').style.visibility = dim ? 'hidden' : 'visible';
   }
   if (!renderer) { mode = 'idle'; staticPlace(); return; }

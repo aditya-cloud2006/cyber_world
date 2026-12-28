@@ -64,3 +64,5 @@
   .glass-shell.gs-css{transition:none}
   .glass-shell .gs-enter,.glass-shell .gs-back{transition:none}
 }
+
+.glass-shell:not(.gs-nogl):not(.gs-css) .gs-layer,.glass-shell:not(.gs-nogl):not(.gs-css) .gs-layer *{color:transparent!important;-webkit-text-fill-color:transparent!important;background:none!important}
