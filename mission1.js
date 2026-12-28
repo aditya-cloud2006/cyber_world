@@ -296,7 +296,7 @@
       totalXp: TOTAL_XP,
       identities: { pc: { ip: PC_IP }, switch: { ip: SWITCH_IP, isGateway: true } },
       nextLabel: 'Open Mission 2 Now',
-      nextHref: 'open-world.html?mission=2&v=20261227h'
+      nextHref: 'open-world.html?mission=2&v=20261228b'
     },
     mission2: {
       id: 'mission2', num: 2,
@@ -318,7 +318,7 @@
       identities: { pc: { ip: PC_IP }, pc2: { ip: PC2_IP, firewallOn: false },
         switch: { ip: SWITCH_IP, isGateway: true } },
       nextLabel: 'Open Mission 3 Now',
-      nextHref: 'open-world.html?mission=3&v=20261227h'
+      nextHref: 'open-world.html?mission=3&v=20261228b'
     }
   };
 
@@ -345,7 +345,7 @@
       preset: preset, steps: steps, totalXp: total,
       identities: identities || {}, labState: labState || {},
       nextLabel: num < 10 ? 'Open Mission ' + (num + 1) + ' Now' : 'View Part B — Network Security',
-      nextHref: num < 10 ? 'open-world.html?mission=' + (num + 1) + '&v=20261227h' : 'part-b.html?v=20261227h'
+      nextHref: num < 10 ? 'open-world.html?mission=' + (num + 1) + '&v=20261228b' : 'part-b.html?v=20261228b'
     };
   }
   var WALK = S('walk-to-desk', 10, 'Walk to the desk',
@@ -993,7 +993,7 @@
     try {
       var prev = MISSIONS['mission' + (num - 1)];
       if (!prev || !storage || !storage.getItem) return false;
-      var saved = JSON.parse(storage.getItem(prev.storageKey) || 'null');
+      var saved = null; try { saved = JSON.parse(storage.getItem(prev.storageKey) || 'null'); } catch (e) { saved = null; }
       return !!saved && (!!saved.completed ||
         (typeof saved.step === 'number' && saved.step >= prev.steps.length));
     } catch (e) { return false; }
@@ -1025,7 +1025,7 @@
       if (!root.localStorage) return;
       var raw = root.localStorage.getItem(mission.storageKey);
       if (!raw) return;
-      var saved = JSON.parse(raw);
+      var saved = null; try { saved = JSON.parse(raw); } catch (e) { saved = null; } if (!saved) return;
       var known = {};
       steps().forEach(function (s) { known[s.id] = true; });
       state.done = (Array.isArray(saved.done) ? saved.done : []).filter(function (id) { return known[id]; });
@@ -1415,7 +1415,7 @@
     osiBtn.type = 'button';
     osiBtn.style.display = mission.num === 4 ? '' : 'none';
     osiBtn.addEventListener('click', function () {
-      try { root.open('osi-simulator.html?v=20261227h', '_blank'); } catch (e) { /* ignore */ }
+      try { root.open('osi-simulator.html?v=20261228b', '_blank'); } catch (e) { /* ignore */ }
     });
     actions.appendChild(osiBtn);
     actions.appendChild(skipBtn);
@@ -1992,7 +1992,7 @@
       if (retryLocked) {
         retryLocked.textContent = 'Start Mission ' + (mission.num - 1);
         retryLocked.onclick = function () {
-          root.location.href = 'open-world.html?mission=' + (mission.num - 1) + '&v=20261227h';
+          root.location.href = 'open-world.html?mission=' + (mission.num - 1) + '&v=20261228b';
         };
       }
       return;
@@ -2017,7 +2017,7 @@
     if (mission.num === 4 && document.addEventListener) {
       document.addEventListener('keydown', function (e) {
         if ((e.key === 'o' || e.key === 'O') && !osState().open) {
-          try { root.open('osi-simulator.html?v=20261227h', '_blank'); } catch (err) { /* ignore */ }
+          try { root.open('osi-simulator.html?v=20261228b', '_blank'); } catch (err) { /* ignore */ }
         }
       });
     }

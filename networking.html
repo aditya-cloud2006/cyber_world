@@ -4,6 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Networking | Cyber World</title>
+<meta property="og:title" content="Networking | Cyber World" />
+<meta property="og:description" content="Learn Networking from zero to hero on Cyber World: Computer Networks, Network Security and the Open World 3D Lab." />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#4f46e5" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+
 <meta name="description" content="Learn Networking from zero to hero on Cyber World: Computer Networks, Network Security and the Open World 3D Lab." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -112,6 +118,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 36px;background:#fff}
 </header>
 <main>
 <section class="page-hero"><div class="wrap">
+<div id="resumeBanner" hidden style="margin:14px 0;padding:14px 18px;border:1px solid #c7d2fe;background:#eef2ff;border-radius:14px"></div>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Networking</span></nav>
 <span class="eyebrow">Domain 1 • Start Here</span>
 <h1><span class="grad">Networking</span></h1>
@@ -121,7 +128,7 @@ You will learn in simple English, with hands-on labs, terminal practice and miss
 <div class="stats">
 <div class="stat"><b>2</b><span>Parts</span></div>
 <div class="stat"><b>20</b><span>Modules</span></div>
-<div class="stat"><b>~135</b><span>Lessons</span></div>
+<div class="stat"><b>120</b><span>Lessons</span></div>
 <div class="stat"><b>Beginner to Hero</b><span>Level</span></div>
 </div>
 </div></section>
@@ -137,9 +144,9 @@ You will learn in simple English, with hands-on labs, terminal practice and miss
 <article class="card">
 <span class="card-ico" style="background:#ffe4e6;color:#e11d48" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.8v5.4c0 4.5 3 7.7 7 9.8 4-2.1 7-5.3 7-9.8V5.8Z"/><path d="m9 11.8 2.2 2.2L15.4 9.8"/></svg></span>
 <h3>Part B: Network Security</h3>
-<p>How networks are attacked and how to defend them — firewalls, VPN, encryption, identity, Zero Trust, monitoring and incident response.</p>
+<p>Part B is complete: 10 modules, 50 lessons, 10 security rooms and 20 hands-on labs — attacks, cryptography, firewalls, VPN, Zero Trust, SOC and secure design. Defence only, on simulated targets.</p>
 <div class="chips"><span class="chip">Firewalls</span><span class="chip">VPN</span><span class="chip">Zero Trust</span><span class="chip">10 Modules</span></div>
-<a class="btn btn-ghost" href="part-b.html">View Part B <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+<a class="btn btn-ghost" href="part-b.html">Start Part B <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
 <p class="note">Unlocks after Part A — you can view the syllabus now.</p>
 </article>
 <article class="card">
@@ -147,7 +154,7 @@ You will learn in simple English, with hands-on labs, terminal practice and miss
 <h3>Open World — Empty Hall, Design Your Own Lab</h3>
 <p>This hall starts empty on purpose. Press Tab inside to pick devices and furniture from the Asset Library and design your own lab freely.</p>
 <div class="chips"><span class="chip">Free Practice</span><span class="chip">Your Own Design</span><span class="chip">Asset Library</span></div>
-<a class="btn btn-ghost" href="open-world.html?v=20261227h">Enter Open World</a>
+<a class="btn btn-ghost" href="open-world.html?v=20261228b">Enter Open World</a>
 </article>
 </div>
 </div></section>
@@ -183,5 +190,12 @@ menuBtn.addEventListener('click',function(){var open=mobileMenu.classList.toggle
 mobileMenu.querySelectorAll('a').forEach(function(link){link.addEventListener('click',function(){mobileMenu.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');});});
 </script>
 
+<script>
+(function(){try{var keys=Object.keys(localStorage);var started=keys.some(function(k){return k.indexOf('cyberworld_')===0;});
+if(!started)return;var b=document.getElementById('resumeBanner');if(!b)return;
+var partB=keys.some(function(k){return /partb|_b[0-9]|mission10/.test(k);});
+b.innerHTML='<strong>Welcome back.</strong> Your progress is saved on this device. <a href="'+(partB?'part-b.html':'part-a.html')+'"><strong>Continue where you left off \u2192</strong></a>';
+b.hidden=false;}catch(e){}})();
+</script>
 </body>
 </html>

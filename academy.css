@@ -65,3 +65,9 @@
 .ac-stage canvas{display:block;width:100%;height:100%;touch-action:none}
 .ac-stage .ac-note{position:absolute;left:10px;top:10px;right:10px;background:rgba(255,255,255,.92);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700}
 @media(max-width:760px){.ac-grid,.ac-two{grid-template-columns:1fr}.ac-stats{grid-template-columns:repeat(2,1fr)}.ac-card{padding:18px}}
+
+/* launch-polish: mobile safety */
+html,body{overflow-x:hidden}
+img,canvas,video{max-width:100%}
+.ac-btn{min-height:44px}
+@media(max-width:760px){.ac-wrap{padding:0 12px 48px}.ac-stats{grid-template-columns:repeat(2,1fr)}.ac-aps{grid-template-columns:repeat(2,1fr)}.ac-term{height:240px;font-size:12px}.ac-table{font-size:12px}h1{font-size:28px}}

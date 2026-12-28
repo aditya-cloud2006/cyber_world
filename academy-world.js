@@ -6,7 +6,7 @@
   var q = new URLSearchParams(location.search);
   var roomId = q.get('room'), labId = q.get('lab');
   if (!roomId && !labId) return;
-  var V = '?v=20261228a';
+  var V = '?v=20261228b';
 
   function loadScript(src) {
     return new Promise(function (res, rej) {

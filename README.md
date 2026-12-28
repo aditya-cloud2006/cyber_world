@@ -47,21 +47,30 @@ cyber_world/
 ```
 
 ## Status
-- Step 1: project skeleton + world map. ✅
-- Step 2 (3D lobby experiment): hero domain-selection + 3D lobby was built
-  and tested, but the UI did not match the cinematic vision, so Aditya
-  pivoted the frontend on 2026-12-19.
-- Current frontend: a simple, professional, **light-theme marketing page**
-  (no 3D for now) — hero, all 10 cyber domains, how learning works, who it
-  is for, roadmap and FAQ. Pure English UI everywhere,
-  message: "anyone can learn anything."
-- Next: first domain lessons (Networking theory + labs). The 3D
-  world (Blender rooms, walking character) is a later phase.
+- **Networking is complete and launch-ready:** Part A Computer Networks
+  (10 modules, 70 lessons, 21 labs, 10 rooms, 10 missions) and Part B
+  Network Security (10 modules, 50 lessons, 20 labs, 10 rooms).
+- Academy dashboard with XP, levels, ranks, skills and career path;
+  progress saved in the browser (localStorage).
+- 3D Open World hall (Blender) with a 123-asset library, manual cable
+  plugging, monitor-frame PC desktop (CyberOS: File Explorer, Settings,
+  Security, PowerShell and CMD that read the real cable graph).
+- Other domains (Linux, OSINT, Web Security, ...) are Coming Soon.
 
 ## How to run
-No build step, no install. Just open `index.html` in a browser.
-(Google Fonts loads if internet is available; otherwise a clean system
-font is used automatically.)
+No build step, no install. Serve the folder over HTTP (the 3D hall
+cannot load from `file://`):
+
+```bash
+python -m http.server 8000
+# open http://localhost:8000/index.html
+```
+
+## Deploy
+Any static host works (GitHub Pages, Cloudflare Pages, Netlify, Vercel):
+publish this folder as-is. All paths are relative; `404.html` is included.
+An internet connection is needed for Google Fonts and the Three.js CDN
+used by the 3D hall.
 
 ## Network Academy (Part A)
 Each module is one path: **3D room → lessons → hands-on labs → mission**.
