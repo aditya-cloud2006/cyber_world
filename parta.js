@@ -1,7 +1,7 @@
 /* Cyber World Part A — data-driven module/lesson pages, sequential unlock. */
 (function (root) {
   'use strict';
-  var VERSION = '20261228a';
+  var VERSION = '20261228g';
   var MISSION_TITLES = {
     1: 'Connect Your First PC', 2: 'Connect Two PCs',
     3: 'Choose and Connect the Right Cables', 4: 'Follow a Frame Through the OSI Layers',

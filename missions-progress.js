@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
 
-  var VERSION = '20261227i';
+  var VERSION = '20261228g';
   var MISSIONS = [
     { num: 1, key: 'cyberworld_mission1', title: 'Mission 1 — Connect Your First PC', totalXp: 180, steps: 13,
       href: 'open-world.html?mission=1&v=' + VERSION },
