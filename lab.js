@@ -24,11 +24,10 @@
 
   if (!lab) { host.innerHTML = '<div class="ac-card">Lab not found. <a href="part-a.html">Back to the Academy</a></div>'; return; }
   document.title = lab.title + ' | Cyber World';
-  document.getElementById('modLink').href = 'module.html?m=a' + lab.mod;
-  document.getElementById('modLink').textContent = 'Module A' + lab.mod;
+  document.getElementById('modLink').href = 'module.html?m=' + A.code(lab.mod).toLowerCase();
+  document.getElementById('modLink').textContent = 'Module ' + A.code(lab.mod);
   if (!A.summary(localStorage, window.PARTA_MODULES, LABS).modules[lab.mod - 1].unlocked) {
-    host.innerHTML = '<div class="ac-card"><h2>This lab is locked</h2><p>Complete Mission ' + (lab.mod - 1) +
-      ' to unlock Module A' + lab.mod + '.</p><a class="ac-btn primary" href="part-a.html">Back to the Academy</a></div>';
+    host.innerHTML = '<div class="ac-card"><h2>This lab is locked</h2><p>' + A.lockText(lab.mod) + '</p><a class="ac-btn primary" href="part-a.html">Back to the Academy</a></div>';
     return;
   }
 
@@ -36,7 +35,7 @@
     mistakes = 0; hintsUsed = 0; finished = false;
     host.innerHTML = '';
     var head = el('div', 'ac-card');
-    head.appendChild(el('div', 'ac-muted', 'Module A' + lab.mod + ' • Hands-on lab • up to ' + lab.xp + ' XP'));
+    head.appendChild(el('div', 'ac-muted', 'Module ' + A.code(lab.mod) + ' • Hands-on lab • up to ' + lab.xp + ' XP'));
     head.appendChild(el('h1', '', lab.title));
     head.appendChild(el('p', '', lab.brief));
     host.appendChild(head);
@@ -108,6 +107,38 @@
   }
 
   var PLAY = {
+    pick: function (body) {
+      var fb = el('div', 'ac-feedback'), list = el('div', 'ac-col');
+      var rows = shuffle(lab.items).map(function (it) {
+        var b = btn(it[0], 'ac-chip', function () { b.classList.toggle('sel'); b.classList.remove('no'); b.setAttribute('aria-pressed', b.classList.contains('sel')); });
+        b.setAttribute('aria-pressed', 'false');
+        list.appendChild(b);
+        return { b: b, bad: it[1], why: it[2] };
+      });
+      var check = btn('Check my selection', 'ac-btn primary', function () {
+        var wrong = rows.filter(function (r) { return r.b.classList.contains('sel') !== r.bad; });
+        if (wrong.length) {
+          /* one mistake per failed check, plus one for every three wrong lines */
+          mistakes += Math.ceil(wrong.length / 3);
+          var missed = wrong.filter(function (r) { return r.bad; }).length;
+          wrong.forEach(function (r) { if (!r.bad) r.b.classList.add('no'); });
+          say(fb, false, 'Not yet: ' + missed + ' missed, ' + (wrong.length - missed) + ' wrongly selected (shown in red).');
+          return;
+        }
+        rows.forEach(function (r) {
+          r.b.className = 'ac-chip ' + (r.bad ? 'no' : 'ok');
+          r.b.disabled = true;
+          r.b.appendChild(el('div', 'ac-muted', r.why));
+        });
+        check.disabled = true;
+        say(fb, true, 'All correct. Read the reasons above.');
+        finish();
+      });
+      body.appendChild(list);
+      body.appendChild(el('p')).appendChild(check);
+      body.appendChild(fb);
+    },
+
     scenario: function (body) {
       rounds(body, shuffle(lab.rounds).map(function (r) { return { q: r[0], options: r[1], answer: r[2], why: r[3] }; }));
     },

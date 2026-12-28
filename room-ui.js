@@ -4,16 +4,15 @@
   var A = window.CWAcademy;
   var id = new URLSearchParams(location.search).get('room') || 'a1';
   if (!window.ACADEMY_ROOMS[id]) id = 'a1';
-  var room = window.ACADEMY_ROOMS[id], num = +id.slice(1);
+  var room = window.ACADEMY_ROOMS[id], num = (id.charAt(0) === 'b' ? 10 : 0) + +id.slice(1);
   var $ = function (x) { return document.getElementById(x); };
   $('roomName').textContent = room.name;
-  $('roomKicker').textContent = 'Module A' + num + ' • 3D room';
+  $('roomKicker').textContent = 'Module ' + A.code(num) + ' • 3D room';
   $('modLink').href = 'module.html?m=' + id;
-  $('modLink').textContent = 'Module A' + num;
+  $('modLink').textContent = 'Module ' + A.code(num);
 
   if (!A.summary(localStorage, window.PARTA_MODULES, window.ACADEMY_LABS).modules[num - 1].unlocked) {
-    $('roomRoot').innerHTML = '<div class="ac-card"><h2>This room is locked</h2><p>Complete Mission ' +
-      (num - 1) + ' to unlock it.</p><a class="ac-btn primary" href="part-a.html">Back to the Academy</a></div>';
+    $('roomRoot').innerHTML = '<div class="ac-card"><h2>This room is locked</h2><p>' + A.lockText(num) + '</p><a class="ac-btn primary" href="part-a.html">Back to the Academy</a></div>';
     return;
   }
 

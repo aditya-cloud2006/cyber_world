@@ -24,7 +24,8 @@
     html += step(m.lessonsDone === m.lessons, open && (first ? 'lesson.html?l=' + first.id : 'module.html?m=' + id), '2. Lessons', m.lessonsDone + '/' + m.lessons);
     LABS.filter(function (l) { return l.mod === m.num; }).forEach(function (l) {
       var s = (labP[l.id] && labP[l.id].stars) || 0;
-      html += step(!!s, open && 'open-world.html?lab=' + l.id, '3. Lab: ' + l.title, s ? '★★★'.slice(0, s) : l.xp + ' XP');
+      var isMission = m.num > 10 && l === LABS.filter(function (x) { return x.mod === m.num; }).slice(-1)[0];
+      html += step(!!s, open && 'open-world.html?lab=' + l.id, isMission ? '4. ' + l.title : '3. Lab: ' + l.title, s ? '★★★'.slice(0, s) : l.xp + ' XP');
     });
     m.missions.forEach(function (n) {
       var saved = A.read(localStorage, 'cyberworld_mission' + n);
@@ -51,40 +52,45 @@
   }
 
   function dashboard(host) {
+    var isB = host.getAttribute('data-part') === 'B';
     var sum = A.summary(localStorage, window.PARTA_MODULES, LABS);
-    var lv = sum.level, next = nextAction(sum);
-    var lessons = sum.modules.reduce(function (a, m) { return a + m.lessonsDone; }, 0);
-    var labs = sum.modules.reduce(function (a, m) { return a + m.labsDone; }, 0);
-    var missions = sum.modules.reduce(function (a, m) { return a + m.missionsDone; }, 0);
-    var h = '<section class="ac-card ac-hero"><div class="ac-muted">Network Academy • Part A: Computer Networks</div>' +
+    var lv = sum.level;
+    var mine = sum.modules.filter(function (m) { return (m.num > 10) === isB; });
+    var next = nextAction({ modules: mine });
+    var myLabs = LABS.filter(function (l) { return (l.mod > 10) === isB; }).length;
+    var lessonTotal = mine.reduce(function (a, m) { return a + m.lessons; }, 0);
+    var lessons = mine.reduce(function (a, m) { return a + m.lessonsDone; }, 0);
+    var labs = mine.reduce(function (a, m) { return a + m.labsDone; }, 0);
+    var missions = mine.reduce(function (a, m) { return a + m.missionsDone; }, 0);
+    var h = '<section class="ac-card ac-hero"><div class="ac-muted">Network Academy • ' + (isB ? 'Part B: Network Security' : 'Part A: Computer Networks') + '</div>' +
       '<h1>You are: ' + esc(sum.rankInfo.title) + '</h1><p>' + esc(sum.rankInfo.can) + '</p>' +
       '<div class="ac-stats"><div class="ac-stat"><b>' + lv.level + '</b><span>LEVEL</span></div>' +
       '<div class="ac-stat"><b>' + sum.xp + '</b><span>TOTAL XP</span></div>' +
-      '<div class="ac-stat"><b>' + labs + '/' + LABS.length + '</b><span>LABS PASSED</span></div>' +
-      '<div class="ac-stat"><b>' + missions + '/10</b><span>MISSIONS (LESSONS: ' + lessons + ')</span></div></div>' +
+      '<div class="ac-stat"><b>' + labs + '/' + myLabs + '</b><span>LABS PASSED</span></div>' +
+      '<div class="ac-stat"><b>' + (isB ? lessons + '/' + lessonTotal : missions + '/10') + '</b><span>' + (isB ? 'LESSONS DONE' : 'MISSIONS (LESSONS: ' + lessons + ')') + '</span></div></div>' +
       bar(Math.round(lv.into / lv.need * 100), 'Level progress') +
       '<p class="ac-muted">' + (lv.need - lv.into) + ' XP to level ' + (lv.level + 1) +
-      (sum.nextRank ? ' • Next rank: ' + esc(sum.nextRank.title) + ' (clear Module A' + (sum.rank + 1) + ')' : ' • All Part A ranks earned') + '</p>' +
+      (sum.nextRank ? ' • Next rank: ' + esc(sum.nextRank.title) + ' (clear Module ' + A.code(sum.rank + 1) + ')' : ' • All ranks earned') + '</p>' +
       (next ? '<a class="ac-btn primary" href="' + next.href + '">Continue ▸ ' + esc(next.text) + '</a>' : '') + '</section>';
 
-    if (sum.rank === 10) {
-      h += '<section class="ac-card"><h2>Part A complete</h2><p>You cleared all 10 modules: lessons, labs and missions. Part B (Network Security) is the road to Network Security Engineer.</p><a class="ac-btn primary" href="part-b.html">View Part B</a></section>';
+    if (isB && !mine[0].unlocked) {
+      h += '<section class="ac-card"><h2>Part B is locked</h2><p>Complete Part A (Mission 10) first. Security needs strong networking basics.</p><a class="ac-btn primary" href="part-a.html">Go to Part A</a></section>';
+    }
+    if (!isB && sum.modules[9].missionsDone) {
+      h += '<section class="ac-card"><h2>Part B is open</h2><p>Network Security is the road to Network Security Engineer.</p><a class="ac-btn primary" href="part-b.html">Start Part B</a></section>';
     }
 
-    h += '<h2 style="margin:30px 0 12px">Campus: your 10 modules</h2><div class="ac-grid">' + sum.modules.map(function (m) {
+    h += '<h2 style="margin:30px 0 12px">Campus: your 10 modules</h2><div class="ac-grid">' + mine.map(function (m) {
       return '<article class="ac-card ac-module' + (m.unlocked ? '' : ' locked') + (m.cleared ? ' cleared' : '') + '">' +
-        '<div class="ac-muted">A' + m.num + ' • ' + (m.cleared ? 'Cleared' : m.unlocked ? m.pct + '% done' : 'Locked: complete Mission ' + (m.num - 1)) + '</div>' +
+        '<div class="ac-muted">' + A.code(m.num) + ' • ' + (m.cleared ? 'Cleared' : m.unlocked ? m.pct + '% done' : 'Locked. ' + A.lockText(m.num)) + '</div>' +
         '<h3>' + esc(m.title) + '</h3>' + bar(m.pct, m.title + ' progress') + path(m) +
-        '<p style="margin:12px 0 0"><a class="ac-btn" href="module.html?m=' + m.id + '">All lessons of A' + m.num + '</a></p></article>';
+        '<p style="margin:12px 0 0"><a class="ac-btn" href="module.html?m=' + m.id + '">All lessons of ' + A.code(m.num) + '</a></p></article>';
     }).join('') + '</div>';
 
-    h += '<section class="ac-card"><h2>Career path</h2><p class="ac-muted">A rank needs every lesson, lab and mission of its module. XP alone cannot skip a rank. Job titles show the direction you are training for; real jobs also need practice on real equipment and interviews.</p><ul class="ac-ladder">' +
+    h += '<section class="ac-card"><h2>Career path</h2><p class="ac-muted">A rank needs every lesson, lab and mission of its module, in order from A1. XP alone cannot skip a rank. Job titles show the direction you are training for; real jobs also need practice on real equipment and interviews.</p><ul class="ac-ladder">' +
       A.RANKS.slice(1).map(function (r, i) {
         var n = i + 1, cls = n <= sum.rank ? 'done' : n === sum.rank + 1 ? 'now' : 'later';
-        return '<li class="' + cls + '"><b>' + (n <= sum.rank ? '✓' : n) + '</b><span><b>' + esc(r.title) + '</b><br><span class="ac-muted">' + esc(r.job) + ' • ' + esc(r.can) + '</span></span><small class="ac-muted">A' + n + '</small></li>';
-      }).join('') +
-      A.PART_B_RANKS.map(function (t) {
-        return '<li class="later"><b>🔒</b><span><b>' + esc(t) + '</b><br><span class="ac-muted">Needs Part B: Network Security (labs not built yet)</span></span><small class="ac-muted">Part B</small></li>';
+        return '<li class="' + cls + '"><b>' + (n <= sum.rank ? '✓' : n) + '</b><span><b>' + esc(r.title) + '</b><br><span class="ac-muted">' + esc(r.job) + ' • ' + esc(r.can) + '</span></span><small class="ac-muted">' + A.code(n) + '</small></li>';
       }).join('') + '</ul></section>';
 
     h += '<section class="ac-card"><h2>Your skills</h2>' + sum.skills.map(function (s) {

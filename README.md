@@ -77,3 +77,8 @@ Each module is one path: **3D room → lessons → hands-on labs → mission**.
 
 Add a lab by adding an entry to `labs-data.js`; add a room item in `rooms-data.js`.
 Progress is saved in the browser (localStorage) only.
+
+## Part B: Network Security
+`part-b.html` uses the same academy. Lessons: `partb-data-1.js`, `partb-data-2.js`. Rooms and labs: `partb-world.js`.
+The last lab of each module is its mission. `netsim.js` also simulates access lists (stateful) and hardening commands.
+All attack content is for recognition and defence only.

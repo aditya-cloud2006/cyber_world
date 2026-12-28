@@ -1,7 +1,7 @@
 /* Cyber World Part A — data-driven module/lesson pages, sequential unlock. */
 (function (root) {
   'use strict';
-  var VERSION = '20261227i';
+  var VERSION = '20261228a';
   var MISSION_TITLES = {
     1: 'Connect Your First PC', 2: 'Connect Two PCs',
     3: 'Choose and Connect the Right Cables', 4: 'Follow a Frame Through the OSI Layers',
@@ -48,6 +48,11 @@
   /* Module N unlocks after Mission N-1 (A1 always open). */
   function moduleUnlocked(num) {
     if (num <= 1) return true;
+    if (num > 10) {
+      var sum = root.CWAcademy.summary(root.localStorage, modules(), root.ACADEMY_LABS || []);
+      var m = sum.modules.filter(function (x) { return x.num === num; })[0];
+      return !!(m && m.unlocked);
+    }
     return missionDone(num - 1);
   }
   /* Lessons inside an unlocked module are independent: any order. */
@@ -182,12 +187,36 @@
     }
   }
 
+  function lockMsg(num) {
+    return num > 10 ? root.CWAcademy.lockText(num) : 'Complete Mission ' + (num - 1) + ' to unlock it.';
+  }
+
+  /* Part B pages: same lesson cards, no 3D missions. */
+  function partBModule(host, mod) {
+    var open = moduleUnlocked(mod.num), code = 'B' + (mod.num - 10);
+    document.title = 'Module ' + code + ': ' + mod.title + ' | Cyber World';
+    host.innerHTML =
+      '<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span>' +
+      '<a href="part-b.html">Part B</a> <span>/</span><span aria-current="page">Module ' + code + '</span></nav>' +
+      '<span class="eyebrow">Part B • Module ' + code + '</span><h1>' + esc(mod.title) + '</h1><p class="lead">' + esc(mod.desc) + '</p>' +
+      (open ? '' : '<div class="banner">This module is locked. ' + esc(lockMsg(mod.num)) + '</div>') +
+      '<div id="academyModule"></div><h2 style="margin:34px 0 18px">Lessons</h2><div class="lesson-list">' +
+      mod.lessons.map(function (l, i) {
+        var done = lessonDone(l.id);
+        return '<article class="lesson ' + (open ? 'unlocked' : 'locked') + (done ? ' mission-done' : '') + '">' +
+          '<div class="lesson-num" aria-hidden="true">' + (done ? '✓' : (i + 1)) + '</div><div><h3 style="font-size:18px">Lesson ' + (i + 1) + ': ' + esc(l.title) + '</h3>' +
+          '<p style="color:var(--ink-2);font-size:14.5px">' + esc(l.topics.join(' • ')) + '</p></div>' +
+          (open ? '<a class="btn btn-primary" href="lesson.html?l=' + l.id + '&v=' + VERSION + '">' + (done ? 'Retry Lesson' : 'Start Lesson') + '</a>' : '<span class="status soon">Locked</span>') + '</article>';
+      }).join('') + '</div><a class="back-link" href="part-b.html">← Back to Part B</a>';
+  }
+
   function renderModule() {
     var host = document.getElementById('moduleHost');
     if (!host) return;
     var id = new URLSearchParams(location.search).get('m') || 'a1';
     var mod = findModule(id);
     if (!mod) { host.innerHTML = '<div class="empty">Module not found. <a href="part-a.html">Back to Part A</a></div>'; return; }
+    if (mod.num > 10) { partBModule(host, mod); return; }
     document.title = 'Module A' + mod.num + ': ' + mod.title + ' | Cyber World';
     var unlocked = moduleUnlocked(mod.num);
     var lessonsHtml = mod.lessons.map(function (l, i) {
@@ -261,11 +290,12 @@
     var found = findLesson(id);
     if (!found) { host.innerHTML = '<div class="empty">Lesson not found. <a href="part-a.html">Back to Part A</a></div>'; return; }
     var mod = found.module, lesson = found.lesson, index = found.index;
-    document.title = 'A' + mod.num + ' Lesson ' + (index + 1) + ': ' + lesson.title + ' | Cyber World';
+    var isB = mod.num > 10, code = isB ? 'B' + (mod.num - 10) : 'A' + mod.num;
+    var partPage = isB ? 'part-b.html' : 'part-a.html';
+    document.title = code + ' Lesson ' + (index + 1) + ': ' + lesson.title + ' | Cyber World';
     if (!lessonUnlocked(mod, index)) {
-      host.innerHTML = '<div class="banner">This module is locked. Complete Mission ' +
-        (mod.num - 1) + ' in Part A first — then every lesson in this module can be done in any order.</div>' +
-        '<a class="back-link" href="module.html?m=' + mod.id + '">← Back to Module A' + mod.num + '</a>';
+      host.innerHTML = '<div class="banner">This module is locked. ' + esc(lockMsg(mod.num)) + '</div>' +
+        '<a class="back-link" href="module.html?m=' + mod.id + '">← Back to Module ' + code + '</a>';
       return;
     }
     try {
@@ -280,9 +310,9 @@
     var nextLesson = mod.lessons[index + 1] || null;
     host.innerHTML =
       '<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span>/</span>' +
-      '<a href="part-a.html">Part A</a> <span>/</span><a href="module.html?m=' + mod.id + '">Module A' + mod.num + '</a> <span>/</span>' +
+      '<a href="' + partPage + '">' + (isB ? 'Part B' : 'Part A') + '</a> <span>/</span><a href="module.html?m=' + mod.id + '">Module ' + code + '</a> <span>/</span>' +
       '<span aria-current="page">Lesson ' + (index + 1) + '</span></nav>' +
-      '<span class="eyebrow">Module A' + mod.num + ' • Lesson ' + (index + 1) + ' of ' + mod.lessons.length + '</span>' +
+      '<span class="eyebrow">Module ' + code + ' • Lesson ' + (index + 1) + ' of ' + mod.lessons.length + '</span>' +
       '<h1>' + esc(lesson.title) + '</h1>' +
       '<p class="lead">' + esc((lesson.topics || []).join(' • ')) + '</p>' +
       '<div class="steps"><div class="step-pill"><b>1</b>Concept</div><div class="step-pill"><b>2</b>3D Task</div>' +
@@ -300,11 +330,15 @@
           'Switch MAC reading, Router IP reading and decapsulation — step by step.</p>' +
           '<a class="btn btn-primary" href="osi-simulator.html?v=' + VERSION + '">Open OSI Simulator</a></section>'
         : '') +
-      '<section class="lesson-section"><span class="eyebrow">Step 2 • 3D Task</span>' +
+      (isB
+        ? '<section class="lesson-section"><span class="eyebrow">Step 2 • 3D Task</span><h2>See it in the hall</h2>' +
+          '<p>Visit this module\'s 3D room, then do its hands-on labs.</p>' +
+          '<a class="btn btn-primary" href="open-world.html?room=' + mod.id + '">Open the 3D room</a></section>'
+        : '<section class="lesson-section"><span class="eyebrow">Step 2 • 3D Task</span>' +
       '<h2>Do it in the pre-setup lab</h2>' +
       '<p>Mission ' + missionNum + ' (' + esc(MISSION_TITLES[missionNum]) + ') is this module\'s 3D task. ' +
       'Devices and furniture are already placed straight on the desk — you only connect, configure and verify.</p>' +
-      '<div class="lesson-list">' + missionCard(missionNum) + '</div></section>' +
+      '<div class="lesson-list">' + missionCard(missionNum) + '</div></section>') +
       '<section class="lesson-section"><span class="eyebrow">Step 3 • Terminal Practice</span>' +
       '<h2>' + esc(lesson.terminal.task) + '</h2>' +
       '<p>Run this command: <code>' + esc(lesson.terminal.command) + '</code>. ' + esc(lesson.terminal.expect) + '</p>' +
@@ -328,7 +362,7 @@
       '<button class="btn btn-primary" type="submit">Check answers</button>' +
       '<div class="result" id="quizResult" role="status"></div></form>' +
       '<div id="nextBox" style="margin-top:18px"></div></section>' +
-      '<a class="back-link" href="module.html?m=' + mod.id + '">← Back to Module A' + mod.num + ' lessons</a>';
+      '<a class="back-link" href="module.html?m=' + mod.id + '">← Back to Module ' + code + ' lessons</a>';
 
     if (root.CWMissionProgress) {
       try { root.CWMissionProgress.applyToPage(document, root.localStorage); } catch (e) { /* static */ }
@@ -393,6 +427,9 @@
             clearInterval(timer);
             box.innerHTML = '<a class="btn btn-primary" href="' + href + '">Open Next Lesson</a>';
           });
+        } else if (isB) {
+          box.innerHTML = '<p style="font-weight:800;margin-bottom:10px">Module lessons complete. Now do the labs and the module mission.</p>' +
+            '<a class="btn btn-primary" href="module.html?m=' + mod.id + '">Go to the module labs</a>';
         } else {
           box.innerHTML = '<p style="font-weight:800;margin-bottom:10px">Module lessons complete. Now do the hands-on labs. ' +
             'Extra work is ready: do the module mission, and at the final step find the hidden Mission Key file on the PC and enter the key. Only then is the mission complete, unlocking the next module and opening the next mission.</p>' +

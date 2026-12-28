@@ -23,7 +23,18 @@
     { title: 'Network Services Administrator', job: 'Network / systems admin', can: 'Run and repair DNS, DHCP and core services.' },
     { title: 'Network Engineer (Foundation)', job: 'Foundation for CCNA / Network+ study', can: 'Troubleshoot a whole office network methodically.' }
   ];
-  var PART_B_RANKS = ['Network Security Analyst', 'Network Security Engineer'];
+  RANKS.push(
+    { title: 'Security Trainee', job: 'Security trainee', can: 'Judge risk with the CIA triad and layered defence.' },
+    { title: 'Threat Spotter', job: 'Junior security support', can: 'Recognise common attacks and phishing and name the defence.' },
+    { title: 'Crypto and PKI Associate', job: 'Security support, certificates', can: 'Check certificates and choose secure protocols.' },
+    { title: 'Firewall Administrator', job: 'Junior firewall admin', can: 'Write and test firewall rules and design a DMZ.' },
+    { title: 'Secure Access Administrator', job: 'VPN / remote access admin', can: 'Plan VPNs and lock down device management.' },
+    { title: 'Identity and Access Associate', job: 'IAM / NAC support', can: 'Control who joins the network and harden switches.' },
+    { title: 'Wireless and Endpoint Defender', job: 'Wireless security support', can: 'Secure Wi-Fi, hunt rogue APs and protect devices.' },
+    { title: 'Cloud Network Defender', job: 'Junior cloud security', can: 'Spot exposed cloud resources and fix rules.' },
+    { title: 'SOC Analyst (Foundation)', job: 'Entry SOC analyst track', can: 'Triage alerts and follow incident response.' },
+    { title: 'Network Security Engineer (Foundation)', job: 'Foundation for Security+ study and real lab practice', can: 'Audit and defend a small network.' }
+  );
 
   var SKILLS = [
     { id: 'basics', name: 'Network fundamentals', mod: [1] },
@@ -35,7 +46,17 @@
     { id: 'routing', name: 'Routing', mod: [7] },
     { id: 'wifi', name: 'Wireless networking', mod: [8] },
     { id: 'services', name: 'DNS, DHCP and services', mod: [9] },
-    { id: 'trouble', name: 'Troubleshooting and operations', mod: [10] }
+    { id: 'trouble', name: 'Troubleshooting and operations', mod: [10] },
+    { id: 'secbasics', name: 'Security foundations', mod: [11] },
+    { id: 'attacks', name: 'Attack recognition', mod: [12] },
+    { id: 'crypto', name: 'Cryptography and PKI', mod: [13] },
+    { id: 'firewall', name: 'Firewalls and access lists', mod: [14] },
+    { id: 'vpn', name: 'VPN and secure administration', mod: [15] },
+    { id: 'identity', name: 'Identity and switch hardening', mod: [16] },
+    { id: 'wsec', name: 'Wireless and endpoint security', mod: [17] },
+    { id: 'cloud', name: 'Cloud network security', mod: [18] },
+    { id: 'soc', name: 'Monitoring and incident response', mod: [19] },
+    { id: 'design', name: 'Secure design and audit', mod: [20] }
   ];
 
   function read(storage, key) {
@@ -93,7 +114,7 @@
         xp += st.xp;
         if (st.done) mDone++;
       });
-      var room = rooms['a' + m.num];
+      var room = rooms[m.id];
       xp += roomXp(room);
       var total = m.lessons.length + myLabs.length + missions.length;
       var done = lDone + labDone + mDone;
@@ -103,11 +124,16 @@
         labs: myLabs.length, labsDone: labDone,
         missions: missions, missionsDone: mDone,
         room: room || { seen: [], challenge: false },
-        unlocked: m.num === 1 || missionState(storage, m.num - 1).done,
+        unlocked: m.num === 1 || (m.num <= 11 && missionState(storage, m.num - 1).done),
         pct: total ? Math.round(done / total * 100) : 0,
         cleared: total > 0 && done === total
       };
     });
+    /* Part B: B1 opens after Mission 10, then each module after the one before it. */
+    for (var i = 11; i < mods.length; i++) {
+      var prev = mods[i - 1];
+      mods[i].unlocked = prev.unlocked && prev.lessonsDone === prev.lessons && prev.labsDone === prev.labs;
+    }
     var rank = 0;
     while (mods[rank] && mods[rank].cleared) rank++;
     var skills = SKILLS.map(function (s) {
@@ -138,8 +164,15 @@
     return r;
   }
 
+  function code(num) { return num > 10 ? 'B' + (num - 10) : 'A' + num; }
+  function lockText(num) {
+    if (num <= 10) return 'Complete Mission ' + (num - 1) + ' to unlock it.';
+    if (num === 11) return 'Complete Part A (Mission 10) to unlock Part B.';
+    return 'Finish all lessons and labs of Module ' + code(num - 1) + ' to unlock it.';
+  }
+
   var api = {
-    RANKS: RANKS, PART_B_RANKS: PART_B_RANKS, SKILLS: SKILLS, MODULE_MISSIONS: MODULE_MISSIONS,
+    code: code, lockText: lockText, RANKS: RANKS, SKILLS: SKILLS, MODULE_MISSIONS: MODULE_MISSIONS,
     MISSION_XP: MISSION_XP, lessonXp: lessonXp, labXp: labXp, levelFor: levelFor,
     levelStart: levelStart, summary: summary, saveLab: saveLab, saveRoom: saveRoom, read: read,
     LAB_KEY: LAB_KEY, ROOM_KEY: ROOM_KEY

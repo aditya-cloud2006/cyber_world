@@ -6,7 +6,7 @@
   var q = new URLSearchParams(location.search);
   var roomId = q.get('room'), labId = q.get('lab');
   if (!roomId && !labId) return;
-  var V = '?v=20261227j';
+  var V = '?v=20261228a';
 
   function loadScript(src) {
     return new Promise(function (res, rej) {
@@ -137,9 +137,11 @@
     var names = Object.keys(lab.net.devices);
     var front = names.filter(function (n) { return lab.net.devices[n].type === 'pc'; });
     var back = names.filter(function (n) { return front.indexOf(n) < 0; });
+    /* only three PCs fit across the front desk row; the others join the back row */
+    back = back.concat(front.splice(3));
     function spread(arr, z, isBack) {
       return arr.map(function (n, i) {
-        var x = (i - (arr.length - 1) / 2) * (arr.length > 3 ? 1.4 : 1.9);
+        var x = (i - (arr.length - 1) / 2) * (arr.length > 3 ? 1.4 : arr.length > 2 ? 1.65 : 1.9);
         return { index: names.indexOf(n), model: TYPE_MODEL[lab.net.devices[n].type], name: n, x: x, z: z, lift: 0, show: true, back: isBack };
       });
     }
@@ -203,7 +205,7 @@
 
   async function start() {
     var files = ['parta-data-a1a2.js', 'parta-data-a3a4.js', 'parta-data-a5a6.js', 'parta-data-a7a8.js', 'parta-data-a9a10.js',
-      'academy-core.js', 'netsim.js', 'labs-data.js', 'rooms-data.js'];
+      'partb-data-1.js', 'partb-data-2.js', 'academy-core.js', 'netsim.js', 'labs-data.js', 'rooms-data.js', 'partb-world.js'];
     for (var i = 0; i < files.length; i++) await loadScript(files[i]);
     setOpen(true);
     await loadScript(labId ? 'lab.js' : 'room-ui.js');
@@ -230,7 +232,7 @@
         wires.forEach(function (w) { w.material.color.set(passed ? 0x16a34a : 0x2563eb); });
       }, 500);
     } else {
-      var room = window.ACADEMY_ROOMS[lab ? 'a' + lab.mod : ui.id];
+      var room = window.ACADEMY_ROOMS[lab ? window.CWAcademy.code(lab.mod).toLowerCase() : ui.id];
       await build(roomList(room, function (i) { return lab ? true : ui.seen(i); }));
       stand(5.9);
       if (ui) {
