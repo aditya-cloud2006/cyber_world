@@ -318,13 +318,13 @@ async function initWebgl(shell, cfg) {
   }
   let cells = [], nav = null, glowU = null;
   if (THREE) {
-    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x17171b, roughness: .36, metalness: 0, clearcoat: .7, clearcoatRoughness: .12, iridescence: .55, iridescenceIOR: 1.3, iridescenceThicknessRange: [250, 650], specularIntensity: .7, envMapIntensity: 1 });
+    const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0f1c15, roughness: .36, metalness: 0, clearcoat: .7, clearcoatRoughness: .12, iridescence: .55, iridescenceIOR: 1.3, iridescenceThicknessRange: [250, 650], specularIntensity: .7, envMapIntensity: 1 });
     glowU = { uGlowPos: { value: new THREE.Vector3() }, uGlowI: { value: 0 }, uGlowR: { value: 300 } };
     glassMat.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, glowU);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos; uniform vec3 uGlowPos; uniform float uGlowI; uniform float uGlowR;')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat gd = length(vWPos.xy - uGlowPos.xy) / uGlowR; totalEmissiveRadiance += vec3(.42,.37,.62) * uGlowI * exp(-gd * gd * 1.6);');
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat gd = length(vWPos.xy - uGlowPos.xy) / uGlowR; totalEmissiveRadiance += vec3(.14,.56,.34) * uGlowI * exp(-gd * gd * 1.6);');
     };
     const printMat = new THREE.MeshBasicMaterial({ map: pageTex, transparent: true, depthWrite: false, toneMapped: false });
     const navPrintMat = new THREE.MeshBasicMaterial({ map: navTex, transparent: true, depthWrite: false, toneMapped: false });

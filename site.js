@@ -30,7 +30,7 @@
     var nav = document.createElement('nav');
     nav.className = 'pg-nav';
     nav.setAttribute('aria-label', 'Site');
-    nav.innerHTML = link('index.html', '■ Prayoglok', 'pg-brand') + link('domains.html', 'Domains') + link('pricing.html', 'Pricing') + account +
+    nav.innerHTML = link('index.html', '■ Prayoglok', 'pg-brand') + (page === 'home' ? link('#curriculum', 'Networking') + link('#how', 'How it works') + link('#domains', 'Domains') + link('#pricing', 'Pricing') + link('#faq', 'FAQ') : link('domains.html', 'Domains') + link('pricing.html', 'Pricing')) + account +
       link(user ? 'domains.html' : 'signup.html', user ? 'Start learning' : 'Sign up free', 'pg-cta') +
       '<button type="button" class="pg-burger" aria-label="Menu" aria-expanded="false">☰</button>';
     body.insertBefore(nav, body.firstChild);
@@ -41,11 +41,8 @@
     foot.className = 'pg-foot';
     foot.innerHTML = '<div><b>Prayoglok — Learn in real worlds</b><a href="domains.html">Domains</a><a href="pricing.html">Pricing</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><a href="contact.html">Contact</a></div>';
     body.appendChild(foot);
-    if (page === 'home') {
-      /* the glass opening has its own bar; this one appears once you scroll past it */
-      var toggle = function () { nav.classList.toggle('hide', scrollY < innerHeight * .6); };
-      addEventListener('scroll', toggle, { passive: true }); toggle();
-    }
+    /* tapping a link closes the phone menu */
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) nav.classList.remove('open'); });
   } else {
     /* learning pages keep their own header: add pricing and account to it */
     var bar = document.querySelector('header .nav-links, header .links, .glass-nav, .ac-top .ac-wrap');
