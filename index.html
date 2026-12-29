@@ -8,14 +8,14 @@
 <meta property="og:title" content="Prayoglok — Learn in real worlds">
 <meta property="og:description" content="Walk into Networking, build IoT devices, and master every domain hands-on. Live labs, real feel.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#050507">
-<link rel="stylesheet" href="site.css?v=20261229e" />
+<meta name="theme-color" content="#07120e">
+<link rel="stylesheet" href="site.css?v=20261230a" />
 <link rel="icon" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050507;--ink:#e9e9ec}
+:root{--bg:#07120e;--ink:#e9e9ec}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{min-height:100%;background:var(--bg);overflow-x:clip;font-family:Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -40,7 +40,7 @@ html,body{min-height:100%;background:var(--bg);overflow-x:clip;font-family:Inter
 .nogl .layer{position:absolute}
 .nogl #gl{display:none}
 .nogl .layer{color:var(--ink)}
-.nogl #panelL{background:linear-gradient(160deg,#16161a,#0b0b0e);border:1px solid rgba(255,255,255,.12);border-radius:20px}
+.nogl #panelL{background:linear-gradient(160deg,#16161a,#0a1812);border:1px solid rgba(255,255,255,.12);border-radius:20px}
 .nogl .layer a,.nogl .layer button{color:var(--ink)}
 </style>
 </head>
@@ -98,8 +98,8 @@ domain hands-on. Live labs, real feel.</p>
 <section><h2>Ready?</h2><p class="pg-lead">Your first room is one click away.</p><div class="pg-row"><a class="pg-btn primary" href="signup.html">Create free profile</a><a class="pg-btn" href="part-a.html">Try without signing up</a></div></section>
 </main>
 
-<script src="config.js?v=20261229e"></script>
-<script src="site.js?v=20261229e"></script>
+<script src="config.js?v=20261230a"></script>
+<script src="site.js?v=20261230a"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -113,7 +113,7 @@ if (!renderer || RM) document.documentElement.classList.add('nogl');
 await document.fonts.ready;
 try { await document.fonts.load('600 100px Inter'); await document.fonts.load('400 16px Inter'); } catch (e) {}
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x050507);
+scene.background = new THREE.Color(0x07120e);
 const camera = new THREE.PerspectiveCamera(30, 1, 10, 20000);
 let VW = innerWidth, VH = innerHeight, S = 1;
 if (renderer) {

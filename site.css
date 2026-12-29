@@ -1,6 +1,6 @@
 /* Prayoglok site design system: the homepage glass, carried across marketing pages. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-:root{--bg:#050507;--ink:#f2f2f4;--mut:rgba(233,233,236,.62);--line:rgba(255,255,255,.1);--mint:#36d67e;--lav:#7ee2a8}
+:root{--bg:#07120e;--ink:#f2f2f4;--mut:rgba(233,233,236,.62);--line:rgba(255,255,255,.1);--mint:#36d67e;--lav:#7ee2a8}
 .pg{--w:1120px}
 .pg-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip}
 .pg,.pg *,.pg-nav,.pg-nav *,.pg-foot,.pg-foot *{box-sizing:border-box}
@@ -80,7 +80,7 @@
 .pg summary{cursor:pointer;padding:12px 0;font-weight:600}
 .pg-doc{max-width:760px!important}.pg-doc h2{font-size:22px;margin-top:34px}.pg-doc li{color:var(--mut)}
 /* footer */
-.pg-foot{position:relative;z-index:2;border-top:1px solid var(--line);margin-top:96px;padding:40px 20px;font:400 14px Inter,system-ui,sans-serif;color:var(--mut);background:rgba(5,5,7,.8)}
+.pg-foot{position:relative;z-index:2;border-top:1px solid var(--line);margin-top:96px;padding:40px 20px;font:400 14px Inter,system-ui,sans-serif;color:var(--mut);background:rgba(7,18,14,.8)}
 .pg-foot div{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
 .pg-foot a{color:var(--mut);text-decoration:none;padding:8px 0}.pg-foot a:hover{color:#fff}
 .pg-foot b{color:#fff;margin-right:auto}

@@ -1,8 +1,8 @@
 /* Prayoglok glass shell — every page opens like the homepage:
-   dark #050507, nav glass bar + Voronoi glass panel, Inter, green hover.
+   dark #07120e, nav glass bar + Voronoi glass panel, Inter, green hover.
    The WebGL panel is drawn by glass-shell.js (extracted from index.html);
    this file is the layout + static/no-WebGL fallback + CSS shell (Open World). */
-.glass-shell{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#050507;color:#e9e9ec;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.glass-shell{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#07120e;color:#e9e9ec;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .glass-shell canvas.gs-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 .glass-shell .gs-layer{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;color:transparent;z-index:3}
 .glass-shell .gs-layer *{position:absolute;white-space:pre;line-height:1;pointer-events:auto}
@@ -19,7 +19,7 @@
 /* no-WebGL / reduced-motion / import-failure fallback: same layout, static glass */
 .glass-shell.gs-nogl canvas.gs-gl{display:none}
 .glass-shell.gs-nogl .gs-layer{color:#e9e9ec}
-.glass-shell.gs-nogl .gs-nav,.glass-shell.gs-nogl .gs-panel{background:linear-gradient(160deg,#16161a,#0b0b0e);border:1px solid rgba(255,255,255,.12);border-radius:20px}
+.glass-shell.gs-nogl .gs-nav,.glass-shell.gs-nogl .gs-panel{background:linear-gradient(160deg,#16161a,#0a1812);border:1px solid rgba(255,255,255,.12);border-radius:20px}
 .glass-shell.gs-nogl .gs-layer a,.glass-shell.gs-nogl .gs-layer button{color:#e9e9ec}
 .glass-shell.gs-nogl .gs-primary{background:#d9d9dd!important;color:#111114!important;border-radius:8px}
 .glass-shell.gs-nogl .gs-primary:hover{background:#36d67e!important;color:#04140a!important}

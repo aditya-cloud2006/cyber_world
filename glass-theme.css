@@ -3,7 +3,7 @@
    CyberOS (inside the monitor frame) and the 3D hall keep their own look. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root{
-  --bg:#050507;--bg-soft:#0b0b0e;--bg-tint:#14141a;--soft:#0b0b0e;--tint:#14141a;
+  --bg:#07120e;--bg-soft:#0a1812;--bg-tint:#14141a;--soft:#0a1812;--tint:#14141a;
   --ink:#e9e9ec;--ink-2:rgba(233,233,236,.72);--ink-3:rgba(233,233,236,.52);
   --ink2:rgba(233,233,236,.72);--ink3:rgba(233,233,236,.52);
   --line:rgba(255,255,255,.10);--ln:rgba(255,255,255,.10);
@@ -16,13 +16,13 @@
   --lav:#2f9e6b;--glow:rgba(54,214,126,.35);
   color-scheme:dark;
 }
-html{background:#050507}
+html{background:#07120e}
 body,.ac-page{
   background:
     radial-gradient(900px 520px at 85% -10%,rgba(54,214,126,.20),transparent 60%),
     radial-gradient(760px 480px at -10% 30%,rgba(94,234,212,.08),transparent 60%),
     radial-gradient(700px 500px at 60% 110%,rgba(54,214,126,.06),transparent 60%),
-    #050507!important;
+    #07120e!important;
   color:#e9e9ec!important;font-family:var(--font)!important;
   -webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
@@ -171,7 +171,7 @@ select option{background:#14141a;color:#e9e9ec}
 .controls label{color:rgba(233,233,236,.75);font-weight:600}
 
 /* ---------- Open World HUD / library (overlay only; 3D hall untouched) ---------- */
-#loading{background:radial-gradient(800px 500px at 70% 0%,rgba(54,214,126,.25),transparent 60%),#050507!important;color:#e9e9ec}
+#loading{background:radial-gradient(800px 500px at 70% 0%,rgba(54,214,126,.25),transparent 60%),#07120e!important;color:#e9e9ec}
 #loading p{color:rgba(233,233,236,.65)!important}
 #loading .bar{background:rgba(255,255,255,.1)!important}
 #loading .bar i{background:linear-gradient(90deg,#2f9e6b,#36d67e)!important}

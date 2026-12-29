@@ -150,7 +150,7 @@ async function initWebgl(shell, cfg) {
   try { await document.fonts.ready; await document.fonts.load('600 100px Inter'); await document.fonts.load('400 16px Inter'); } catch (e) {}
 
   const scene = THREE ? new THREE.Scene() : null;
-  if (scene) scene.background = new THREE.Color(0x050507);
+  if (scene) scene.background = new THREE.Color(0x07120e);
   const camera = THREE ? new THREE.PerspectiveCamera(30, 1, 10, 20000) : null;
   let VW = shell.clientWidth, VH = shell.clientHeight, S = 1;
   if (renderer) {
