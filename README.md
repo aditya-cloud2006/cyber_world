@@ -91,3 +91,8 @@ Progress is saved in the browser (localStorage) only.
 `part-b.html` uses the same academy. Lessons: `partb-data-1.js`, `partb-data-2.js`. Rooms and labs: `partb-world.js`.
 The last lab of each module is its mission. `netsim.js` also simulates access lists (stateful) and hardening commands.
 All attack content is for recognition and defence only.
+
+## Website
+Marketing: `index.html`, `domains.html`, `domain.html?d=`, `pricing.html`. Profile preview: `signup.html`, `login.html`, `checkout.html`, `account.html`.
+Legal: `privacy.html`, `terms.html`, `refund.html`, `contact.html`. Prices and domains live in `config.js`; design in `site.css`.
+No backend: no real authentication or payments. Both need a server before launch.

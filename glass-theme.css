@@ -3,32 +3,32 @@
    CyberOS (inside the monitor frame) and the 3D hall keep their own look. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root{
-  --bg:#050507;--bg-soft:#0b0b0e;--bg-tint:#14141a;--soft:#0b0b0e;--tint:#14141a;
+  --bg:#07120e;--bg-soft:#0a1812;--bg-tint:#14141a;--soft:#0a1812;--tint:#14141a;
   --ink:#e9e9ec;--ink-2:rgba(233,233,236,.72);--ink-3:rgba(233,233,236,.52);
   --ink2:rgba(233,233,236,.72);--ink3:rgba(233,233,236,.52);
   --line:rgba(255,255,255,.10);--ln:rgba(255,255,255,.10);
-  --accent:#b9abff;--accent-2:#5eead4;--accent-dark:#b9abff;--acc:#b9abff;--acc2:#5eead4;
+  --accent:#7ee2a8;--accent-2:#5eead4;--accent-dark:#7ee2a8;--acc:#7ee2a8;--acc2:#5eead4;
   --green:#36d67e;--amber:#fbbf24;--radius:20px;--r:20px;
   --shadow:0 18px 44px rgba(0,0,0,.5);--shadow-lg:0 28px 70px rgba(0,0,0,.6);--sh:0 18px 44px rgba(0,0,0,.5);
   --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  --ac:#b9abff;--ac2:#5eead4;--ok:#36d67e;--bad:#fb7185;--gold:#fbbf24;
+  --ac:#7ee2a8;--ac2:#5eead4;--ok:#36d67e;--bad:#fb7185;--gold:#fbbf24;
   --glass:rgba(23,23,27,.72);--glass-2:rgba(23,23,27,.88);--glass-line:rgba(255,255,255,.10);
-  --lav:#8f86b8;--glow:rgba(143,134,184,.35);
+  --lav:#2f9e6b;--glow:rgba(54,214,126,.35);
   color-scheme:dark;
 }
-html{background:#050507}
+html{background:#07120e}
 body,.ac-page{
   background:
-    radial-gradient(900px 520px at 85% -10%,rgba(143,134,184,.20),transparent 60%),
+    radial-gradient(900px 520px at 85% -10%,rgba(54,214,126,.20),transparent 60%),
     radial-gradient(760px 480px at -10% 30%,rgba(94,234,212,.08),transparent 60%),
     radial-gradient(700px 500px at 60% 110%,rgba(54,214,126,.06),transparent 60%),
-    #050507!important;
+    #07120e!important;
   color:#e9e9ec!important;font-family:var(--font)!important;
   -webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
 ::selection{background:rgba(100,140,255,.45);color:#fff}
-a{color:#cfc6ff}
-:focus-visible{outline:2px solid #b9abff!important;outline-offset:2px;border-radius:6px}
+a{color:#a7f0c6}
+:focus-visible{outline:2px solid #7ee2a8!important;outline-offset:2px;border-radius:6px}
 
 /* ---------- glass surfaces ---------- */
 .card,.stat,.module,.lesson,.lesson-section,.progress-wrap,.panel,.ac-card,.step-pill,
@@ -41,17 +41,17 @@ a{color:#cfc6ff}
 }
 .card,.module,.lesson,.ac-card,.deviceCard{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 .card:hover,.module:hover,.lesson:hover,.deviceCard:hover{
-  transform:translateY(-3px);border-color:rgba(185,171,255,.45)!important;
-  box-shadow:0 24px 54px rgba(0,0,0,.6),0 0 0 1px rgba(185,171,255,.18),0 12px 44px var(--glow)!important;
+  transform:translateY(-3px);border-color:rgba(126,226,168,.45)!important;
+  box-shadow:0 24px 54px rgba(0,0,0,.6),0 0 0 1px rgba(126,226,168,.18),0 12px 44px var(--glow)!important;
 }
 /* pointer glow (glass-theme.js sets --mx/--my) */
 .card::after,.ac-card::after,.module::after,.lesson::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;
-  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(143,134,184,.22),transparent 65%);
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(54,214,126,.22),transparent 65%);
 }
 .card:hover::after,.ac-card:hover::after,.module:hover::after,.lesson:hover::after{opacity:1}
-.card.featured,.ac-hero{border-color:rgba(185,171,255,.4)!important;
-  background:linear-gradient(150deg,rgba(143,134,184,.28),rgba(20,20,26,.85) 55%,rgba(94,234,212,.12))!important}
+.card.featured,.ac-hero{border-color:rgba(126,226,168,.4)!important;
+  background:linear-gradient(150deg,rgba(54,214,126,.28),rgba(20,20,26,.85) 55%,rgba(94,234,212,.12))!important}
 .ac-hero .ac-muted,.ac-hero p{color:rgba(233,233,236,.75)!important}
 .ac-stat{background:rgba(255,255,255,.06)!important;border:1px solid var(--glass-line)}
 .ac-stat span{color:rgba(233,233,236,.6)!important}
@@ -64,7 +64,7 @@ header,.ac-top{
 }
 .brand-name,.bname,.ac-brand{color:#f2f2f4!important;letter-spacing:-.01em}
 .brand-tag,.btag{color:rgba(233,233,236,.5)!important}
-.brand-mark,.mark{background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(143,134,184,.35))!important;
+.brand-mark,.mark{background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(54,214,126,.35))!important;
   border:1px solid rgba(255,255,255,.18);color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .nav-links a,.links a,.ac-top a,.foot-links a{color:rgba(233,233,236,.68)!important;min-height:44px}
 .nav-links a:hover,.links a:hover,.ac-top a:hover,.foot-links a:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
@@ -80,21 +80,21 @@ footer{background:rgba(8,8,11,.85)!important;border-top:1px solid var(--glass-li
 .section.soft,.section.alt{background:rgba(255,255,255,.018)!important}
 h1,h2,h3,h4{color:#f2f2f4;letter-spacing:-.02em}
 .lead,.card p,.module p,.lesson p,.lesson-section p,.outcomes li,.explain p{color:rgba(233,233,236,.68)!important}
-.eyebrow{color:#b9abff!important;letter-spacing:.2em!important}
-.grad{background:linear-gradient(92deg,#e9e9ec,#b9abff 55%,#5eead4)!important;
+.eyebrow{color:#7ee2a8!important;letter-spacing:.2em!important}
+.grad{background:linear-gradient(92deg,#e9e9ec,#7ee2a8 55%,#5eead4)!important;
   -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
-.crumbs{color:rgba(233,233,236,.5)!important}.crumbs a,.back-link{color:#b9abff!important}
+.crumbs{color:rgba(233,233,236,.5)!important}.crumbs a,.back-link{color:#7ee2a8!important}
 .stat span,.note,.meta span,.ac-muted{color:rgba(233,233,236,.55)!important}
-.card-ico{background:rgba(143,134,184,.18)!important;color:#cfc6ff!important;border:1px solid rgba(185,171,255,.3)}
+.card-ico{background:rgba(54,214,126,.18)!important;color:#a7f0c6!important;border:1px solid rgba(126,226,168,.3)}
 .chip,.meta span,.type-chips span,.ac-topo li{background:rgba(255,255,255,.06)!important;color:rgba(233,233,236,.72)!important;border:1px solid rgba(255,255,255,.08)}
-.type-chips span{color:#cfc6ff!important}
-.mod-num,.lesson-num,.num,.step-pill b{background:rgba(143,134,184,.2)!important;color:#cfc6ff!important;border:1px solid rgba(185,171,255,.3)}
+.type-chips span{color:#a7f0c6!important}
+.mod-num,.lesson-num,.num,.step-pill b{background:rgba(54,214,126,.2)!important;color:#a7f0c6!important;border:1px solid rgba(126,226,168,.3)}
 .module.locked .mod-num,.lesson.locked .lesson-num{background:rgba(255,255,255,.05)!important;color:rgba(233,233,236,.4)!important}
 .module.locked,.lesson.locked,.ac-module.locked{opacity:.62}
 .banner{background:rgba(251,191,36,.1)!important;border:1px solid rgba(251,191,36,.35)!important;color:#fde68a!important}
 .diagram{background:rgba(255,255,255,.03)!important;border:1px solid var(--glass-line)!important}
 .empty{border-color:rgba(255,255,255,.16)!important;color:rgba(233,233,236,.55)!important}
-#resumeBanner{background:rgba(143,134,184,.16)!important;border:1px solid rgba(185,171,255,.4)!important;color:#e9e9ec!important}
+#resumeBanner{background:rgba(54,214,126,.16)!important;border:1px solid rgba(126,226,168,.4)!important;color:#e9e9ec!important}
 
 /* status chips */
 .status,.ac-step small{border:1px solid transparent}
@@ -104,7 +104,7 @@ h1,h2,h3,h4{color:#f2f2f4;letter-spacing:-.02em}
 
 /* progress */
 .bar,.ac-bar,.progress{background:rgba(255,255,255,.08)!important}
-.bar i,.ac-bar i,.progress i{background:linear-gradient(90deg,#8f86b8,#36d67e)!important}
+.bar i,.ac-bar i,.progress i{background:linear-gradient(90deg,#2f9e6b,#36d67e)!important}
 
 /* ---------- buttons ---------- */
 .btn,.ac-btn,.btn.pri,.pri{
@@ -122,7 +122,7 @@ h1,h2,h3,h4{color:#f2f2f4;letter-spacing:-.02em}
   background:rgba(255,255,255,.05)!important;color:#e9e9ec!important;border:1px solid var(--glass-line)!important;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .btn-ghost:hover,.ghost:hover,.ac-btn:not(.primary):hover,.btn:not(.btn-primary):not(.primary):hover{
-  border-color:rgba(185,171,255,.5)!important;color:#fff!important;background:rgba(143,134,184,.16)!important}
+  border-color:rgba(126,226,168,.5)!important;color:#fff!important;background:rgba(54,214,126,.16)!important}
 button:disabled,.btn:disabled,.ac-btn:disabled{opacity:.42!important;cursor:not-allowed!important;transform:none!important}
 
 /* ---------- inputs / quiz / terminal ---------- */
@@ -130,19 +130,19 @@ input,select,textarea,.mode-input,.ac-input,#librarySearch{
   background:rgba(255,255,255,.05)!important;color:#e9e9ec!important;
   border:1px solid rgba(255,255,255,.14)!important;border-radius:12px!important;font-family:var(--font)}
 input::placeholder,textarea::placeholder{color:rgba(233,233,236,.4)}
-input:focus,select:focus,textarea:focus{border-color:#b9abff!important;box-shadow:0 0 0 3px rgba(185,171,255,.22)!important;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#7ee2a8!important;box-shadow:0 0 0 3px rgba(126,226,168,.22)!important;outline:none}
 select option{background:#14141a;color:#e9e9ec}
 .option,.ac-chip{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.1)!important;color:rgba(233,233,236,.82)!important}
-.option:hover,.ac-chip:hover{border-color:rgba(185,171,255,.5)!important;background:rgba(143,134,184,.12)!important}
+.option:hover,.ac-chip:hover{border-color:rgba(126,226,168,.5)!important;background:rgba(54,214,126,.12)!important}
 .option input{accent-color:#36d67e}
-.ac-chip.sel{border-color:#b9abff!important;background:rgba(143,134,184,.2)!important;color:#fff!important}
+.ac-chip.sel{border-color:#7ee2a8!important;background:rgba(54,214,126,.2)!important;color:#fff!important}
 .ac-chip.ok{border-color:#36d67e!important;background:rgba(54,214,126,.14)!important}
 .ac-chip.no{border-color:#fb7185!important;background:rgba(251,113,133,.12)!important}
 .result.good,.done-msg,.ac-feedback.ok{color:#6ee7a8!important}
 .result.good,.done-msg{background:rgba(54,214,126,.13)!important;border:1px solid rgba(54,214,126,.35)}
 .result.try{background:rgba(251,191,36,.12)!important;color:#fcd34d!important;border:1px solid rgba(251,191,36,.35)}
 .msg.error{background:rgba(251,113,133,.12)!important;color:#fda4af!important}
-.msg.info{background:rgba(143,134,184,.16)!important;color:#cfc6ff!important}
+.msg.info{background:rgba(54,214,126,.16)!important;color:#a7f0c6!important}
 .terminal,.ac-term,.fields{background:#07090f!important;color:#c9f7d8!important;border:1px solid rgba(54,214,126,.25)!important;border-radius:16px!important}
 .terminal .prompt{color:#5eead4!important}.terminal .ok{color:#36d67e!important}
 .term-form input{background:#0b0f16!important;border-color:rgba(54,214,126,.3)!important;color:#eafff1!important}
@@ -150,11 +150,11 @@ select option{background:#14141a;color:#e9e9ec}
 .ac-goals li{background:rgba(255,255,255,.05)!important}
 .ac-goals li.ok,.ac-step.done{background:rgba(54,214,126,.14)!important;color:#a7f3c9!important}
 .ac-step{background:rgba(255,255,255,.045)!important;color:#e9e9ec!important;border:1px solid rgba(255,255,255,.07)}
-.ac-step:hover{border-color:rgba(185,171,255,.45)!important}
+.ac-step:hover{border-color:rgba(126,226,168,.45)!important}
 .ac-step small{color:rgba(233,233,236,.55)!important}
 .ac-ladder li{border-color:rgba(255,255,255,.1)!important;background:rgba(255,255,255,.03)}
 .ac-ladder li.done{background:rgba(54,214,126,.12)!important;border-color:rgba(54,214,126,.4)!important}
-.ac-ladder li.now{border:2px solid #b9abff!important;background:rgba(143,134,184,.16)!important}
+.ac-ladder li.now{border:2px solid #7ee2a8!important;background:rgba(54,214,126,.16)!important}
 .ac-module.cleared{border-color:rgba(54,214,126,.45)!important;background:linear-gradient(160deg,rgba(54,214,126,.1),rgba(23,23,27,.85))!important}
 .ac-stage{background:#0b0e16!important;border:1px solid var(--glass-line)}
 .ac-stage .ac-note{background:rgba(10,10,13,.88)!important;color:#e9e9ec!important;border:1px solid var(--glass-line)}
@@ -171,22 +171,22 @@ select option{background:#14141a;color:#e9e9ec}
 .controls label{color:rgba(233,233,236,.75);font-weight:600}
 
 /* ---------- Open World HUD / library (overlay only; 3D hall untouched) ---------- */
-#loading{background:radial-gradient(800px 500px at 70% 0%,rgba(143,134,184,.25),transparent 60%),#050507!important;color:#e9e9ec}
+#loading{background:radial-gradient(800px 500px at 70% 0%,rgba(54,214,126,.25),transparent 60%),#07120e!important;color:#e9e9ec}
 #loading p{color:rgba(233,233,236,.65)!important}
 #loading .bar{background:rgba(255,255,255,.1)!important}
-#loading .bar i{background:linear-gradient(90deg,#8f86b8,#36d67e)!important}
-#loadPct{color:#b9abff!important}
+#loading .bar i{background:linear-gradient(90deg,#2f9e6b,#36d67e)!important}
+#loadPct{color:#7ee2a8!important}
 #loading .err{background:rgba(251,113,133,.1)!important;border-color:rgba(251,113,133,.4)!important;color:#fda4af!important}
 #loading code{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.14)!important;color:#e9e9ec}
 #titleCard p,#hint,#placeHelp,#wirePicker>p,.deviceCard p{color:rgba(233,233,236,.65)!important}
 #hint b,#placeHelp b{color:#fff!important}
 #backBtn{color:#e9e9ec!important}
 .chip{background:rgba(255,255,255,.06)!important;color:rgba(233,233,236,.8)!important;border-color:rgba(255,255,255,.12)!important;min-height:44px}
-.chip:hover{border-color:rgba(185,171,255,.55)!important;color:#fff!important}
+.chip:hover{border-color:rgba(126,226,168,.55)!important;color:#fff!important}
 .chip.active{background:#d9d9dd!important;color:#111114!important;border-color:transparent!important}
 .chip.active:hover{background:#36d67e!important;color:#04140a!important}
 #toast{color:#e9e9ec}
-#crosshair{background:rgba(255,255,255,.95)!important;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 12px rgba(185,171,255,.8)!important}
+#crosshair{background:rgba(255,255,255,.95)!important;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 12px rgba(126,226,168,.8)!important}
 #joystick{background:rgba(20,20,26,.4)!important;border-color:rgba(255,255,255,.35)!important;backdrop-filter:blur(6px)}
 #stick{background:rgba(233,233,236,.92)!important;border-color:rgba(255,255,255,.4)!important}
 #library{background:rgba(12,12,16,.92)!important;backdrop-filter:blur(18px) saturate(1.3)}
@@ -197,30 +197,30 @@ select option{background:#14141a;color:#e9e9ec}
 .catBtn{color:rgba(233,233,236,.7)!important;min-height:44px}
 .catBtn:hover{background:rgba(255,255,255,.06)!important;color:#fff!important}
 .catBtn small{background:rgba(255,255,255,.14)!important;color:rgba(233,233,236,.8)!important}
-.catBtn.active{background:rgba(143,134,184,.2)!important;color:#fff!important;border-color:rgba(185,171,255,.45)!important}
+.catBtn.active{background:rgba(54,214,126,.2)!important;color:#fff!important;border-color:rgba(126,226,168,.45)!important}
 .catBtn.active small{background:#36d67e!important;color:#04140a!important}
 .deviceThumb{background-color:#14141a!important;border-color:rgba(255,255,255,.1)!important}
-.deviceCat{background:rgba(143,134,184,.2)!important;color:#cfc6ff!important}
+.deviceCat{background:rgba(54,214,126,.2)!important;color:#a7f0c6!important}
 .deviceCard .place{color:#6ee7a8!important}
 #libraryEmpty{color:rgba(233,233,236,.6)!important}
 #placementBar button,#wireBar button,.portRow,.wireRow{
   background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;color:#e9e9ec!important;min-height:44px}
 #placementBar button:hover,#wireBar button:hover,.portRow:hover,.wireRow:hover,.wireRow.selected{
-  border-color:rgba(185,171,255,.55)!important;background:rgba(143,134,184,.16)!important}
-.portRow .num,.wireRow .num{background:rgba(143,134,184,.25)!important;color:#e6e0ff!important}
+  border-color:rgba(126,226,168,.55)!important;background:rgba(54,214,126,.16)!important}
+.portRow .num,.wireRow .num{background:rgba(54,214,126,.25)!important;color:#e6e0ff!important}
 .portRow .meta,.wireRow .meta{color:rgba(233,233,236,.55)!important}
 .portRow.occupied .meta{color:#fcd34d!important}.portRow.incompatible .meta{color:#fda4af!important}
 #portLabel{color:#e9e9ec}
 #portLabel.bad{border-color:rgba(251,113,133,.55)!important;color:#fda4af!important}
-#portLabel.zoomed{border-color:rgba(185,171,255,.6)!important;box-shadow:0 14px 34px rgba(143,134,184,.35)!important}
+#portLabel.zoomed{border-color:rgba(126,226,168,.6)!important;box-shadow:0 14px 34px rgba(54,214,126,.35)!important}
 #zoomVignette{box-shadow:inset 0 0 140px 34px rgba(20,16,40,.45)!important}
 #roomBanner,#connPanel{color:#e9e9ec}
 
 /* ---------- 404 ---------- */
-body>main{color:#e9e9ec}
-body>main a{background:#d9d9dd!important;color:#111114!important;min-height:48px}
-body>main a:hover{background:#36d67e!important;color:#04140a!important}
-body>main a.alt{background:rgba(255,255,255,.06)!important;color:#e9e9ec!important;border:1px solid var(--glass-line)}
+body>main.card{color:#e9e9ec}
+body>main.card a{background:#d9d9dd!important;color:#111114!important;min-height:48px}
+body>main.card a:hover{background:#36d67e!important;color:#04140a!important}
+body>main.card a.alt{background:rgba(255,255,255,.06)!important;color:#e9e9ec!important;border:1px solid var(--glass-line)}
 
 /* ---------- mobile / motion ---------- */
 img,canvas,video{max-width:100%}
@@ -240,10 +240,29 @@ img,canvas,video{max-width:100%}
 .badge.soon{background:rgba(255,255,255,.06)!important;color:rgba(233,233,236,.5)!important;border:1px solid rgba(255,255,255,.1)}
 .mod{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),var(--glass)!important;
   border:1px solid var(--glass-line)!important;border-radius:16px!important;backdrop-filter:blur(12px)}
-.mod b{color:#b9abff!important}.mod p,.head p,ul.tick li{color:rgba(233,233,236,.68)!important}
+.mod b{color:#7ee2a8!important}.mod p,.head p,ul.tick li{color:rgba(233,233,236,.68)!important}
 .card a.go{color:#6ee7a8!important;min-height:44px;display:inline-flex;align-items:center}
 .lesson.mission-done{border-color:rgba(54,214,126,.45)!important}
 .lesson.mission-done .lesson-num{background:rgba(54,214,126,.18)!important;color:#6ee7a8!important;border-color:rgba(54,214,126,.45)}
 .quiz-why{color:rgba(233,233,236,.7)}
 .glass-nav a{color:rgba(233,233,236,.7);padding:10px 14px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center;font-weight:600}
 .glass-nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+
+/* ---------- layout fixes ---------- */
+/* OSI simulator stage was still light: white text sat on white */
+.stage{background:#0b0e16!important;border-color:var(--glass-line)!important}
+.pdu{background:rgba(255,255,255,.03)!important;border-color:rgba(126,226,168,.35)!important}
+.layer:not(.block){background:rgba(255,255,255,.05)!important;color:#e9e9ec!important}
+/* phone: headers stay on one line and swipe sideways instead of piling up */
+@media(max-width:760px){
+  .glass-nav,.ac-top .ac-wrap{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+  .glass-nav a,.ac-top a{flex:none}
+  header .nav>.btn{display:none!important}
+  header .brand{margin-right:auto}
+}
+/* ---------- scroll motion (classes added by glass-theme.js) ---------- */
+.gs-rv{opacity:0;translate:0 26px}
+.gs-rv.gs-in{opacity:1;translate:0 0;animation:gs-rise .6s cubic-bezier(.2,.7,.2,1) backwards}
+@keyframes gs-rise{from{opacity:0;translate:0 26px}}
+#gsBar{position:fixed;left:0;top:0;width:100%;height:3px;z-index:80;pointer-events:none;transform-origin:0 0;transform:scaleX(0);background:linear-gradient(90deg,#2f9e6b,#36d67e)}
+@media(prefers-reduced-motion:reduce){.gs-rv{opacity:1;translate:0 0}}
