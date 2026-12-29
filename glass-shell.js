@@ -80,18 +80,33 @@ function scrollToContent(shell, cfg) {
   scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
+/* the same header as the home page: real links, not drawn on the 3D glass */
+function addMenu(shell) {
+  let signedIn = false;
+  try { signedIn = !!localStorage.getItem('prayoglok_profile'); } catch (e) {}
+  const nav = document.createElement('nav');
+  nav.className = 'gs-menu';
+  nav.setAttribute('aria-label', 'Main navigation');
+  const here = location.pathname.split('/').pop();
+  const link = (href, text, cls) => `<a class="${cls || 'gs-link'}" href="${href}"${href === here ? ' aria-current="page"' : ''}>${text}</a>`;
+  nav.innerHTML = link('index.html', '■ Prayoglok', 'gs-brand') + link('networking.html', 'Networking') + link('iot.html', 'IoT') +
+    link('domains.html', 'Domains') + link('pricing.html', 'Pricing') + link('index.html#faq', 'FAQ') +
+    (signedIn ? link('account.html', 'My account') + link('domains.html', 'Start learning', 'gs-cta') : link('login.html', 'Log in') + link('signup.html', 'Sign up free', 'gs-cta')) +
+    '<button type="button" class="gs-burger" aria-label="Menu" aria-expanded="false">☰</button>';
+  shell.appendChild(nav);
+  nav.querySelector('.gs-burger').addEventListener('click', function () { this.setAttribute('aria-expanded', String(nav.classList.toggle('open'))); });
+}
+
 function initCss(shell, cfg) {
   shell.classList.add('gs-css');
   const sub = wrapLines(cfg.sub, 58).join(' ');
   shell.innerHTML =
     '<div class="gs-cells" aria-hidden="true"><div class="gs-cell"></div><div class="gs-cell"></div><div class="gs-cell"></div><div class="gs-cell"></div><div class="gs-cell"></div></div>' +
-    '<nav class="gs-navbar" aria-label="Main navigation"><a class="gs-logo" href="index.html">Prayoglok</a>' +
-    '<a href="networking.html">Networking</a><a href="iot.html">IoT</a><a href="index.html">Domains</a>' +
-    '<a class="gs-sign" href="networking.html">Start free</a></nav>' +
     '<div class="gs-hero-text"><p class="gs-eyebrow"></p><h1 class="gs-h1"></h1><p class="gs-sub"></p>' +
     '<div class="gs-actions"><button class="gs-btn-primary" type="button"></button>' +
     '<a class="gs-btn-secondary"></a></div></div>' +
     '<p class="gs-foot">© Prayoglok</p><p class="gs-label"></p>';
+  addMenu(shell);
   shell.querySelector('.gs-eyebrow').textContent = cfg.eyebrow;
   shell.querySelector('.gs-h1').innerHTML = '';
   shell.querySelector('.gs-h1').append(cfg.h1a, document.createElement('br'), cfg.h1b);
@@ -113,18 +128,13 @@ async function initWebgl(shell, cfg) {
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   shell.innerHTML =
     '<canvas class="gs-gl" aria-hidden="true"></canvas>' +
-    '<div class="gs-layer gs-nav" aria-label="Main navigation">' +
-    '<a class="sel" data-nav="logo" href="index.html">Prayoglok</a>' +
-    '<a data-nav="networking" href="networking.html">Networking</a>' +
-    '<a data-nav="iot" href="iot.html">IoT</a>' +
-    '<a data-nav="domains" href="index.html">Domains</a>' +
-    '<a data-nav="sign" href="networking.html">Start free</a></div>' +
     '<div class="gs-layer gs-panel">' +
     '<p class="sel" data-t="eyebrow"></p><h1 class="sel" data-t="h1"></h1><p class="sel" data-t="sub"></p>' +
     '<button data-t="primary" type="button"></button><button data-t="secondary" type="button"></button>' +
     '<p class="sel" data-t="foot">© Prayoglok</p><p class="sel" data-t="label"></p></div>' +
     '<button class="gs-enter" type="button"></button>' +
     '<button class="gs-back" type="button" aria-label="Back to glass opening">← Back</button>';
+  addMenu(shell);
   const $ = s => shell.querySelector(s);
   $('[data-t="eyebrow"]').textContent = cfg.eyebrow;
   $('[data-t="h1"]').textContent = cfg.h1a + '\n' + cfg.h1b;
@@ -167,13 +177,13 @@ async function initWebgl(shell, cfg) {
   let BW, NH, GAP, PW, PH, R, T, BEV, blockTop, panelTop;
   function layout() {
     VW = shell.clientWidth; VH = shell.clientHeight;
-    const mx = VW < 760 ? 16 : Math.max(16, VW * .055), my = VW < 760 ? VH * .06 : VH * .085;
+    const mx = VW < 760 ? 14 : Math.max(16, VW * .055), my = VW < 760 ? 80 : 86; /* room for the menu */
     BW = VW - 2 * mx; const BH = VH - 2 * my;
     S = BW / 1730;
-    NH = Math.round(Math.max(56, BH * .108)); GAP = Math.max(8, 14 * S);
-    PW = BW; PH = BH - NH - GAP;
+    NH = 0; GAP = Math.max(8, 14 * S);
+    PW = BW; PH = BH;
     R = Math.max(10, 20 * S); T = Math.max(8, 13 * S); BEV = Math.max(2, 2.6 * S);
-    blockTop = BH / 2; panelTop = blockTop - NH - GAP;
+    blockTop = BH / 2; panelTop = blockTop;
     if (camera) {
       const dist = (VH / 2) / Math.tan(THREE.MathUtils.degToRad(15));
       camera.aspect = VW / VH; camera.position.set(0, 0, dist); camera.near = dist / 20; camera.far = dist * 10; camera.updateProjectionMatrix();
@@ -181,11 +191,10 @@ async function initWebgl(shell, cfg) {
     if (renderer) renderer.setSize(VW, VH, false);
   }
   const DPR = Math.min(1.75, Math.max(1.25, devicePixelRatio || 1));
-  const pageCv = document.createElement('canvas'), navCv = document.createElement('canvas');
+  const pageCv = document.createElement('canvas');
   const pageTex = THREE ? new THREE.CanvasTexture(pageCv) : null;
-  const navTex = THREE ? new THREE.CanvasTexture(navCv) : null;
-  for (const t of [pageTex, navTex]) if (t) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; }
-  const hov = { open: false, read: false, nav: '' };
+  for (const t of [pageTex]) if (t) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; }
+  const hov = { open: false, read: false };
   function L() {
     const M = VW < 760, f = M ? PW / 620 : PW / 1730, x0 = (M ? 28 : 70) * f;
     let h1 = Math.round(Math.min(PW * (M ? .2 : .078), PH * .2));
@@ -229,26 +238,6 @@ async function initWebgl(shell, cfg) {
     c.textAlign = 'right'; c.fillText(cfg.label, l.label.x, bl(l.label.y, l.label.s)); c.textAlign = 'left';
     pageTex.needsUpdate = true;
   }
-  function navL() {
-    const M = VW < 760, f = M ? PW / 620 : PW / 1730, s = Math.max(11, 14 * f), y = NH / 2;
-    const x = 58 * f;
-    const items = [['logo', 'Prayoglok', x + 18 * f], ['networking', 'Networking', x + 140 * f], ['iot', 'IoT', x + 238 * f], ['domains', 'Domains', x + 282 * f]].filter(it => !M || it[0] === 'logo');
-    return { s, y, x, items, sign: PW - 62 * f };
-  }
-  function drawNav() {
-    if (!navTex) return;
-    navCv.width = Math.round(PW * DPR); navCv.height = Math.round(NH * DPR);
-    const c = navCv.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, PW, NH);
-    const n = navL(); c.textBaseline = 'middle';
-    c.fillStyle = 'rgba(255,255,255,.85)'; rr(c, n.x, n.y - n.s * .3, n.s * .6, n.s * .6, 1.5); c.fill();
-    for (const [id, txt, x] of n.items) {
-      c.font = `${id === 'logo' ? 550 : 450} ${id === 'logo' ? n.s * 1.06 : n.s * .95}px Inter`;
-      c.fillStyle = id === 'logo' ? '#f2f2f4' : (hov.nav === id ? '#ffffff' : 'rgba(255,255,255,.6)'); c.fillText(txt, x, n.y + .5);
-    }
-    c.font = `450 ${n.s * .95}px Inter`; c.textAlign = 'right';
-    c.fillStyle = hov.nav === 'sign' ? '#fff' : 'rgba(255,255,255,.75)'; c.fillText('Start free', n.sign, n.y + .5); c.textAlign = 'left';
-    navTex.needsUpdate = true;
-  }
   function placeDom() {
     const l = L();
     const set = (el, o, w, h) => { el.style.left = o.x + 'px'; el.style.top = o.y + 'px'; el.style.fontSize = o.s + 'px'; if (w) el.style.width = w + 'px'; if (h) el.style.height = h + 'px'; };
@@ -261,10 +250,6 @@ async function initWebgl(shell, cfg) {
     Object.assign($('[data-t="secondary"]').style, { left: rx - 6 + 'px', top: l.btn.y + 'px', height: l.btn.h + 'px', width: Math.max(120, cfg.secondary.length * l.btn.s * .62) + 'px', fontSize: l.btn.s + 'px' });
     set($('[data-t="foot"]'), l.foot);
     set($('[data-t="label"]'), { ...l.label, x: l.label.x - l.label.s * cfg.label.length * .62 });
-    const N = $('.gs-nav'); N.style.width = PW + 'px'; N.style.height = NH + 'px'; const n = navL();
-    ['networking', 'iot', 'domains'].forEach(id => { shell.querySelector(`[data-nav="${id}"]`).style.display = n.items.some(it => it[0] === id) ? '' : 'none'; });
-    for (const [id, , x] of n.items) Object.assign(shell.querySelector(`[data-nav="${id}"]`).style, { left: x + 'px', top: n.y - n.s * .6 + 'px', fontSize: n.s + 'px', height: Math.max(44, n.s * 1.2) + 'px' });
-    Object.assign(shell.querySelector('[data-nav="sign"]').style, { left: n.sign - n.s * 4.2 + 'px', top: n.y - n.s * .6 + 'px', fontSize: n.s + 'px', height: '44px' });
   }
   function mapLayer(el, w, h, P) {
     const [p0, p1, p2, p3] = P;
@@ -316,7 +301,7 @@ async function initWebgl(shell, cfg) {
     }
     return out;
   }
-  let cells = [], nav = null, glowU = null;
+  let cells = [], glowU = null;
   if (THREE) {
     const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0f1c15, roughness: .36, metalness: 0, clearcoat: .7, clearcoatRoughness: .12, iridescence: .55, iridescenceIOR: 1.3, iridescenceThicknessRange: [250, 650], specularIntensity: .7, envMapIntensity: 1 });
     glowU = { uGlowPos: { value: new THREE.Vector3() }, uGlowI: { value: 0 }, uGlowR: { value: 300 } };
@@ -327,7 +312,6 @@ async function initWebgl(shell, cfg) {
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat gd = length(vWPos.xy - uGlowPos.xy) / uGlowR; totalEmissiveRadiance += vec3(.14,.56,.34) * uGlowI * exp(-gd * gd * 1.6);');
     };
     const printMat = new THREE.MeshBasicMaterial({ map: pageTex, transparent: true, depthWrite: false, toneMapped: false });
-    const navPrintMat = new THREE.MeshBasicMaterial({ map: navTex, transparent: true, depthWrite: false, toneMapped: false });
     const mkPiece = mat => {
       const g = new THREE.Group(); const m = glassMat.clone(); m.onBeforeCompile = glassMat.onBeforeCompile; m.customProgramCacheKey = () => 'glass';
       const glass = new THREE.Mesh(new THREE.BufferGeometry(), m); g.add(glass);
@@ -336,7 +320,6 @@ async function initWebgl(shell, cfg) {
       return { g, glass, print, cx: 0, cy: 0, lift: 0, liftv: 0, rx: 0, rxv: 0, ry: 0, ryv: 0, ex: null, base: { x: 0, y: 0 } };
     };
     cells = CELLS.map(() => mkPiece(printMat));
-    nav = mkPiece(navPrintMat);
   }
   function setGeom(p, poly, uvW, uvH, oy) {
     const ins = inset(poly, BEV);
@@ -359,27 +342,25 @@ async function initWebgl(shell, cfg) {
   const hitPt = THREE ? new THREE.Vector3() : null;
   const ray = THREE ? new THREE.Raycaster() : null, ndc = THREE ? new THREE.Vector2() : null;
   function seedExplode() {
-    [...cells, nav].forEach((p, i) => {
+    cells.forEach((p, i) => {
       if (!p) return;
       const dx = p.base.x / (PW / 2), dy = p.base.y / (PH / 2);
       p.ex = { vx: dx * 760 * S + (Math.random() - .5) * 360 * S, vy: dy * 380 * S - 260 * S - Math.random() * 260 * S, vz: (420 + Math.random() * 380) * S,
-        ax: new THREE.Vector3(Math.random() - .5, Math.random() - .5, (Math.random() - .5) * .4).normalize(), ang: (2.0 + Math.random() * 1.6) * (Math.random() < .5 ? -1 : 1), delay: p === nav ? 0 : .03 * i };
+        ax: new THREE.Vector3(Math.random() - .5, Math.random() - .5, (Math.random() - .5) * .4).normalize(), ang: (2.0 + Math.random() * 1.6) * (Math.random() < .5 ? -1 : 1), delay: .03 * i };
     });
   }
   function rebuild() {
     if (!THREE) return;
     const polys = cellPolys();
     cells.forEach((p, i) => setGeom(p, polys[i], PW, PH, panelTop));
-    setGeom(nav, [[0, 0], [PW, 0], [PW, NH], [0, NH]], PW, NH, blockTop);
   }
-  function resize() { layout(); drawPage(); drawNav(); placeDom(); rebuild(); staticPlace(); }
+  function resize() { layout(); drawPage(); placeDom(); rebuild(); staticPlace(); }
   function staticPlace() {
     if (renderer) return;
-    const mx = VW < 760 ? 16 : Math.max(16, VW * .055), my = VW < 760 ? VH * .06 : VH * .085;
-    const N = $('.gs-nav'), P = $('.gs-panel');
-    N.style.transform = `translate(${mx}px,${my}px)`;
-    P.style.transform = `translate(${mx}px,${my + NH + GAP}px)`;
-    N.style.visibility = P.style.visibility = 'visible';
+    const mx = VW < 760 ? 14 : Math.max(16, VW * .055), my = VW < 760 ? 80 : 86;
+    const P = $('.gs-panel');
+    P.style.transform = `translate(${mx}px,${my}px)`;
+    P.style.visibility = 'visible';
   }
   resize(); if (THREE) seedExplode();
   addEventListener('resize', resize);
@@ -389,11 +370,10 @@ async function initWebgl(shell, cfg) {
   }, { passive: true });
   shell.addEventListener('pointerleave', () => { ptr.has = false; });
   const hoverOn = (el, k, v) => {
-    el.addEventListener('pointerenter', () => { hov[k] = v === undefined ? true : v; k === 'nav' ? drawNav() : drawPage(); });
-    el.addEventListener('pointerleave', () => { hov[k] = k === 'nav' ? '' : false; k === 'nav' ? drawNav() : drawPage(); });
+    el.addEventListener('pointerenter', () => { hov[k] = v === undefined ? true : v; drawPage(); });
+    el.addEventListener('pointerleave', () => { hov[k] = false; drawPage(); });
   };
   hoverOn($('[data-t="primary"]'), 'open'); hoverOn($('[data-t="secondary"]'), 'read');
-  shell.querySelectorAll('[data-nav]').forEach(a => hoverOn(a, 'nav', a.dataset.nav));
   function goEnter() {
     if (mode === 'out' || mode === 'shattered') { scrollToContent(shell, cfg); return; }
     if (!renderer) { scrollToContent(shell, cfg); return; }
@@ -443,14 +423,14 @@ async function initWebgl(shell, cfg) {
     hovered = -1;
     if (ptr.has && mode === 'idle' && !scrolled) {
       ndc.set(ptr.sx / VW * 2 - 1, -(ptr.sy / VH * 2 - 1)); ray.setFromCamera(ndc, camera);
-      const hit = ray.intersectObjects([...cells.map(c => c.glass), nav.glass], false)[0];
-      if (hit) { hovered = [...cells, nav].findIndex(p => p.glass === hit.object); hitPt.copy(hit.point); }
+      const hit = ray.intersectObjects(cells.map(c => c.glass), false)[0];
+      if (hit) { hovered = cells.findIndex(p => p.glass === hit.object); hitPt.copy(hit.point); }
     }
-    const all = [...cells, nav];
+    const all = cells;
     all.forEach((p, i) => {
       let lift = 0, rx = 0, ry = 0;
       if (i === hovered) {
-        lift = (i === all.length - 1 ? 32 : 50) * S;
+        lift = 50 * S;
         const lp = root.worldToLocal(hitPt.clone()); lp.x -= p.base.x; lp.y -= p.base.y;
         const hx = THREE.MathUtils.clamp(lp.x / (PW * .14), -1, 1), hy = THREE.MathUtils.clamp(lp.y / (PH * .22), -1, 1);
         ry = -hx * .24; rx = hy * .24;
@@ -465,7 +445,7 @@ async function initWebgl(shell, cfg) {
         if (scrolled) u = ease.inCubic(THREE.MathUtils.clamp((sc - p.ex.delay) / .82, 0, 1));
         else if (mode === 'out') u = ease.inCubic(THREE.MathUtils.clamp((modeT - p.ex.delay) / .72, 0, 1));
         else if (mode === 'shattered') u = 1;
-        else { const dd = (i === all.length - 1 ? 0 : .05 + .03 * i) + (mode === 'back' ? .02 : .1); u = 1 - ease.outBack(THREE.MathUtils.clamp((modeT - dd) / .72, 0, 1)); }
+        else { const dd = (.05 + .03 * i) + (mode === 'back' ? .02 : .1); u = 1 - ease.outBack(THREE.MathUtils.clamp((modeT - dd) / .72, 0, 1)); }
         const tt = u * 1.4; ox = p.ex.vx * tt; oy = p.ex.vy * tt - 420 * S * tt * tt; oz = p.ex.vz * tt; ang = p.ex.ang * u; vis = u < .999;
       }
       p.g.visible = vis;
@@ -479,9 +459,8 @@ async function initWebgl(shell, cfg) {
     const gp = screenToWorld(ptr.sx || VW / 2, ptr.sy || VH / 2);
     glowU.uGlowPos.value.copy(gp); glowU.uGlowI.value = glowI * .16; glowU.uGlowR.value = 300 * S;
     mapLayer($('.gs-panel'), PW, PH, [toScreen(-PW / 2, panelTop, T, root), toScreen(PW / 2, panelTop, T, root), toScreen(PW / 2, panelTop - PH, T, root), toScreen(-PW / 2, panelTop - PH, T, root)]);
-    mapLayer($('.gs-nav'), PW, NH, [toScreen(-PW / 2, blockTop, T, root), toScreen(PW / 2, blockTop, T, root), toScreen(PW / 2, blockTop - NH, T, root), toScreen(-PW / 2, blockTop - NH, T, root)]);
     const dim = mode !== 'idle' || scrolled;
-    $('.gs-panel').style.visibility = $('.gs-nav').style.visibility = dim ? 'hidden' : 'visible';
+    $('.gs-panel').style.visibility = dim ? 'hidden' : 'visible';
   }
   if (!renderer) { mode = 'idle'; staticPlace(); return; }
   new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: 0.02 }).observe(shell);
